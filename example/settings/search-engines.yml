@@ -1,0 +1,4 @@
+# Search engine verification (Google Search Console, Naver Search Advisor).
+# When you verify the site with the "HTML tag" method, put only the content value here. '' if unused.
+google: ''
+naver: ''

@@ -9,7 +9,11 @@
     "preview": "astro preview",
     "new": "node scripts/new-post.mjs",
     "velog": "node scripts/velog-sync.mjs",
-    "og": "node scripts/make-og.mjs"
+    "og": "node scripts/make-og.mjs",
+    "dev:example": "node scripts/example.mjs dev",
+    "build:example": "node scripts/example.mjs build",
+    "preview:example": "node scripts/example.mjs preview",
+    "og:example": "node scripts/example.mjs og"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

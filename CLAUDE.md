@@ -15,6 +15,16 @@ Rules for working on Astrolabe. Read this before making changes, and add new pro
 - Nothing personal goes into this repository: no post text, no About/CV text, no personal details, not even in
   commit messages. The commit history was filtered to remove all content before it was made public.
 
+## Example content (`example/`)
+
+- `example/` is a made-up content folder so anyone who clones this repository can run it (`npm run dev:example`,
+  `build:example`, `preview:example`, `og:example` via `scripts/example.mjs`).
+- Keep it in step with the code: when a schema gains, renames or drops a field, or a new content file is needed, change
+  `example/` in the same change and check that `npm run build:example` passes.
+- Never fall back to `example/` when the real content folder is missing; a wrong deploy path would publish the example.
+- Nothing personal and nothing copied from the private content repository goes in. The example text and its comments
+  are in English (an exception to the Korean-comment rule below), since it is read by visitors of the public repository.
+
 ## All visible text lives in the content folder
 
 The site must be editable without touching code.

@@ -3,6 +3,7 @@
 //
 //   기본값: 이 저장소 옆 폴더 ../astrolabe-content
 //   다른 곳에 두려면 환경 변수 ASTROLABE_CONTENT에 경로를 적으세요 (이 저장소 기준 상대 경로 또는 절대 경로).
+//   예시 내용: example/ (npm run dev:example 등, scripts/example.mjs). 폴더가 없을 때 예시로 자동 전환하지 않아요.
 //
 // 코드에서는 경로 별칭 @content 로 이 폴더를 가리킵니다 (astro.config.mjs).
 import { existsSync } from 'node:fs';
@@ -16,7 +17,8 @@ export const CONTENT_DIR = resolve(ROOT, process.env.ASTROLABE_CONTENT || '../as
 if (!existsSync(join(CONTENT_DIR, 'site.yml'))) {
   throw new Error(
     `내용 폴더를 찾지 못했어요: ${CONTENT_DIR}\n` +
-      '  이 저장소 옆에 astrolabe-content 폴더를 두거나, 환경 변수 ASTROLABE_CONTENT에 내용 폴더 경로를 적어 주세요.',
+      '  이 저장소 옆에 astrolabe-content 폴더를 두거나, 환경 변수 ASTROLABE_CONTENT에 내용 폴더 경로를 적어 주세요.\n' +
+      '  예시 내용(example/)으로 실행해 보려면: npm run dev:example (build:example, preview:example)',
   );
 }
 

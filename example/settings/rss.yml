@@ -1,0 +1,13 @@
+# RSS feed (/rss.xml): the list of new posts that feed readers (Feedly and others) fetch.
+# To leave a post out of the feed, add rss: false to its front matter.
+#
+# The four values below use the same field in site.yml when '' (empty). Fill them only to make the feed differ.
+url: ''                        # Site address for links inside the feed
+title: ''                      # Feed name
+description: ''                # Feed description
+locale: ''                     # Feed language (e.g. en-US)
+
+limit: 20                      # Number of recent posts in the feed (0 = all)
+# true: include the full post / false: title and description only
+# Feed readers keep what they fetched, so with true an older version of a post may stay in them.
+fullContent: false

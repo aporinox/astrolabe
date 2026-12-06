@@ -1,0 +1,11 @@
+# Comments with giscus (comments signed in with GitHub, stored in a repository's Discussions).
+# Get the values at https://giscus.app by entering your repository: data-repo, data-repo-id, data-category,
+# data-category-id. While repo is '' comments are off on every post (as in this example).
+# To turn them off for one post, add comments: false to its front matter.
+repo: ''                       # Public repository that stores the comments (owner/name)
+repoId: ''                     # data-repo-id
+category: ''                   # data-category
+categoryId: ''                 # data-category-id
+
+locale: ''                     # Comment box language (e.g. en, ko). '' uses the first part of locale in site.yml (en-US → en)
+inputPosition: top             # Where the comment box goes: top (above the comments) or bottom

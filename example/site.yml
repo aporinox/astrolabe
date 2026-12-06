@@ -1,0 +1,69 @@
+# Example content for Astrolabe. Copy this folder to start your own content folder.
+#
+# Values used on every page live here.
+#   - Text for one built-in screen    → screens/<screen>.md (home, posts, tags, search, 404)
+#   - Pages such as About or CV       → pages/<folder>/index.md (other languages: pages/<folder>/<lang>.md)
+#   - Features that are not a screen  → settings/<feature>.yml (RSS, robots, comments, analytics, velog, search engines)
+# The "Basics" below can be overridden by a field of the same name in a page or settings file.
+# Where that field is '' (empty), the value here is used.
+#
+# Format: "name: value", indented with two spaces. Anything after # is a note and never shows on the site.
+# Quote values that contain : # or '. Braces such as {year} are filled in automatically.
+
+# ── Basics ───────────────────────────────────────────────
+url: https://example.com              # Site address (used for links in previews, RSS, sitemap)
+title: Astrolabe Example              # Site name (next to the logo, and after page titles in the browser tab)
+description: An example site that shows what Astrolabe can do.  # Default description for posts and screens without one (search results, link previews), RSS description, home intro
+author: Example Author                # Author name (structured data for search engines)
+authorUrl: https://example.com/about/ # Link for the author
+locale: en-US                         # UI language and date format (e.g. en-US, ko-KR). A post's language comes from its language tag (langTags in screens/posts.md)
+
+# Paths of files in static/. Update these if you rename the files.
+favicon: /favicon.svg                 # Browser tab icon and header logo
+ogImage: /og.png                      # Default link preview image (pages and posts can set their own ogImage)
+
+# Text drawn on the default preview image (static/og.png).
+# After changing it, run npm run og:example (or npm run og for your own content folder). Empty lines are left out.
+og:
+  title: Astrolabe Example            # Large text
+  subtitle: A personal website built with Astro  # Smaller text under the title
+  footer: example.com                 # Blue text at the bottom
+
+# ── Header (every page) ──────────────────────────────────
+header:
+  logoLabel: Home                     # Name of the logo link (for screen readers)
+  # Menu, shown in this order
+  menu:
+    - label: Posts
+      href: /posts/
+    - label: Tags
+      href: /tags/
+    - label: About
+      href: /about/
+  # Names of the buttons on the right (for screen readers and on hover)
+  searchLabel: Search                 # Magnifier button (opens /search/)
+  themeLabel: Toggle light/dark theme # Sun/moon button. Follows the device first, then remembers the choice
+
+# ── Footer (every page) ──────────────────────────────────
+footer:
+  tagline: Built with Astrolabe       # Small line at the very bottom ('' hides it)
+  copyright: © {year} Example Author  # Copyright notice ({year} becomes the current year)
+  # Links. Delete the lines you do not need.
+  links:
+    - label: RSS
+      href: /rss.xml
+
+# Desktop/mobile view switch. Shown at the bottom only on narrow screens such as phones.
+view:
+  pcLabel: Desktop view
+  mobileLabel: Mobile view
+  pcWidth: 1080                       # Page width (px) in desktop view
+
+# Language links above the title (on pages with languages, such as About). The link text comes from each page's languages
+languageSwitch:
+  label: Language                     # Name of the link group (for screen readers)
+
+# Copy button at the top right of code blocks (every page with code)
+codeCopy:
+  label: Copy
+  doneLabel: Copied                   # Shown briefly after clicking

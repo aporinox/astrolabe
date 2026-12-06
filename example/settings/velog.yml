@@ -1,0 +1,6 @@
+# velog sync (npm run velog). Copies posts one way to velog (https://velog.io).
+# Off in this example: with username '' the sync stops before doing anything.
+url: ''                        # Site address for the original-post link and images. '' uses url in site.yml
+username: ''                   # Your velog ID
+# Line added at the end of each post on velog ({url} is the post's address on the site). '' adds nothing
+footer: '> The original of this post is at [{url}]({url}).'

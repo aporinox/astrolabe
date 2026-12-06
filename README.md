@@ -3,8 +3,9 @@
 The source code of my [personal website](https://aporinox.github.io), built with Astro.
 
 Astrolabe keeps **code and content in separate repositories**. This repository holds only the code: layouts,
-components, build scripts and the deploy workflow. Every piece of visible text, every setting and every post lives in
-a separate content folder, so the site can be edited without touching the code.
+components, build scripts and the deploy workflow, plus a made-up [example](#try-the-example). Every piece of visible
+text, every setting and every post lives in a separate content folder, so the site can be edited without touching the
+code.
 
 ## Features
 
@@ -36,6 +37,24 @@ the file and the field name.
 
 Deploying checks out the code and the content side by side, builds the site, and publishes it to GitHub Pages.
 The content repository is read with a read-only deploy key, so post drafts and edit history never become public.
+
+## Try the example
+
+The real content repository is private, so this repository ships an example content folder,
+[`example/`](example/), with made-up posts and pages. To run the site with it:
+
+```sh
+npm install
+npm run dev:example              # http://localhost:4321
+npm run build:example            # build with the example content
+npm run preview:example          # serve that build (search works here)
+```
+
+These scripts set `ASTROLABE_CONTENT=example`. The plain `npm run dev` and `npm run build` never fall back to the
+example: they fail if the content folder is missing, so a wrong path can never publish the example site.
+
+To start your own site, copy `example/` to a sibling folder named `astrolabe-content` (or anywhere, with
+`ASTROLABE_CONTENT` pointing at it) and replace the text. Every file explains its fields in comments.
 
 ## Content folder
 
@@ -82,6 +101,8 @@ npm run og                       # regenerate the default og image from site.yml
 npm run velog -- --dry-run       # show what the velog sync would change
 ```
 
+`dev:example`, `build:example`, `preview:example` and `og:example` run the same scripts with the example content.
+
 Requires Node.js 22.23.4 or later (the minimum for Astro).
 
 ## Code layout
@@ -95,8 +116,9 @@ src/post-files.mjs    post folder naming rules, shared by the site and the scrip
 src/layouts/          base, page and post layouts
 src/components/       head, header, footer, post list, table of contents, comments
 src/pages/            routes
-scripts/              new post, og image, velog sync, comment stripping
+scripts/              new post, og image, velog sync, comment stripping, example runner
 deploy/               workflows that run in the other repositories, one folder per repository
+example/              example content folder (npm run dev:example)
 ```
 
 ## Deploying

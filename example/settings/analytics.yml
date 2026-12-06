@@ -1,0 +1,4 @@
+# Visitor analytics. Fill in only the service you use; while both are '' no tracking code is added.
+# Only active on the built site (never in npm run dev).
+goatcounter: ''                # GoatCounter code (the <code> in https://<code>.goatcounter.com)
+google: ''                     # Google Analytics measurement ID (starts with G-)
