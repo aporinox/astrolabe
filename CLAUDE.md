@@ -55,7 +55,8 @@ The site must be editable without touching code.
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
 - giscus comments live in the Discussions of `aporinox/aporinox.github.io`, not `astrolabe`. The `astrolabe`
   Discussions are kept for discussion about the project itself.
-- `aporinox.github.io` holds only the deploy workflow (source: `deploy/aporinox.github.io/deploy.yml`). Until the official
+- `aporinox.github.io` holds only the deploy workflow (source: `deploy/aporinox.github.io/deploy.yml`) and its own
+  README, which is kept only in that repository. Until the official
   launch it may be deleted and recreated (then the giscus `repoId`/`categoryId` must be updated). After the launch it
   is kept for good, since it stores the comments.
 - The velog sync code (`scripts/velog-sync.mjs`) is public here, but its workflow runs in the private content repo,

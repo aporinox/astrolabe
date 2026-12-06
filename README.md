@@ -32,7 +32,7 @@ the file and the field name.
 |---|---|---|
 | `aporinox/astrolabe` (this one) | public | Code |
 | `aporinox/astrolabe-content` | private | Posts, pages, settings, static files, velog sync workflow |
-| `aporinox/aporinox.github.io` | public | Only the deploy workflow (source: [`deploy/aporinox.github.io/`](deploy/aporinox.github.io/)) and giscus Discussions |
+| `aporinox/aporinox.github.io` | public | Deploy workflow (source: [`deploy/aporinox.github.io/`](deploy/aporinox.github.io/)), README and giscus Discussions |
 
 Deploying checks out the code and the content side by side, builds the site, and publishes it to GitHub Pages.
 The content repository is read with a read-only deploy key, so post drafts and edit history never become public.
