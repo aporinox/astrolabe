@@ -1,0 +1,57 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../site';
+import type { ComponentProps } from 'astro/types';
+type Props = ComponentProps<typeof BaseHead>;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <BaseHead {...Astro.props} />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    {/* 코드 블록 오른쪽 위 복사 버튼 */}
+    <script is:inline define:vars={{ copy: site.codeCopy.label, copied: site.codeCopy.doneLabel }}>
+      document.querySelectorAll('main pre').forEach((pre) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block';
+        pre.replaceWith(wrap);
+        wrap.append(pre);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.textContent = copy;
+        btn.addEventListener('click', async () => {
+          const text = (pre.querySelector('code') ?? pre).innerText.replace(/\n$/, '');
+          let ok = false;
+          try {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          } catch {
+            // 클립보드 API가 막힌 환경용 예전 방식
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;opacity:0';
+            document.body.append(ta);
+            ta.select();
+            try { ok = document.execCommand('copy'); } catch {}
+            ta.remove();
+          }
+          if (!ok) return;
+          btn.textContent = copied;
+          btn.classList.add('done');
+          setTimeout(() => { btn.textContent = copy; btn.classList.remove('done'); }, 1500);
+        });
+        wrap.append(btn);
+      });
+    </script>
+  </body>
+</html>

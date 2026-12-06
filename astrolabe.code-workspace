@@ -1,0 +1,7 @@
+{
+  // 코드(astrolabe)와 내용(옆 폴더 astrolabe-content)을 VS Code 창 하나에서 여는 작업 영역
+  "folders": [
+    { "name": "astrolabe (code)", "path": "." },
+    { "name": "astrolabe-content (content)", "path": "../astrolabe-content" }
+  ]
+}

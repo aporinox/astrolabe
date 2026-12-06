@@ -1,0 +1,131 @@
+---
+// 본문 폰트: Pretendard (SIL 오픈 폰트 라이선스, npm 패키지 pretendard). 글자 범위별로 쪼개져 있어 화면에 필요한 조각만 받아요
+// 라이선스 전문은 static/licenses/pretendard.txt (사이트의 /licenses/pretendard.txt)로 함께 배포해요
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '../styles/global.css';
+import { site, rss, analytics, searchEngines } from '../site';
+const SITE_TITLE = site.title;
+const author = site.authorUrl ? { '@type': 'Person', name: site.author, url: site.authorUrl } : { '@type': 'Person', name: site.author };
+
+interface Props {
+  title: string;
+  description: string; // 비면 site.yml의 description
+  tabTitle?: string; // 탭 제목을 통째로 정할 때 (없으면 "제목 | 사이트 이름")
+  ogImage?: string; // 링크 미리보기 이미지 (없으면 site.yml의 ogImage)
+  lang?: string; // 이 화면 내용의 언어 (검색엔진·미리보기용. 없으면 site.yml의 locale)
+  alternates?: { lang: string; href: string }[]; // 같은 내용의 다른 언어판 (hreflang). 첫 번째가 기본
+  type?: 'website' | 'article';
+  pubDate?: Date;
+  updatedDate?: Date;
+  tags?: string[];
+}
+
+const { title, description: ownDescription, tabTitle, ogImage: ogImagePath, type = 'website', pubDate, updatedDate, tags = [], lang, alternates = [] } = Astro.props;
+const locale = lang || site.locale;
+// 설명이 없는 글·화면은 site.yml의 description
+const description = ownDescription || site.description;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = tabTitle || (title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`);
+const ogImage = new URL(ogImagePath || site.ogImage, Astro.site);
+
+const jsonLd =
+  type === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        datePublished: pubDate?.toISOString(),
+        dateModified: (updatedDate ?? pubDate)?.toISOString(),
+        author,
+        mainEntityOfPage: canonicalURL.href,
+        keywords: tags.join(', '),
+        inLanguage: locale,
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE_TITLE,
+        url: Astro.site?.href,
+        description,
+        inLanguage: locale,
+        author,
+      };
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" id="viewport" content="width=device-width,initial-scale=1" />
+{/* 화면이 그려지기 전에 테마(라이트/다크)와 PC 버전 보기를 적용해서 깜빡임을 막음 */}
+<script is:inline define:vars={{ pcWidth: site.view.pcWidth }}>
+  (() => {
+    const root = document.documentElement;
+    let theme = null;
+    let view = null;
+    try {
+      theme = localStorage.getItem('theme');
+      view = localStorage.getItem('view');
+    } catch {}
+    const system = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    root.dataset.theme = theme === 'light' || theme === 'dark' ? theme : system;
+    if (view === 'pc') {
+      root.dataset.view = 'pc';
+      document.getElementById('viewport').setAttribute('content', `width=${pcWidth}`);
+    }
+  })();
+</script>
+<link rel="icon" href={site.favicon} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={rss.title} href={new URL('rss.xml', Astro.site)} />
+<meta name="generator" content={Astro.generator} />
+<meta name="color-scheme" content="dark light" />
+
+<title>{fullTitle}</title>
+<meta name="title" content={fullTitle} />
+<meta name="description" content={description} />
+<meta name="author" content={site.author} />
+<link rel="canonical" href={canonicalURL} />
+{/* 같은 내용의 다른 언어판 (페이지 맨 위 languages에 lang을 적은 경우) */}
+{alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site)} />)}
+{alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].href, Astro.site)} />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content={locale.replace('-', '_')} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+{pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
+{updatedDate && <meta property="article:modified_time" content={updatedDate.toISOString()} />}
+{tags.map((t) => <meta property="article:tag" content={t} />)}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{/* 검색엔진 인증 값은 settings/search-engines.yml에서 넣으세요 */}
+{searchEngines.google && <meta name="google-site-verification" content={searchEngines.google} />}
+{searchEngines.naver && <meta name="naver-site-verification" content={searchEngines.naver} />}
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+{/* 방문자 통계: settings/analytics.yml. 배포 사이트에서만 켜짐 */}
+{
+  import.meta.env.PROD && analytics.goatcounter && (
+    <script is:inline async data-goatcounter={`https://${analytics.goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />
+  )
+}
+{
+  import.meta.env.PROD && analytics.google && (
+    <Fragment>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${analytics.google}`} />
+      <script is:inline define:vars={{ id: analytics.google }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', id);
+      </script>
+    </Fragment>
+  )
+}

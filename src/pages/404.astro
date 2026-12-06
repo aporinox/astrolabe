@@ -1,0 +1,11 @@
+---
+// 없는 주소로 왔을 때. 내용은 screens/404.md
+import PageLayout from '../layouts/PageLayout.astro';
+import { getPage, headProps } from '../page-config';
+
+const { data, Body } = await getPage('404');
+---
+
+<PageLayout {...headProps(data, '404')} layout={data.layout}>
+  {Body && <Body />}
+</PageLayout>

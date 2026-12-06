@@ -1,0 +1,53 @@
+---
+// 댓글 (giscus). 설정은 settings/comments.yml. repo가 비어 있으면 아무것도 안 나옴.
+import { comments as c } from '../site';
+const enabled = c.enabled;
+---
+
+{
+  enabled && (
+    <section class="comments">
+      <div
+        id="giscus-config"
+        data-repo={c.repo}
+        data-repo-id={c.repoId}
+        data-category={c.category}
+        data-category-id={c.categoryId}
+        data-lang={c.locale}
+        data-input-position={c.inputPosition}
+      />
+    </section>
+  )
+}
+
+<script>
+  const cfg = document.getElementById('giscus-config');
+  if (cfg) {
+    const giscusTheme = (t?: string) => (t === 'light' ? 'light' : 'dark_dimmed');
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    const attrs: Record<string, string> = {
+      'data-repo': cfg.dataset.repo!,
+      'data-repo-id': cfg.dataset.repoId!,
+      'data-category': cfg.dataset.category!,
+      'data-category-id': cfg.dataset.categoryId!,
+      'data-mapping': 'pathname', // 글 주소(/posts/1/)마다 토론 하나
+      'data-strict': '1',
+      'data-reactions-enabled': '1',
+      'data-emit-metadata': '0',
+      'data-input-position': cfg.dataset.inputPosition!,
+      'data-lang': cfg.dataset.lang!,
+      'data-loading': 'lazy',
+      'data-theme': giscusTheme(document.documentElement.dataset.theme),
+    };
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    cfg.replaceWith(s);
+    // 상단 버튼으로 테마를 바꾸면 댓글 창도 같이 바꿈
+    addEventListener('themechange', (e) => {
+      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: giscusTheme((e as CustomEvent).detail) } } }, 'https://giscus.app');
+    });
+  }
+</script>

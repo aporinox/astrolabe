@@ -1,0 +1,42 @@
+---
+// 글 목차. 좁은 화면에서는 글 위에 접을 수 있는 상자로, 넓은 화면에서는 오른쪽에 따라다니며 지금 읽는 곳을 표시.
+import type { MarkdownHeading } from 'astro';
+import { getPage } from '../page-config';
+interface Props { headings: MarkdownHeading[] }
+const { tocTitle, tocMin } = (await getPage('posts')).data.post; // screens/posts.md
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+const show = tocMin > 0 && items.length >= tocMin;
+---
+
+{
+  show && (
+    <details class="toc" open>
+      <summary>{tocTitle}</summary>
+      <ol>
+        {items.map((h) => (
+          <li class={`depth-${h.depth}`}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )
+}
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const idOf = (a: HTMLAnchorElement) => decodeURIComponent(a.hash.slice(1));
+  const targets = links.map((a) => document.getElementById(idOf(a))).filter(Boolean) as HTMLElement[];
+  if (targets.length) {
+    const update = () => {
+      // 화면 위쪽을 지나간 마지막 소제목을 표시
+      let current = targets[0];
+      for (const t of targets) if (t.getBoundingClientRect().top < 120) current = t;
+      // 맨 아래까지 내렸으면 마지막 소제목 (짧은 마지막 단락은 위까지 못 올라오므로)
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = targets[targets.length - 1];
+      links.forEach((a) => a.classList.toggle('active', idOf(a) === current.id));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

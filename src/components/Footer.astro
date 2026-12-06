@@ -1,0 +1,36 @@
+---
+import { site, fill } from '../site';
+const copyright = fill(site.footer.copyright, { year: new Date().getFullYear() });
+---
+
+<footer class="site-footer">
+  {site.footer.tagline && <p class="tagline">{site.footer.tagline}</p>}
+  <p class="footer-links">
+    {copyright && <span>{copyright}</span>}
+    {site.footer.links.map((l) => <a href={l.href}>{l.label}</a>)}
+  </p>
+  {/* 화면이 좁은 기기(휴대폰)이거나 PC 버전으로 보는 중일 때만 나타남 */}
+  <p class="view-switch" hidden>
+    <button type="button" id="view-toggle" data-pc={site.view.pcLabel} data-mobile={site.view.mobileLabel}></button>
+  </p>
+</footer>
+
+<script>
+  const btn = document.getElementById('view-toggle') as HTMLButtonElement | null;
+  if (btn) {
+    const isPc = document.documentElement.dataset.view === 'pc';
+    // 손가락으로 쓰는 좁은 화면 기기(휴대폰)일 때만. PC는 창을 줄여도 안 나옴
+    const narrowDevice = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 768;
+    if (isPc || narrowDevice) {
+      btn.textContent = isPc ? btn.dataset.mobile! : btn.dataset.pc!;
+      btn.parentElement!.hidden = false;
+      btn.addEventListener('click', () => {
+        try {
+          if (isPc) localStorage.removeItem('view');
+          else localStorage.setItem('view', 'pc');
+        } catch {}
+        location.reload();
+      });
+    }
+  }
+</script>

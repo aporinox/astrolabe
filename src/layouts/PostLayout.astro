@@ -1,0 +1,73 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import Comments from '../components/Comments.astro';
+import { formatDate, postUrl, langOf } from '../utils';
+import { getPage } from '../page-config';
+
+type Link = { id: string; title: string; lang: string };
+// cover: 이 글의 썸네일 (ogImage 또는 글 폴더의 cover 이미지, src/utils.ts의 coverOf)
+type Props = CollectionEntry<'posts'>['data'] & { id: string; cover?: ImageMetadata | string; headings: MarkdownHeading[]; prev?: Link; next?: Link };
+const { title, description, pubDate, updatedDate, tags, comments, cover, showCover, headings, prev, next } = Astro.props;
+const labels = (await getPage('posts')).data.post; // screens/posts.md
+const { langTags } = (await getPage('posts')).data;
+const lang = langOf(langTags, tags); // 글 본문 언어: 언어 태그로 정함 (화면 글자는 site.yml의 locale)
+const { prefix } = (await getPage('tags')).data; // screens/tags.md
+// 글 폴더 안 썸네일은 빌드가 /_astro/cover.해시.png 처럼 만들어 그 주소를 링크 미리보기에 씀.
+// 미리보기 카드용이라 webp로 바꾸지 않고 PNG(원본이 png일 때)나 JPG로, 폭은 최대 1200px
+const og =
+  cover && typeof cover === 'object'
+    ? (await getImage({ src: cover, width: Math.min(1200, cover.width), format: cover.format === 'png' ? 'png' : 'jpg' })).src
+    : cover;
+---
+
+<BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang}>
+  <article class="post" data-pagefind-body>
+    <header>
+      <h1 lang={lang}>{title}</h1>
+      <div class="meta">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
+        {tags.map((t) => <a class="tag" href={`/tags/${t}/`} data-pagefind-filter="tag">{prefix}{t}</a>)}
+      </div>
+    </header>
+    {/* 썸네일을 글 맨 위에 (글에서 showCover: false면 숨김) */}
+    {showCover && cover && (
+      <figure class="cover">
+        {typeof cover === 'string' ? (
+          <img src={cover} alt="" decoding="async" />
+        ) : (
+          <Image src={cover} alt="" widths={cover.width < 760 ? [cover.width] : [760, 1520].filter((w) => w <= cover.width)} sizes="(max-width: 760px) 100vw, 760px" />
+        )}
+      </figure>
+    )}
+    <Toc headings={headings} />
+    <div class="prose" lang={lang}>
+      <slot />
+    </div>
+  </article>
+
+  {
+    (prev || next) && (
+      <nav class="post-nav">
+        {prev ? (
+          <a class="prev" href={postUrl(prev.id)}>
+            <span class="label">{labels.prevLabel}</span>
+            <span lang={prev.lang}>{prev.title}</span>
+          </a>
+        ) : <span />}
+        {next && (
+          <a class="next" href={postUrl(next.id)}>
+            <span class="label">{labels.nextLabel}</span>
+            <span lang={next.lang}>{next.title}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+
+  {comments && <Comments />}
+</BaseLayout>

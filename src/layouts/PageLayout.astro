@@ -1,0 +1,27 @@
+---
+// 페이지(pages/about/ 등)와 404 화면을 그리는 틀
+// layout: cv 이면 이력서 모양 (global.css의 .cv), lang이 있으면 본문을 그 언어로 표시,
+// languages가 있으면 제목 위에 언어 전환 링크
+import BaseLayout from './BaseLayout.astro';
+import { site } from '../site';
+import type { ComponentProps } from 'astro/types';
+type Props = ComponentProps<typeof BaseLayout> & { layout?: 'default' | 'cv'; languages?: { label: string; href: string; lang?: string }[] };
+const { layout = 'default', languages = [], ...head } = Astro.props;
+// 검색엔진용 번역 관계 표시 (lang을 적은 것만)
+const alternates = languages.filter((l) => l.lang).map((l) => ({ lang: l.lang!, href: l.href }));
+const here = (href: string) => href.replace(/\/?$/, '/') === Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<BaseLayout {...head} alternates={alternates}>
+  {
+    languages.length > 0 && (
+      <nav class="lang-switch" aria-label={site.languageSwitch.label}>
+        {languages.map((l) => (here(l.href) ? <span aria-current="page">{l.label}</span> : <a href={l.href}>{l.label}</a>))}
+      </nav>
+    )
+  }
+  <article class:list={['prose', { cv: layout === 'cv' }]} lang={head.lang || undefined}>
+    {head.title && <h1>{head.title}</h1>}
+    <slot />
+  </article>
+</BaseLayout>

@@ -1,0 +1,53 @@
+# aporinox.github.io 저장소의 .github/workflows/deploy.yml에 넣는 파일입니다 (원본: astrolabe의 deploy/aporinox.github.io/).
+# 그 저장소에는 이 워크플로만 두고, 글과 빌드 결과는 커밋하지 않습니다.
+# 코드(aporinox/astrolabe, 공개)와 내용(aporinox/astrolabe-content, private)을 나란히 받아서
+# 빌드한 뒤 GitHub Pages로 바로 배포합니다. 코드는 옆 폴더 astrolabe-content를 내용 폴더로 씁니다.
+name: Deploy to GitHub Pages
+
+on:
+  repository_dispatch:
+    types: [deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code (public)
+        uses: actions/checkout@v7
+        with:
+          repository: aporinox/astrolabe
+          path: astrolabe
+          persist-credentials: false
+      - name: Checkout content (private)
+        uses: actions/checkout@v7
+        with:
+          repository: aporinox/astrolabe-content
+          path: astrolabe-content
+          # astrolabe-content에 읽기 전용 Deploy key로 등록한 키의 비밀키
+          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
+          persist-credentials: false
+      - name: Install, build, and upload
+        uses: withastro/action@v6
+        with:
+          path: astrolabe
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

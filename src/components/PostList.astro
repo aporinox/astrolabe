@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { getPage } from '../page-config';
+import { formatDate, postUrl, langOf, coverOf } from '../utils';
+interface Props { posts: CollectionEntry<'posts'>[] }
+const { posts } = Astro.props;
+const { empty, langTags } = (await getPage('posts')).data; // screens/posts.md
+const { prefix } = (await getPage('tags')).data; // screens/tags.md
+---
+
+{posts.length === 0 && empty && <p class="empty">{empty}</p>}
+<ul class="post-list">
+  {
+    posts.map((post) => {
+      // 썸네일(cover 이미지 또는 ogImage)이 있으면 목록 오른쪽에 보여 줌. 없으면 글자만
+      const thumb = coverOf(post);
+      return (
+        <li class={thumb ? 'has-thumb' : undefined}>
+          <a class="post-link" href={postUrl(post.id)} lang={langOf(langTags, post.data.tags)}>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+          </a>
+          <div class="meta">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            {post.data.tags.map((t) => <a class="tag" href={`/tags/${t}/`}>{prefix}{t}</a>)}
+          </div>
+          {thumb && (
+            <a class="thumb" href={postUrl(post.id)} tabindex="-1" aria-hidden="true">
+              {typeof thumb === 'string' ? (
+                <img src={thumb} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <Image src={thumb} alt="" width={Math.min(400, thumb.width)} loading="lazy" />
+              )}
+            </a>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>

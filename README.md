@@ -1,0 +1,121 @@
+# Astrolabe
+
+The source code of my [personal website](https://aporinox.github.io), built with Astro.
+
+Astrolabe keeps **code and content in separate repositories**. This repository holds only the code: layouts,
+components, build scripts and the deploy workflow. Every piece of visible text, every setting and every post lives in
+a separate content folder, so the site can be edited without touching the code.
+
+## Features
+
+- Posts written in Markdown, one folder per post, numbered URLs (`/posts/3/`)
+- Thumbnails from a `cover.png` in the post folder, used in the post list, at the top of the post, and in link
+  previews (Open Graph)
+- Language tags per post (`korean` / `english`) that set the page language for search engines and screen readers
+- Pages in several languages with a language switch and `hreflang` links (e.g. `/about/` and `/about/ko/`)
+- A CV layout for pages: Markdown tables rendered as period/details rows
+- Full-text search with [Pagefind](https://pagefind.app)
+- Comments with [giscus](https://giscus.app) (GitHub Discussions)
+- Light/dark theme that follows the device and remembers the choice
+- Table of contents that tracks the current section, previous/next post links, code copy buttons
+- RSS feed, sitemap, `robots.txt`, structured data (JSON-LD)
+- Privacy-friendly analytics (GoatCounter or Google Analytics, production only)
+- One-way sync to [velog](https://velog.io) through its web editor's GraphQL API, idempotent and with a dry-run mode
+- HTML comments (`<!-- -->`) in posts are stripped from the built site and from velog
+
+Every setting is validated with [Zod](https://zod.dev) at build time. A missing or wrong value fails the build with
+the file and the field name.
+
+## Repositories
+
+| Repository | Visibility | Contents |
+|---|---|---|
+| `aporinox/astrolabe` (this one) | public | Code |
+| `aporinox/astrolabe-content` | private | Posts, pages, settings, static files, velog sync workflow |
+| `aporinox/aporinox.github.io` | public | Only the deploy workflow (source: [`deploy/aporinox.github.io/`](deploy/aporinox.github.io/)) and giscus Discussions |
+
+Deploying checks out the code and the content side by side, builds the site, and publishes it to GitHub Pages.
+The content repository is read with a read-only deploy key, so post drafts and edit history never become public.
+
+## Content folder
+
+By default the code looks for the content in a sibling folder:
+
+```
+astrolabe/            this repository
+astrolabe-content/    content
+```
+
+To use another location, set the `ASTROLABE_CONTENT` environment variable to a path (absolute, or relative to this
+repository). The location is resolved in [`src/content-dir.mjs`](src/content-dir.mjs) and exposed to the code as the
+`@content` alias.
+
+The content folder looks like this:
+
+```
+site.yml              shared values: URL, site name, description, locale, header, footer, labels
+pages/<name>/index.md a page at /<name>/ (other files in the folder become /<name>/<file>/)
+posts/<number>-<memo>/index.md
+                      a post at /posts/<number>/ (cover.png and images sit next to it)
+screens/              settings and text for built-in screens: home, posts, tags, search, 404
+settings/             non-screen features: rss, robots, comments, analytics, velog, search-engines
+static/               files served as is (favicon, default og image)
+images/               images shared by several posts
+```
+
+Rules the build enforces:
+
+- A post is always a folder; a bare `posts/foo.md` fails the build.
+- Post numbers must be unique, and every post needs exactly one language tag.
+- A post folder may hold one `cover.*` file.
+- A page folder cannot use a name that is already a route or a screen (`posts`, `tags`, `search`, ...).
+
+## Development
+
+```sh
+npm install
+npm run dev                      # http://localhost:4321 (drafts are visible)
+npm run build                    # Astro build, strip HTML comments, build the search index
+npm run preview                  # serve the build (search works here)
+npm run new -- "Post title"      # create the next numbered post folder as a draft
+npm run og                       # regenerate the default og image from site.yml
+npm run velog -- --dry-run       # show what the velog sync would change
+```
+
+Requires Node.js 22.23.4 or later (the minimum for Astro).
+
+## Code layout
+
+```
+src/content-dir.mjs   where the content folder is
+src/site.ts           loads and validates site.yml and settings/*.yml
+src/page-config.ts    loads and validates screens and pages
+src/content.config.ts content collections (posts, screens, pages)
+src/post-files.mjs    post folder naming rules, shared by the site and the scripts
+src/layouts/          base, page and post layouts
+src/components/       head, header, footer, post list, table of contents, comments
+src/pages/            routes
+scripts/              new post, og image, velog sync, comment stripping
+deploy/               workflows that run in the other repositories, one folder per repository
+```
+
+## Deploying
+
+The `aporinox.github.io` repository runs [`deploy.yml`](deploy/aporinox.github.io/deploy.yml) manually
+(`workflow_dispatch`). It needs:
+
+- **Settings → Pages → Source**: GitHub Actions
+- **Secret `CONTENT_DEPLOY_KEY`**: the private half of a deploy key added (read-only) to `astrolabe-content`
+
+The velog sync ([`velog-sync.yml`](deploy/astrolabe-content/velog-sync.yml)) also runs manually, but
+from the private content repository, which checks out this repository next to it. Its logs list each post's velog
+URL and which posts were uploaded as private, so they should not be public. The workflow needs the
+`VELOG_REFRESH_TOKEN` secret (and optionally `VELOG_ACCESS_TOKEN`) in the content repository.
+
+The files under `deploy/<repository>/` are the sources; when one changes, copy it to `.github/workflows/` in that
+repository.
+
+## Built with
+
+Astro, MDX, Pagefind, giscus, Pretendard (SIL Open Font License), sharp, Zod, and
+[Claude Code](https://claude.com/claude-code) for AI-assisted development.

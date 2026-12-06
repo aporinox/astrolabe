@@ -1,0 +1,48 @@
+---
+// 사이트 안 글 검색 (Pagefind). 검색 색인은 npm run build 때 dist/pagefind/ 에 만들어져요.
+// 글 본문(data-pagefind-body가 붙은 곳)만 검색돼요. 제목·설명·안내문은 screens/search.md
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPage, headProps } from '../page-config';
+const dev = import.meta.env.DEV;
+const { data, Body } = await getPage('search');
+const head = headProps(data);
+// 검색창 문구 (screens/search.md의 ui). 비운 항목은 넣지 않아서 Pagefind 기본 문구가 나옴
+const u = data.ui;
+const translations = Object.fromEntries(
+  [
+    ['placeholder', u.placeholder],
+    ['clear_search', u.clearLabel],
+    ['searching', u.searching],
+    ['zero_results', u.zeroResults],
+    ['one_result', u.oneResult],
+    ['many_results', u.manyResults],
+    ['load_more', u.loadMore],
+  ].filter(([, v]) => v),
+);
+---
+
+<BaseLayout {...head}>
+  <h1>{head.title}</h1>
+  {Body && <div class="page-intro"><Body /></div>}
+  <div class="search-page">
+    {dev && <p class="empty">{data.devNotice}</p>}
+    <div id="search"></div>
+  </div>
+  {
+    !dev && (
+      <Fragment>
+        <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+        <script is:inline src="/pagefind/pagefind-ui.js" />
+        <script is:inline define:vars={{ translations }}>
+          window.addEventListener('DOMContentLoaded', () => {
+            const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false, translations });
+            // 주소에 ?q=검색어 가 있으면 바로 검색
+            const q = new URLSearchParams(location.search).get('q');
+            if (q) ui.triggerSearch(q);
+            document.querySelector('#search input')?.focus();
+          });
+        </script>
+      </Fragment>
+    )
+  }
+</BaseLayout>

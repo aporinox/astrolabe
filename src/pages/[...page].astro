@@ -1,0 +1,24 @@
+---
+// 페이지: pages/<폴더>/index.md → /<폴더>/, pages/<폴더>/<이름>.md → /<폴더>/<이름>/
+//   (예: about/index.md → /about/, about/ko.md → /about/ko/)
+import { getCollection } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+import { getPage, headProps, SCREENS } from '../page-config';
+
+export async function getStaticPaths() {
+  // 아래 이름은 이미 있는 주소이거나 화면 설정 이름이라 페이지 폴더 이름으로 쓸 수 없어요.
+  const RESERVED = [...SCREENS, '_astro', 'pagefind', 'rss.xml', 'robots.txt', 'sitemap-index.xml', 'sitemap-0.xml'];
+  const pages = await getCollection('pages');
+  const clash = pages.find((p) => RESERVED.includes(p.id.split('/')[0]));
+  if (clash) throw new Error(`${clash.filePath}: '${clash.id.split('/')[0]}'는 이미 쓰는 이름이라 폴더 이름을 바꿔 주세요.`);
+  return pages.map((p) => ({ params: { page: p.id } }));
+}
+
+const { page } = Astro.params;
+const { data, Body } = await getPage(page);
+const head = headProps(data, page);
+---
+
+<PageLayout {...head} layout={data.layout} languages={data.languages}>
+  {Body && <Body />}
+</PageLayout>

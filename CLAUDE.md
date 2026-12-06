@@ -1,0 +1,102 @@
+# Development guidelines
+
+Rules for working on Astrolabe. Read this before making changes, and add new project rules here
+(keep each rule short, with the reason). Personal and owner-specific rules live in the private content repository:
+
+@../astrolabe-content/CLAUDE.md
+
+## Code and content are separate repositories
+
+- This repository (`aporinox/astrolabe`, public) holds only code. Posts, pages, settings and static files live in the
+  content folder (`aporinox/astrolabe-content`, private), by default the sibling folder `../astrolabe-content`.
+- The location is resolved once in `src/content-dir.mjs` (`ASTROLABE_CONTENT` overrides it). Code reaches content only
+  through it: the `@content` alias for imports and `import.meta.glob`, `contentUrl()` for Astro loaders (file URLs,
+  so Windows paths are not read as URL schemes), `content()` in Node scripts. Never hardcode a content path.
+- Nothing personal goes into this repository: no post text, no About/CV text, no personal details, not even in
+  commit messages. The commit history was filtered to remove all content before it was made public.
+
+## All visible text lives in the content folder
+
+The site must be editable without touching code.
+
+- Any text a visitor can see or hear (labels, headings, button text, aria-labels, empty-state messages, placeholders,
+  separators that are really words) goes in the content folder, never hardcoded in `src/` or `scripts/`.
+  - Shared across pages → `site.yml`
+  - One screen only → front matter of `screens/<screen>.md`
+  - Pages → `pages/<folder>/index.md`, other language versions `pages/<folder>/<lang>.md`
+  - Non-screen features (RSS, robots, comments, analytics, velog, search engines) → `settings/<feature>.yml`
+- Code keeps no default text. Add the field to the Zod schema (`src/site.ts` or `src/page-config.ts`) so a missing
+  value fails the build with the file and field name.
+- Every new field gets a short Korean comment in the content file explaining where it shows up, and the settings
+  tables in the content repository's docs are updated.
+- Code comments are in Korean. The public README is in English.
+
+## Naming
+
+- The project is **Astrolabe**. Write `Astrolabe` in prose and lowercase `astrolabe` for the repository, folder and
+  package name. The site title comes from the content (`site.yml`), not from the project name.
+- Call the product a "site" or "personal website"; the posts are one part of it.
+
+## Decisions already made (do not reopen)
+
+- Every post is a folder: `posts/<number>-<memo>/index.md`. A bare `.md` file fails the build on purpose, so images
+  sit next to the post (`./photo.png`). Only images shared by several posts go in `images/` (`../../images/photo.png`).
+- `cover.png` (`jpg`, `jpeg`, `webp`) in the post folder is the thumbnail. It is used for link previews (og:image),
+  the post list, the top of the post body and the velog thumbnail. `showCover: false` hides it only at the top of the
+  post. `ogImage` in front matter overrides the cover. Two cover files fail the build. Covers are matched by post
+  folder name (`coverOf` in `src/utils.ts`).
+- Pages are one folder per page under `pages/`, like posts. `index.md` is the folder's URL; any other file is
+  `/<folder>/<file>/`. Language versions are linked only through `languages` and `lang` in front matter.
+- Link titles are `<title> | <site name>`. The home page title is the site name alone. Long titles may be cut off in
+  previews; that is accepted.
+- A post or screen without `description` uses `site.yml` `description` (search results, link previews). The 404
+  screen keeps its own text. The home intro is also the site description unless `screens/home.md` has body text.
+- RSS title is the site name alone.
+- Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
+- giscus comments live in the Discussions of `aporinox/aporinox.github.io`, not `astrolabe`. The `astrolabe`
+  Discussions are kept for discussion about the project itself.
+- `aporinox.github.io` holds only the deploy workflow (source: `deploy/aporinox.github.io/deploy.yml`). Until the official
+  launch it may be deleted and recreated (then the giscus `repoId`/`categoryId` must be updated). After the launch it
+  is kept for good, since it stores the comments.
+- The velog sync code (`scripts/velog-sync.mjs`) is public here, but its workflow runs in the private content repo,
+  because public Actions logs would expose each post's velog URL and which posts are private. The workflow's source
+  is `deploy/astrolabe-content/velog-sync.yml`. Each file in `deploy/<repository>/` must stay identical to the
+  copy in that repository's `.github/workflows/`.
+- `astro.config.mjs` writes the resolved content path back to `ASTROLABE_CONTENT`, because the prerendered code runs
+  from `dist/` and would otherwise resolve the default path from the wrong place.
+
+## velog sync: known behavior (found while testing)
+
+velog has no official API; `scripts/velog-sync.mjs` calls the GraphQL the web editor uses. Things we learned:
+
+- **Tags are shared across velog and get rewritten** to the spelling that already exists (`ctf` → `CTF`). So tags
+  are compared case-, space-, `-` and `_`-insensitively (`tagKey`). Otherwise every run reports "태그" as changed.
+- **An empty `short_description` gets auto-filled** by velog from the body. To keep it empty we send one zero-width
+  space (U+200B, `EMPTY_DESCRIPTION`). Write it in code as the escape `'​'`, never as a literal invisible
+  character; editing tools tend to mangle it. Check with `EMPTY_DESCRIPTION.length === 1`.
+- The log names what differs: `✓ slug: 수정 [바뀐 항목: 태그 (velog: ...), 설명]`. Use it to debug repeat updates.
+- **A correct sync is idempotent**: run it twice; the second run must print `= slug: 변경 없음` for every post. If a
+  post keeps showing "수정", a comparison is wrong (as with tags and descriptions above).
+- The velog posts list and profile tag list are cached. Changes can take a while or need a refresh to show; that is
+  not our bug.
+- Deleting a post on the site does not delete it on velog; that is done by hand.
+- The velog thumbnail is read from the deployed page's `og:image`, so the sync must run after deploy.
+
+## Link previews (KakaoTalk etc.)
+
+- KakaoTalk caches previews. After a change, reset it with the Kakao share debugger
+  (https://developers.kakao.com/tool/debugger/sharing), or wait; the cache also expires on its own.
+- With no description, KakaoTalk shows its own placeholder ("여기를 눌러 링크를 확인하세요"). That is why every page
+  falls back to the site description.
+
+## Testing a feature with sample posts
+
+When a change affects how posts look (list, previews, velog), test with throwaway posts in the content folder:
+
+1. Make about 5–8 sample posts that cover the cases: long description, no description, with and without `cover.png`
+   (also cover + long description, cover + no description), an English post, unusual tags (e.g. `ctf`).
+   Each needs exactly one language tag (`korean` / `english`).
+2. Check the site with `npm run dev`: post list and post page, desktop and mobile width, light and dark.
+   After changing the content schema (`src/content.config.ts`), restart the dev server; it keeps stale data.
+3. If needed, commit, deploy and run "Sync to velog" twice, then check KakaoTalk and velog.
+4. Delete the sample posts afterwards (`posts/` should hold only real posts), and delete them on velog too.

@@ -1,0 +1,35 @@
+---
+// 홈 (/). 큰 제목·소개글·최근 글 설정은 screens/home.md (소개글은 비우면 description)
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { site } from '../site';
+import { getPage, headProps } from '../page-config';
+import { getPosts } from '../utils';
+
+const { data, Body } = await getPage('home');
+const { recent } = data;
+const posts = (await getPosts()).slice(0, recent.count);
+// 홈의 title은 큰 제목에만 쓰고, 탭 제목은 tabTitle(비면 사이트 이름)
+const head = { ...headProps(data), title: site.title };
+---
+
+<BaseLayout {...head}>
+  <section class="hero">
+    <h1>{data.title || site.title}</h1>
+    {Body ? <div class="lead"><Body /></div> : head.description && <p class="lead">{head.description}</p>}
+  </section>
+
+  {
+    recent.count > 0 && (
+      <section>
+        <h2 class="section-title">{recent.title}</h2>
+        <PostList posts={posts} />
+        {recent.moreLabel && (
+          <p class="more">
+            <a href={recent.moreHref}>{recent.moreLabel}</a>
+          </p>
+        )}
+      </section>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+import { site } from '../site';
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : href.startsWith('/') && path.startsWith(href));
+---
+
+<header class="site-header">
+  <nav>
+    <a href="/" class="brand" aria-label={site.header.logoLabel}>
+      <img class="brand-mark" src={site.favicon} alt="" width="22" height="22" />
+      <span class="brand-name">{site.title}</span>
+    </a>
+    <div class="nav-right">
+      <ul>
+        {
+          site.header.menu.map((l) => (
+            <li>
+              <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href="/search/" class="icon-btn" aria-label={site.header.searchLabel} title={site.header.searchLabel}
+        aria-current={path.startsWith('/search/') ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      </a>
+      {/* 라이트/다크 스위치: 왼쪽(해) = 라이트, 오른쪽(달) = 다크. 동그라미가 지금 모드 쪽에 있음 */}
+      <button type="button" class="theme-switch" id="theme-toggle" role="switch" aria-checked="false"
+        aria-label={site.header.themeLabel} title={site.header.themeLabel}>
+        <svg class="sw-icon sw-sun" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+        <svg class="sw-icon sw-moon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" /></svg>
+        <span class="sw-knob" aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<script>
+  // 아래로 스크롤하면 상단 바를 숨기고, 위로 스크롤하면 바로 보여 줌
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    let lastY = scrollY;
+    addEventListener(
+      'scroll',
+      () => {
+        const y = Math.max(0, scrollY); // 휴대폰에서 맨 위를 넘어 당길 때 음수가 됨
+        const delta = y - lastY;
+        if (y <= header.offsetHeight) header.classList.remove('hide'); // 맨 위 근처에서는 항상 보임
+        else if (delta > 4) header.classList.add('hide');
+        else if (delta < -4) header.classList.remove('hide');
+        if (Math.abs(delta) > 4) lastY = y; // 아주 조금씩 움직일 때 깜빡이지 않게
+      },
+      { passive: true },
+    );
+    // 키보드로 상단 메뉴에 들어오면 숨어 있어도 보여 줌
+    header.addEventListener('focusin', () => header.classList.remove('hide'));
+  }
+
+  const root = document.documentElement;
+  const themeSwitch = document.getElementById('theme-toggle');
+  // 스위치 켜짐 = 다크 모드 (화면 낭독기에 "켜짐/꺼짐"으로 읽힘)
+  const syncSwitch = () => themeSwitch?.setAttribute('aria-checked', String(root.dataset.theme !== 'light'));
+  syncSwitch();
+  addEventListener('themechange', syncSwitch);
+  themeSwitch?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    // 댓글(giscus) 등 다른 부분이 테마 변경을 알 수 있게 알림
+    window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  });
+  // 직접 고른 적이 없으면 기기 설정이 바뀔 때 따라감
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    try {
+      if (localStorage.getItem('theme')) return;
+    } catch {}
+    root.dataset.theme = e.matches ? 'light' : 'dark';
+    window.dispatchEvent(new CustomEvent('themechange', { detail: root.dataset.theme }));
+  });
+</script>

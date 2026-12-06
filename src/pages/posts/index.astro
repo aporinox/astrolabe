@@ -1,0 +1,16 @@
+---
+// 글 목록 (/posts/). 제목·설명·소개글은 screens/posts.md
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPage, headProps } from '../../page-config';
+import { getPosts } from '../../utils';
+const posts = await getPosts();
+const { data, Body } = await getPage('posts');
+const head = headProps(data);
+---
+
+<BaseLayout {...head}>
+  <h1>{head.title}</h1>
+  {Body && <div class="page-intro"><Body /></div>}
+  <PostList posts={posts} />
+</BaseLayout>

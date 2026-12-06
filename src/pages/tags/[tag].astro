@@ -1,0 +1,28 @@
+---
+// 태그별 글 (/tags/<태그>/). 제목·설명은 screens/tags.md의 tagPage
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../utils';
+import { fill, site } from '../../site';
+import { getPage } from '../../page-config';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+const { data } = await getPage('tags');
+const title = fill(data.tagPage.title, { tag });
+---
+
+<BaseLayout title={title} description={fill(data.tagPage.description, { tag }) || site.description} ogImage={data.ogImage || site.ogImage}>
+  {data.tagPage.backLabel && <p class="back-link"><a href="/tags/">{data.tagPage.backLabel}</a></p>}
+  <h1>{title}</h1>
+  <PostList posts={posts} />
+</BaseLayout>
