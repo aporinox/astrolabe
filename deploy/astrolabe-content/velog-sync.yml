@@ -2,15 +2,16 @@
 # 공개 저장소에서 돌리면 실행 로그(글별 velog 주소, 비공개로 올린 글 등)를 누구나 볼 수 있어서,
 # private인 내용 저장소에서 실행합니다. 푸시해도 자동으로 도는 작업은 없습니다.
 #
-# 배포: 공개 저장소 aporinox.github.io → Actions → Deploy to GitHub Pages → Run workflow
-# velog: 배포가 끝난 뒤 astrolabe-content → Actions → Sync to velog → Run workflow
-#        (글 속 이미지 주소를 배포된 사이트에서 찾기 때문에 배포 뒤에 실행해야 해요)
+# 보통은 Deploy 워크플로(deploy.yml)가 배포 직후 이 워크플로를 불러 씁니다.
+# velog만 다시 맞추고 싶을 때: astrolabe-content → Actions → Sync to velog → Run workflow
+#   (글 속 이미지 주소를 배포된 사이트에서 찾기 때문에 배포가 끝난 뒤에 실행해야 해요)
 #
 # 동기화 코드는 공개 저장소 aporinox/astrolabe에 있어서, 두 저장소를 나란히 받아 실행합니다.
 name: Sync to velog
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

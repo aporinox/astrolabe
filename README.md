@@ -123,16 +123,22 @@ example/              example content folder (npm run dev:example)
 
 ## Deploying
 
-The `aporinox.github.io` repository runs [`deploy.yml`](deploy/aporinox.github.io/deploy.yml) manually
-(`workflow_dispatch`). It needs:
+The `aporinox.github.io` repository runs [`deploy.yml`](deploy/aporinox.github.io/deploy.yml), which builds the
+site, publishes it to GitHub Pages and then deletes its build artifact (a downloadable copy of the whole site). It
+needs:
 
 - **Settings → Pages → Source**: GitHub Actions
 - **Secret `CONTENT_DEPLOY_KEY`**: the private half of a deploy key added (read-only) to `astrolabe-content`
 
-The velog sync ([`velog-sync.yml`](deploy/astrolabe-content/velog-sync.yml)) also runs manually, but
-from the private content repository, which checks out this repository next to it. Its logs list each post's velog
-URL and which posts were uploaded as private, so they should not be public. The workflow needs the
-`VELOG_REFRESH_TOKEN` secret (and optionally `VELOG_ACCESS_TOKEN`) in the content repository.
+Deploys are started from the private content repository with one manual workflow,
+[`deploy.yml`](deploy/astrolabe-content/deploy.yml) ("Deploy"). It starts the public workflow and waits for it, runs
+the velog sync ([`velog-sync.yml`](deploy/astrolabe-content/velog-sync.yml), optional, also runnable on its own),
+then deletes the public repository's run records, so no logs stay public. Logs that should not be public (each post's
+velog URL, which posts are private, failure logs) stay in the private repository. The content repository needs:
+
+- **Secret `PAGES_ACTIONS_TOKEN`**: a fine-grained personal access token limited to `aporinox.github.io` with only
+  **Actions: Read and write** (no Contents permission, so a leaked token cannot change the public workflow)
+- **Secret `VELOG_REFRESH_TOKEN`** (and optionally `VELOG_ACCESS_TOKEN`) for the velog sync
 
 The files under `deploy/<repository>/` are the sources; when one changes, copy it to `.github/workflows/` in that
 repository.

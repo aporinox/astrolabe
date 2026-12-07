@@ -2,17 +2,14 @@
 # 그 저장소에는 이 워크플로만 두고, 글과 빌드 결과는 커밋하지 않습니다.
 # 코드(aporinox/astrolabe, 공개)와 내용(aporinox/astrolabe-content, private)을 나란히 받아서
 # 빌드한 뒤 GitHub Pages로 바로 배포합니다. 코드는 옆 폴더 astrolabe-content를 내용 폴더로 씁니다.
+#
+# 보통은 astrolabe-content의 Deploy 워크플로가 이 워크플로를 시작하고, 끝나면 이 저장소의 실행 기록을 지웁니다
+# (원본: astrolabe의 deploy/astrolabe-content/deploy.yml). 여기서 직접 Run workflow를 눌러도 배포는 됩니다.
+# 빌드 결과물(artifact)은 사이트 통째라 누구나 내려받을 수 있어서, 배포가 끝나면 바로 지웁니다.
 name: Deploy to GitHub Pages
 
 on:
-  repository_dispatch:
-    types: [deploy]
   workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -21,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout code (public)
         uses: actions/checkout@v7
@@ -44,6 +43,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      actions: write # 빌드 결과물(artifact) 지우기
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -51,3 +54,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      # 배포가 실패해도 지움 (다시 배포하면 새로 만들어짐)
+      - name: Delete the build artifact
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          for id in $(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].id'); do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+            echo "artifact $id 삭제"
+          done
