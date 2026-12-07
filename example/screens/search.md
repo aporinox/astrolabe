@@ -1,5 +1,5 @@
 ---
-# Search (/search/). Only post bodies are searched.
+# Search (/search/). Searches the title, tags and body of posts (protected posts: title and tags only). Pages such as About are not searched.
 # The search index is made by the build (npm run build). It does not work in npm run dev.
 # Text below the closing --- is shown under the title. (Empty = nothing)
 # ── Shared by every screen (empty = default) ──

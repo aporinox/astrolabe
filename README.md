@@ -91,6 +91,7 @@ Rules the build enforces:
 - A post is always a folder; a bare `posts/foo.md` fails the build.
 - Post numbers must be unique, and every post needs exactly one language tag.
 - A post folder may hold one `cover.*` file.
+- A protected post needs a `key` (`npm run share` adds one).
 - A page folder cannot use a name that is already a route or a screen (`posts`, `tags`, `search`, ...).
 
 ## Development
@@ -120,7 +121,7 @@ src/content.config.ts content collections (posts, screens, pages)
 src/post-files.mjs    post folder naming rules, shared by the site and the scripts
 src/protected*.mjs    protected posts: key derivation and encryption (shared with the browser), Node helpers
 src/layouts/          base, page and post layouts
-src/components/       head, header, footer, post list, table of contents, comments
+src/components/       head, header, footer, post list, table of contents, comments, protected-post lock
 src/pages/            routes
 scripts/              new post, og image, velog sync, comment stripping, protected posts (protect, share), example runner
 deploy/               workflows that run in the other repositories, one folder per repository

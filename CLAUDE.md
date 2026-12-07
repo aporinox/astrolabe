@@ -123,9 +123,12 @@ velog has no official API; `scripts/velog-sync.mjs` calls the GraphQL the web ed
 When a change affects how posts look (list, previews, velog), test with throwaway posts in the content folder:
 
 1. Make about 5–8 sample posts that cover the cases: long description, no description, with and without `cover.png`
-   (also cover + long description, cover + no description), an English post, unusual tags (e.g. `ctf`).
+   (also cover + long description, cover + no description), an English post, unusual tags (e.g. `ctf`),
+   and a protected post when the change touches protected posts.
    Each needs exactly one language tag (`korean` / `english`).
 2. Check the site with `npm run dev`: post list and post page, desktop and mobile width, light and dark.
    After changing the content schema (`src/content.config.ts`), restart the dev server; it keeps stale data.
-3. If needed, commit, deploy and run "Sync to velog" twice, then check KakaoTalk and velog.
+   Protected posts are unlocked in dev; check the lock screen with `npm run build` and `npm run preview`.
+3. If needed, commit and run "Deploy" (it syncs velog once), run "Sync to velog" once more to check it is idempotent,
+   then check KakaoTalk and velog.
 4. Delete the sample posts afterwards (`posts/` should hold only real posts), and delete them on velog too.

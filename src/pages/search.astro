@@ -1,6 +1,6 @@
 ---
 // 사이트 안 글 검색 (Pagefind). 검색 색인은 npm run build 때 dist/pagefind/ 에 만들어져요.
-// 글 본문(data-pagefind-body가 붙은 곳)만 검색돼요. 제목·설명·안내문은 screens/search.md
+// 글(data-pagefind-body가 붙은 article: 제목·태그·본문)만 검색돼요. 보호글 본문은 암호화돼서 빠져요. 제목·설명·안내문은 screens/search.md
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPage, headProps } from '../page-config';
 const dev = import.meta.env.DEV;
