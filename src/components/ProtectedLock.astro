@@ -1,0 +1,117 @@
+---
+// 보호글의 잠금 화면. 배포 빌드에서만 나오고(npm run dev에서는 본문이 그대로 보임), 문구는 screens/posts.md의 protected.
+// 빌드 뒤 scripts/protect.mjs가 본문을 암호화해서 이 화면 바로 앞에 <script id="protected-data">로 넣어요.
+// 여는 순서: 주소의 #k=키 → 이 브라우저에 기억해 둔 키 → 입력칸
+import { getPage } from '../page-config';
+const p = (await getPage('posts')).data.protected;
+---
+
+<div class="lock" data-protected-lock data-pagefind-ignore>
+  <p>{p.message}</p>
+  <form class="lock-form">
+    <input type="password" name="key" placeholder={p.placeholder} aria-label={p.placeholder} autocomplete="off" spellcheck="false" required />
+    <button type="submit" data-working={p.working}>{p.button}</button>
+  </form>
+  <p class="lock-error" role="alert" hidden>{p.error}</p>
+</div>
+
+<script>
+  import { deriveKeys, decryptText, toBase64Url, fromBase64Url } from '../protected-crypto.mjs';
+
+  const dataEl = document.getElementById('protected-data');
+  const lock = document.querySelector<HTMLElement>('[data-protected-lock]');
+  if (dataEl && lock) {
+    const payload = JSON.parse(dataEl.textContent || '{}');
+    const form = lock.querySelector('form')!;
+    const input = form.querySelector('input')!;
+    const button = form.querySelector('button')!;
+    const error = lock.querySelector<HTMLElement>('.lock-error')!;
+    // 이 브라우저에 기억해 두는 값: 키 자체가 아니라 키에서 만든 본문 암호화 키 (글마다 따로)
+    const storeKey = `astrolabe:protected:${location.pathname}`;
+    const remembered = () => {
+      try { return localStorage.getItem(storeKey); } catch { return null; }
+    };
+    const remember = (value: string | null) => {
+      try {
+        if (value) localStorage.setItem(storeKey, value);
+        else localStorage.removeItem(storeKey);
+      } catch {}
+    };
+
+    // 풀린 본문을 잠금 화면 자리에 넣음. innerHTML로 넣은 <script>는 실행되지 않아서 새로 만들어 붙임 (목차 등)
+    const show = (html: string) => {
+      const box = document.createElement('div');
+      box.innerHTML = html;
+      for (const old of box.querySelectorAll('script')) {
+        const s = document.createElement('script');
+        for (const a of old.attributes) s.setAttribute(a.name, a.value);
+        s.textContent = old.textContent;
+        old.replaceWith(s);
+      }
+      lock.replaceWith(...box.childNodes);
+      dataEl.remove();
+      document.dispatchEvent(new Event('astrolabe:content'));
+      // 주소에 #소제목이 있으면 그 자리로
+      if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    };
+
+    const openWith = async (contentKey: Uint8Array) => show(await decryptText(contentKey, payload));
+
+    const tryKey = async (key: string) => {
+      const { content } = await deriveKeys(key, payload.site, payload.number);
+      await openWith(content);
+      remember(toBase64Url(content));
+    };
+
+    const busy = (on: boolean) => {
+      button.disabled = on;
+      input.disabled = on;
+      button.textContent = on ? button.dataset.working! : button.dataset.label!;
+    };
+    button.dataset.label = button.textContent ?? '';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      busy(true);
+      try {
+        await tryKey(input.value.trim());
+      } catch {
+        busy(false);
+        error.hidden = false;
+        input.select();
+      }
+    });
+
+    // 공유 링크: #k=키. 주소창에서는 바로 지워서 복사·화면 공유로 키가 퍼지지 않게
+    const fromLink = async () => {
+      const key = decodeURIComponent(location.hash.slice(3));
+      history.replaceState(null, '', location.pathname + location.search);
+      busy(true);
+      try {
+        await tryKey(key);
+      } catch {
+        busy(false);
+        error.hidden = false;
+      }
+    };
+    // 잠긴 화면을 연 채로 주소 뒤에 #k=를 붙인 경우 (페이지를 새로 불러오지 않음)
+    addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#k=') && lock.isConnected) fromLink();
+    });
+
+    (async () => {
+      // 1) 공유 링크
+      if (location.hash.startsWith('#k=')) return fromLink();
+      // 2) 전에 연 적이 있으면 기억해 둔 키 (키가 바뀌었으면 지움)
+      const saved = remembered();
+      if (saved) {
+        try {
+          await openWith(fromBase64Url(saved));
+        } catch {
+          remember(null);
+        }
+      }
+    })();
+  }
+</script>

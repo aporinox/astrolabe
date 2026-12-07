@@ -5,15 +5,19 @@ import { getImage, Image } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
 import Toc from '../components/Toc.astro';
 import Comments from '../components/Comments.astro';
+import ProtectedLock from '../components/ProtectedLock.astro';
 import { formatDate, postUrl, langOf } from '../utils';
 import { getPage } from '../page-config';
 
-type Link = { id: string; title: string; lang: string };
+type Link = { id: string; title: string; lang: string; protected: boolean };
 // cover: 이 글의 썸네일 (ogImage 또는 글 폴더의 cover 이미지, src/utils.ts의 coverOf)
 type Props = CollectionEntry<'posts'>['data'] & { id: string; cover?: ImageMetadata | string; headings: MarkdownHeading[]; prev?: Link; next?: Link };
-const { title, description, pubDate, updatedDate, tags, comments, cover, showCover, headings, prev, next } = Astro.props;
-const labels = (await getPage('posts')).data.post; // screens/posts.md
-const { langTags } = (await getPage('posts')).data;
+const { title, description, pubDate, updatedDate, tags, comments, cover, showCover, headings, prev, next, visibility } = Astro.props;
+const { post: labels, langTags, protected: protectedText } = (await getPage('posts')).data; // screens/posts.md
+// 보호글: 목차와 본문만 잠금. 배포 빌드에서만 잠그고(scripts/protect.mjs가 두 표시 사이를 암호화), npm run dev에서는 그대로 보임
+const isProtected = visibility === 'protected';
+const locked = isProtected && import.meta.env.PROD;
+const { mark } = protectedText; // 보호글 제목 옆 표시
 const lang = langOf(langTags, tags); // 글 본문 언어: 언어 태그로 정함 (화면 글자는 site.yml의 locale)
 const { prefix } = (await getPage('tags')).data; // screens/tags.md
 // 글 폴더 안 썸네일은 빌드가 /_astro/cover.해시.png 처럼 만들어 그 주소를 링크 미리보기에 씀.
@@ -24,10 +28,10 @@ const og =
     : cover;
 ---
 
-<BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang}>
+<BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang} noindex={isProtected}>
   <article class="post" data-pagefind-body>
     <header>
-      <h1 lang={lang}>{title}</h1>
+      <h1 lang={lang}>{title}{isProtected && <span class="lock-mark">{mark}</span>}</h1>
       <div class="meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
@@ -44,10 +48,13 @@ const og =
         )}
       </figure>
     )}
+    {locked && <Fragment set:html="<protected-start></protected-start>" />}
     <Toc headings={headings} />
     <div class="prose" lang={lang}>
       <slot />
     </div>
+    {locked && <Fragment set:html="<protected-end></protected-end>" />}
+    {locked && <ProtectedLock />}
   </article>
 
   {
@@ -56,18 +63,19 @@ const og =
         {prev ? (
           <a class="prev" href={postUrl(prev.id)}>
             <span class="label">{labels.prevLabel}</span>
-            <span lang={prev.lang}>{prev.title}</span>
+            <span lang={prev.lang}>{prev.title}{prev.protected && <span class="lock-mark">{mark}</span>}</span>
           </a>
         ) : <span />}
         {next && (
           <a class="next" href={postUrl(next.id)}>
             <span class="label">{labels.nextLabel}</span>
-            <span lang={next.lang}>{next.title}</span>
+            <span lang={next.lang}>{next.title}{next.protected && <span class="lock-mark">{mark}</span>}</span>
           </a>
         )}
       </nav>
     )
   }
 
-  {comments && <Comments />}
+  {/* 보호글은 댓글 없음: giscus 댓글은 공개 저장소에 저장돼서 잠근 본문 내용이 댓글로 새어 나갈 수 있어요 */}
+  {comments && !isProtected && <Comments />}
 </BaseLayout>

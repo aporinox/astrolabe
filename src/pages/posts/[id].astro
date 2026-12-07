@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 const { langTags } = (await getPage('posts')).data;
-const link = (p: typeof post) => ({ id: p.id, title: p.data.title, lang: langOf(langTags, p.data.tags) });
+const link = (p: typeof post) => ({ id: p.id, title: p.data.title, lang: langOf(langTags, p.data.tags), protected: p.data.visibility === 'protected' });
 ---
 
 <PostLayout

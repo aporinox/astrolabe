@@ -36,6 +36,15 @@ export const pageSchemas = {
       prevLabel: text,
       nextLabel: text,
     }),
+    // 보호글: 제목 옆 표시와 본문 자리의 잠금 화면 문구
+    protected: z.object({
+      mark: text,
+      message: text,
+      placeholder: text,
+      button: text,
+      working: text,
+      error: text,
+    }),
   }),
   tags: pageBase.extend({
     empty: text,

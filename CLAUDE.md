@@ -77,6 +77,20 @@ The site must be editable without touching code.
   workflow, deletes the public run records as soon as it finishes, then runs the velog sync. The public workflow deletes its artifact right
   after deploying, because anyone signed in to GitHub can download a public repo's artifacts (the whole site). The
   token (`PAGES_ACTIONS_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the public workflow.
+- Protected posts (`visibility: protected` + `key`) are "a normal post whose body is locked". Public: title, date,
+  tags, description, cover, link preview, tag pages, search (title/tags only), RSS without the body. Locked: the
+  table of contents and the body. `noindex`, out of the sitemap, no comments (giscus stores them publicly). There is
+  no owner key and no "private" level; velog private posts cover "only me", and protected posts go to velog as
+  private so the owner can read them without the key.
+  - The key goes through PBKDF2 (600k) with a fixed salt from the site URL and post number, so the same key always
+    gives the same image names; `src/protected-crypto.mjs` is shared by the build, the velog sync and the browser.
+  - Body images are not encrypted: they are moved to `/_astro/<HMAC of key + image>.<ext>` and the originals are
+    deleted. The velog sync computes the same names from the source images. This relies on the public artifact
+    being deleted right after deploy.
+  - `scripts/protect.mjs` runs after the comment strip (memos must not reach key holders) and before Pagefind, and
+    fails the build if body text (runs of 40+ characters), original images or the markers are left anywhere. It
+    prints no image paths or body text, because the public build log shows it.
+  - Self-chosen keys are allowed; weak ones only print a warning (zxcvbn estimate), never fail the build.
 - `astro.config.mjs` writes the resolved content path back to `ASTROLABE_CONTENT`, because the prerendered code runs
   from `dist/` and would otherwise resolve the default path from the wrong place.
 

@@ -18,6 +18,10 @@ const posts = defineCollection({
     },
   }),
   schema: ({ image }) => z.object({
+    // protected: 보호글. 제목·날짜·태그·설명·썸네일은 공개, 본문만 키가 있어야 열림 (scripts/protect.mjs)
+    visibility: z.enum(['public', 'protected']).default('public'),
+    // 보호글의 키. npm run share -- <번호> 가 만들어 넣어요 (직접 정해도 됨). 사이트·velog에는 나가지 않아요
+    key: z.string().min(1).optional(),
     title: z.string(),
     description: z.string().default(''),
     pubDate: z.coerce.date(),
@@ -41,6 +45,9 @@ const posts = defineCollection({
     showCover: z.boolean().default(true),
     // velog 썸네일을 따로 정할 때 (전체 주소)
     velogThumbnail: z.string().url().optional(),
+  }).refine((d) => d.visibility !== 'protected' || d.key, {
+    path: ['key'],
+    message: '보호글(visibility: protected)에는 key가 있어야 해요. 터미널에서 npm run share -- <글 번호> 를 실행하세요.',
   }),
 });
 

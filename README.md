@@ -15,6 +15,10 @@ code.
 - Language tags per post (`korean` / `english`) that set the page language for search engines and screen readers
 - Pages in several languages with a language switch and `hreflang` links (e.g. `/about/` and `/about/ko/`)
 - A CV layout for pages: Markdown tables rendered as period/details rows
+- Protected posts: the title, tags, description and cover stay public while the body (with its table of contents
+  and images) is encrypted at build time and opened in the browser with a per-post key, shared as a link
+  (`/posts/7/#k=...`, the key never reaches the server). No server is needed; a leak check fails the build if any
+  of the body shows up elsewhere in the output
 - Full-text search with [Pagefind](https://pagefind.app)
 - Comments with [giscus](https://giscus.app) (GitHub Discussions)
 - Light/dark theme that follows the device and remembers the choice
@@ -94,9 +98,10 @@ Rules the build enforces:
 ```sh
 npm install
 npm run dev                      # http://localhost:4321 (drafts are visible)
-npm run build                    # Astro build, strip HTML comments, build the search index
+npm run build                    # Astro build, strip HTML comments, encrypt protected posts, build the search index
 npm run preview                  # serve the build (search works here)
 npm run new -- "Post title"      # create the next numbered post folder as a draft
+npm run share -- 7               # create a key for protected post 7 and print its share link (--key, --new, --list)
 npm run og                       # regenerate the default og image from site.yml
 npm run velog -- --dry-run       # show what the velog sync would change
 ```
@@ -113,10 +118,11 @@ src/site.ts           loads and validates site.yml and settings/*.yml
 src/page-config.ts    loads and validates screens and pages
 src/content.config.ts content collections (posts, screens, pages)
 src/post-files.mjs    post folder naming rules, shared by the site and the scripts
+src/protected*.mjs    protected posts: key derivation and encryption (shared with the browser), Node helpers
 src/layouts/          base, page and post layouts
 src/components/       head, header, footer, post list, table of contents, comments
 src/pages/            routes
-scripts/              new post, og image, velog sync, comment stripping, example runner
+scripts/              new post, og image, velog sync, comment stripping, protected posts (protect, share), example runner
 deploy/               workflows that run in the other repositories, one folder per repository
 example/              example content folder (npm run dev:example)
 ```

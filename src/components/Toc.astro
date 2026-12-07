@@ -24,10 +24,14 @@ const show = tocMin > 0 && items.length >= tocMin;
 }
 
 <script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
-  const idOf = (a: HTMLAnchorElement) => decodeURIComponent(a.hash.slice(1));
-  const targets = links.map((a) => document.getElementById(idOf(a))).filter(Boolean) as HTMLElement[];
-  if (targets.length) {
+  // 보호글은 잠금을 푼 뒤에야 목차가 생겨서, 그때(astrolabe:content 이벤트)도 실행. 한 번만 붙임
+  let started = false;
+  const start = () => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+    const idOf = (a: HTMLAnchorElement) => decodeURIComponent(a.hash.slice(1));
+    const targets = links.map((a) => document.getElementById(idOf(a))).filter(Boolean) as HTMLElement[];
+    if (started || !targets.length) return;
+    started = true;
     const update = () => {
       // 화면 위쪽을 지나간 마지막 소제목을 표시
       let current = targets[0];
@@ -38,5 +42,7 @@ const show = tocMin > 0 && items.length >= tocMin;
     };
     addEventListener('scroll', update, { passive: true });
     update();
-  }
+  };
+  start();
+  document.addEventListener('astrolabe:content', start);
 </script>

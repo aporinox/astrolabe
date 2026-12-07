@@ -18,9 +18,10 @@ type Props = ComponentProps<typeof BaseHead>;
       <slot />
     </main>
     <Footer />
-    {/* 코드 블록 오른쪽 위 복사 버튼 */}
+    {/* 코드 블록 오른쪽 위 복사 버튼. 보호글은 잠금을 푼 뒤 본문이 생기면(astrolabe:content 이벤트) 그때 붙임 */}
     <script is:inline define:vars={{ copy: site.codeCopy.label, copied: site.codeCopy.doneLabel }}>
-      document.querySelectorAll('main pre').forEach((pre) => {
+      const addCopyButtons = () => document.querySelectorAll('main pre').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-block')) return; // 이미 붙임
         const wrap = document.createElement('div');
         wrap.className = 'code-block';
         pre.replaceWith(wrap);
@@ -52,6 +53,8 @@ type Props = ComponentProps<typeof BaseHead>;
         });
         wrap.append(btn);
       });
+      addCopyButtons();
+      document.addEventListener('astrolabe:content', addCopyButtons);
     </script>
   </body>
 </html>

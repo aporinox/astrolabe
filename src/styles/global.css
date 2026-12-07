@@ -144,6 +144,16 @@ h1, h2, h3 { line-height: 1.35; }
 /* height: auto가 없으면 폭만 줄고 높이는 원본 그대로라 이미지가 찌그러짐 */
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 /* 글 맨 위 썸네일 */
+/* 보호글: 제목 옆 표시와 본문 자리의 잠금 화면 */
+.lock-mark { margin-left: 0.35em; font-size: 0.85em; }
+.lock { margin: 8px 0 32px; padding: 24px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); }
+.lock p { margin: 0 0 14px; color: var(--muted); }
+.lock-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.lock-form input { flex: 1 1 220px; min-width: 0; padding: 8px 12px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.lock-form input:focus-visible, .lock-form button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lock-form button { padding: 8px 18px; font: inherit; color: var(--bg); background: var(--accent); border: 0; border-radius: var(--radius); cursor: pointer; }
+.lock-form button:disabled { opacity: 0.6; cursor: wait; }
+.lock .lock-error { margin: 12px 0 0; color: #e5534b; }
 .post .cover { margin: 0 0 28px; }
 .post .cover img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--border); }
 .prose blockquote { margin: 1.5em 0; padding: 4px 16px; border-left: 3px solid var(--accent-2); color: var(--muted); background: var(--bg-soft); border-radius: 0 var(--radius) var(--radius) 0; }

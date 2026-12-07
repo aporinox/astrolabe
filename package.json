@@ -5,9 +5,10 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/strip-comments.mjs && pagefind --site dist",
+    "build": "astro build && node scripts/strip-comments.mjs && node scripts/protect.mjs && pagefind --site dist",
     "preview": "astro preview",
     "new": "node scripts/new-post.mjs",
+    "share": "node scripts/share.mjs",
     "velog": "node scripts/velog-sync.mjs",
     "og": "node scripts/make-og.mjs",
     "dev:example": "node scripts/example.mjs dev",
@@ -24,6 +25,9 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@zxcvbn-ts/core": "^4.3.0",
+    "@zxcvbn-ts/language-common": "^4.2.0",
+    "@zxcvbn-ts/language-en": "^4.1.2",
     "gray-matter": "^4.0.3",
     "pagefind": "^1.6.0",
     "sharp": "^0.35.6"

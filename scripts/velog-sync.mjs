@@ -3,6 +3,8 @@
 // - posts/<번호>-<메모>.md, posts/<번호>-<메모>/index.md 중 draft가 아니고 velog: false가 아닌 글을 velog에 올립니다.
 // - 글 폴더의 이미지(./사진.png)는 배포된 사이트 페이지에서 실제 이미지 주소를 찾아 바꿉니다.
 //   그래서 사이트 배포가 끝난 뒤에 실행해야 합니다.
+// - 보호글(visibility: protected)은 velog에 항상 비공개로 올립니다. 본문 이미지는 배포된 페이지에서 찾을 수 없어서
+//   (암호화돼 있음) 키로 주소를 직접 계산합니다 (scripts/protect.mjs가 같은 이름으로 원본을 올려 둠).
 // - velog 글 주소(url_slug)는 폴더 이름의 메모 부분입니다 (frontmatter에 velogSlug가 있으면 그 값).
 //   그 주소의 글이 이미 있으면 수정(editPost), 없으면 새로 작성(writePost).
 //   그래서 velog에 올린 뒤 메모를 바꾸면 velog에는 새 글로 올라갑니다. 바꿔야 하면 velogSlug에 예전 주소를 적으세요.
@@ -28,6 +30,8 @@ import matter from 'gray-matter';
 import { parse } from 'yaml';
 import { listPostFiles, toUrlSlug } from '../src/post-files.mjs';
 import { content } from '../src/content-dir.mjs';
+import { deriveKeys, imageName } from '../src/protected-crypto.mjs';
+import { bodyImages, imageExt, isProtected, siteUrl } from '../src/protected.mjs';
 
 const site = parse(readFileSync(content('site.yml'), 'utf8')) ?? {};
 const velog = parse(readFileSync(content('settings/velog.yml'), 'utf8')) ?? {};
@@ -145,12 +149,28 @@ async function thumbnailOf(number, slug, data, hasCover) {
 
 const isRelative = (p) => !/^([a-z]+:|\/|#)/i.test(p);
 
-async function toVelogBody(number, slug, content) {
+// 보호글 본문 이미지: 키와 원본 내용으로 만든 이름 (사이트 빌드와 같은 규칙). 키를 만드는 salt는 site.yml의 주소
+async function protectedImages(number, file, content, key) {
+  const keys = await deriveKeys(String(key), siteUrl(), number);
+  const map = new Map();
+  for (const { ref, file: src } of bodyImages(file, content)) {
+    map.set(ref, `${SITE}/_astro/${await imageName(keys.image, readFileSync(src))}.${imageExt(src)}`);
+  }
+  return map;
+}
+
+async function toVelogBody(number, slug, content, file, data) {
   const origin = `${SITE}/posts/${number}/`;
-  const needsImages = /!\[[^\]]*\]\((?!\s*([a-z]+:|\/))/i.test(content);
+  const locked = isProtected(data) ? await protectedImages(number, file, content, data.key) : null;
+  const needsImages = !locked && /!\[[^\]]*\]\((?!\s*([a-z]+:|\/))/i.test(content);
   const imgs = needsImages ? await liveImages(origin) : [];
   // ](./사진.png) → 배포된 이미지 주소. 파일 이름(확장자 앞)이 같은 이미지를 찾음
   const resolveImage = (p) => {
+    if (locked) {
+      const hit = locked.get(p);
+      if (!hit) console.warn(`  경고: ${slug}의 이미지 ${p}를 글 폴더에서 못 찾았어요 (velog에서 깨질 수 있음)`);
+      return hit ?? p;
+    }
     const stem = basename(posix.normalize(p), extname(p));
     const hit = imgs.find((src) => basename(new URL(src).pathname).startsWith(`${stem}.`));
     if (!hit) console.warn(`  경고: ${slug}의 이미지 ${p}를 배포된 페이지에서 못 찾았어요 (velog에서 깨질 수 있음)`);
@@ -206,11 +226,12 @@ for (const { number, memo, path: file, cover } of files) {
 
   const post = {
     title: data.title,
-    body: await toVelogBody(number, slug, content),
+    body: await toVelogBody(number, slug, content, file, data),
     tags: data.tags ?? [],
     is_markdown: true,
     is_temp: false,
-    is_private: data.velog === 'private',
+    // 보호글은 velog에서 나만 보게 (키를 잊었을 때 velog에서 볼 수 있도록)
+    is_private: data.velog === 'private' || isProtected(data),
     url_slug: slug,
     thumbnail: await thumbnailOf(number, slug, data, Boolean(cover)),
     // velog는 설명이 비어 있으면 본문 앞부분을 설명으로 보여 줘요.

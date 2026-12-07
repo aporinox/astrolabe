@@ -18,9 +18,10 @@ interface Props {
   pubDate?: Date;
   updatedDate?: Date;
   tags?: string[];
+  noindex?: boolean; // 검색엔진에 올리지 말라고 알림 (보호글)
 }
 
-const { title, description: ownDescription, tabTitle, ogImage: ogImagePath, type = 'website', pubDate, updatedDate, tags = [], lang, alternates = [] } = Astro.props;
+const { title, description: ownDescription, tabTitle, ogImage: ogImagePath, type = 'website', pubDate, updatedDate, tags = [], lang, alternates = [], noindex = false } = Astro.props;
 const locale = lang || site.locale;
 // 설명이 없는 글·화면은 site.yml의 description
 const description = ownDescription || site.description;
@@ -83,6 +84,7 @@ const jsonLd =
 <meta name="title" content={fullTitle} />
 <meta name="description" content={description} />
 <meta name="author" content={site.author} />
+{noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonicalURL} />
 {/* 같은 내용의 다른 언어판 (페이지 맨 위 languages에 lang을 적은 경우) */}
 {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site)} />)}

@@ -28,6 +28,15 @@ post:
   tocMin: 2                    # Show a table of contents only with at least this many headings (##, ###). 0 = never
   prevLabel: ← Previous        # Link below the post: the post written before this one
   nextLabel: Next →            # Link below the post: the post written after this one
+
+# Protected posts (visibility: protected). Title, date, tags, description and cover stay public; only the body is locked
+protected:
+  mark: 🔒                     # Shown next to a protected post's title (lists, tags, post page, previous/next links)
+  message: This post is protected. Open it with the link or key you were given.  # Shown where the body would be
+  placeholder: Key             # Placeholder of the key field (also read by screen readers)
+  button: Open                 # Button after typing the key
+  working: Opening…            # Button text while the key is checked (takes about a second)
+  error: That key does not open this post.  # Shown when the key is wrong
 ---
 
 Sample posts that show the features of Astrolabe.

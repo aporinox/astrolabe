@@ -5,7 +5,7 @@ import { getPage } from '../page-config';
 import { formatDate, postUrl, langOf, coverOf } from '../utils';
 interface Props { posts: CollectionEntry<'posts'>[] }
 const { posts } = Astro.props;
-const { empty, langTags } = (await getPage('posts')).data; // screens/posts.md
+const { empty, langTags, protected: protectedText } = (await getPage('posts')).data; // screens/posts.md
 const { prefix } = (await getPage('tags')).data; // screens/tags.md
 ---
 
@@ -18,7 +18,7 @@ const { prefix } = (await getPage('tags')).data; // screens/tags.md
       return (
         <li class={thumb ? 'has-thumb' : undefined}>
           <a class="post-link" href={postUrl(post.id)} lang={langOf(langTags, post.data.tags)}>
-            <h3>{post.data.title}</h3>
+            <h3>{post.data.title}{post.data.visibility === 'protected' && <span class="lock-mark">{protectedText.mark}</span>}</h3>
             <p>{post.data.description}</p>
           </a>
           <div class="meta">
