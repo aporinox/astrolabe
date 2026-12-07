@@ -74,7 +74,7 @@ The site must be editable without touching code.
   is `deploy/astrolabe-content/velog-sync.yml`. Each file in `deploy/<repository>/` must stay identical to the
   copy in that repository's `.github/workflows/`.
 - Deploys start from the private content repo (`deploy/astrolabe-content/deploy.yml`), which dispatches the public
-  workflow, runs the velog sync, and deletes the public run records. The public workflow deletes its artifact right
+  workflow, deletes the public run records as soon as it finishes, then runs the velog sync. The public workflow deletes its artifact right
   after deploying, because anyone signed in to GitHub can download a public repo's artifacts (the whole site). The
   token (`PAGES_ACTIONS_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the public workflow.
 - `astro.config.mjs` writes the resolved content path back to `ASTROLABE_CONTENT`, because the prerendered code runs

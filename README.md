@@ -131,9 +131,9 @@ needs:
 - **Secret `CONTENT_DEPLOY_KEY`**: the private half of a deploy key added (read-only) to `astrolabe-content`
 
 Deploys are started from the private content repository with one manual workflow,
-[`deploy.yml`](deploy/astrolabe-content/deploy.yml) ("Deploy"). It starts the public workflow and waits for it, runs
-the velog sync ([`velog-sync.yml`](deploy/astrolabe-content/velog-sync.yml), optional, also runnable on its own),
-then deletes the public repository's run records, so no logs stay public. Logs that should not be public (each post's
+[`deploy.yml`](deploy/astrolabe-content/deploy.yml) ("Deploy"). It starts the public workflow and waits for it, deletes
+the public repository's run records right away, so no logs stay public, and then runs the velog sync
+([`velog-sync.yml`](deploy/astrolabe-content/velog-sync.yml), optional, also runnable on its own). Logs that should not be public (each post's
 velog URL, which posts are private, failure logs) stay in the private repository. The content repository needs:
 
 - **Secret `PAGES_ACTIONS_TOKEN`**: a fine-grained personal access token limited to `aporinox.github.io` with only
