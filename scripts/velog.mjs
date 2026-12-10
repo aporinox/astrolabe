@@ -1,4 +1,4 @@
-// One-way sync from the GitHub Pages site (the original) to velog.
+// One-way sync from the site (the original) to velog.
 //
 // - Syncs every post in posts/<number>-<memo>/index.md that is not a draft and not velog: false.
 // - Images in the post folder (./photo.png) are replaced with the real image addresses found on the deployed page,

@@ -2,7 +2,7 @@
 # Get the values at https://giscus.app by entering your repository: data-repo, data-repo-id, data-category,
 # data-category-id. While repo is '' comments are off on every post (as in this example).
 # To turn them off for one post, add comments: false to its front matter.
-repo: ''                       # Public repository that stores the comments (owner/name)
+repo: ''                       # Repository that stores the comments (owner/name; it must be public)
 repoId: ''                     # data-repo-id
 category: ''                   # data-category
 categoryId: ''                 # data-category-id

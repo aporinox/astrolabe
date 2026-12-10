@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 jobs:
-  sync-velog:
+  sync:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout content (this repository)
