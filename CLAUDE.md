@@ -37,8 +37,16 @@ The site must be editable without touching code.
   - Non-screen features (RSS, robots, comments, analytics, velog, search engines) → `settings/<feature>.yml`
 - Code keeps no default text. Add the field to the Zod schema (`src/site.ts` or `src/page-config.ts`) so a missing
   value fails the build with the file and field name.
-- Every new field gets a short Korean comment in the content file explaining where it shows up, and the settings
-  tables in the content repository's docs are updated.
+- Every new field gets a short Korean comment in the content file explaining where it shows up, and the tables in
+  `docs/settings.md` are updated.
+
+## Guides (`docs/`)
+
+- `docs/writing.md`, `docs/settings.md` and `docs/deploying.md` are the guides for anyone running Astrolabe. They are
+  the main copy: a change to how posts, settings or deploys work updates them in the same change.
+- The content repository's `README.md` and `OPERATIONS.md` (Korean) keep only what is specific to this site (its
+  language tags, local folders, its own routine) and link to the guides, so the same text is not kept twice.
+- Nothing personal in the guides: no real keys, tags, analytics codes or local paths; use made-up examples.
 - Code comments are in Korean. The public README is in English.
 
 ## Naming

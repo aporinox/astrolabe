@@ -1,0 +1,206 @@
+# Writing posts
+
+How to write, publish, change and delete posts. Setup and deploying are in [deploying.md](deploying.md); every
+setting file is in [settings.md](settings.md).
+
+Run every command from the code folder (`astrolabe`). The content folder is the sibling `astrolabe-content` unless
+`ASTROLABE_CONTENT` points elsewhere (see the [README](../README.md#content-folder)).
+
+## Writing a post
+
+1. Run `npm run new -- "Post title"`. It creates the next numbered folder, e.g. `posts/003-post-title/index.md`, as a
+   draft with the first language tag.
+   - You can also make the folder by hand. The folder name is `<number>-<memo>` and the post is the `index.md` inside.
+     Duplicate numbers fail the build.
+   - A post is always a folder, even without images. A bare `posts/003-memo.md` fails the build.
+   - For a thumbnail, put `cover.png` in the same folder (see [Thumbnail](#thumbnail-cover)).
+2. Fill in the front matter at the top and write the body in Markdown below it.
+
+```markdown
+---
+title: 'Building this site'
+description: 'One line shown in the post list, search results and link previews'
+pubDate: 2026-12-05
+updatedDate: 2026-12-06   # When you changed it (optional)
+tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in screens/posts.md), in any position
+draft: true               # true: not on the deployed site (visible only in npm run dev)
+rss: true                 # false: left out of the RSS feed
+velog: true               # false: not synced to velog; private: synced as a private velog post
+comments: true            # false: no comment box on this post
+showCover: true           # false: no thumbnail at the top of the post (list, link preview and velog keep it)
+visibility: public        # protected: only the body is locked behind a key (see Protected posts)
+---
+
+Body...
+
+<!-- A memo: not shown on the site, removed from the built HTML, not sent to velog -->
+```
+
+### Folder name and addresses
+
+For `posts/003-building-this-site/`:
+
+| | Address | Comes from |
+|---|---|---|
+| Site | `/posts/3/` | the **number** (leading zeros dropped) |
+| Comments | discussion titled `posts/3/` | the site address |
+| velog | `velog.io/@<velog ID>/building-this-site` | the **memo** (the number if there is none), or `velogSlug` in front matter |
+
+velog addresses keep only letters, digits, Hangul, Japanese and CJK characters, `-` and `.`; other symbols are
+dropped.
+
+### Images
+
+- Used by one post: put it in the post folder and write `![alt](./photo.png)`.
+- Shared by several posts: put it in `images/` and write `![alt](../../images/photo.png)`.
+
+The build resizes images and converts them to webp. A wrong path fails the build.
+
+### Thumbnail (cover)
+
+A **`cover.png`** in the post folder becomes the post's thumbnail (`cover.jpg`, `cover.jpeg` and `cover.webp` work
+too; only one per post). Nothing else to set. It is used for:
+
+- the link preview image (Open Graph), resized to 1200px wide, kept as PNG for a png and converted to JPG otherwise
+- the thumbnail on the right of the post list
+- the top of the post (`showCover: false` hides it there only)
+- the velog thumbnail
+
+1200×630 (1.91:1) works best; the list and previews crop to that ratio. A post without a cover has no thumbnail in
+the list or at the top, uses the site's default preview image (`static/og.png`), and has no velog thumbnail.
+
+To use another image instead (it wins over the cover):
+
+- `ogImage: ./other-photo.png`: another image in the post folder (a wrong path fails the build)
+- `ogImage: /og-shared.png`: a file in `static/` (when several posts share it)
+- `velogThumbnail: https://...`: the velog thumbnail only
+
+Put in `static/` only files whose address must not change (site icon, default preview image, PDFs linked from
+elsewhere).
+
+### Protected posts
+
+A protected post is a normal post whose **body is locked**. The title, date, tags, description and cover stay public
+(post list, tag pages, search, link previews); the body, with its table of contents and images, opens only with the
+key. A lock mark is shown next to the title.
+
+1. Add `visibility: protected` to the front matter.
+2. Run `npm run share -- <number>`. It writes a random key into the post's `key:` and prints the **share link**.
+   - Whoever opens the link (`.../posts/7/#k=<key>`) sees the body at once. Without the link, they can type the key
+     on the lock screen.
+   - A browser that opened the post remembers its key. The `#k=...` part is removed from the address bar right away.
+3. The link works from the next deploy on.
+
+| Command | What it does |
+|---|---|
+| `npm run share -- 7` | Adds a key if there is none and prints the share link (the same link again if there is one) |
+| `npm run share -- 7 --key "our secret"` | Uses your own key. A weak key prints a warning but is allowed |
+| `npm run share -- 7 --new` | Makes a new key. From the next deploy the old link and key no longer open it |
+| `npm run share -- --list` | All protected posts with their share links |
+
+Good to know:
+
+- **The title, tags, description and cover are public.** Put what must stay hidden in the body only; leave out the
+  description and `cover.png` if they would give it away.
+- A self-chosen key that is short or common can be cracked with enough time (the build and `share` print an
+  estimate). A random key from `npm run share` cannot in practice.
+- Changing the key **cannot take back** what someone already opened and saved.
+- Body images sit at addresses that cannot be guessed, so only people who opened the body can find them.
+- No comments (giscus stores them in a public repository, where they could leak the body).
+- Not indexed by search engines (`noindex`, left out of the sitemap). The RSS feed gets the title and description
+  only.
+- On velog the post is always **private**, so the owner can still read it there without the key.
+- `npm run dev` shows the body unlocked. Check the lock screen with `npm run build` and `npm run preview`.
+- The build ends with a **leak check**: if body text (runs of 40+ characters) or original images of a protected post
+  appear anywhere public, the build fails.
+
+### Previewing
+
+- `npm run dev` → http://localhost:4321 (drafts visible, search does not work)
+- `npm run build`, then `npm run preview` → exactly what will be deployed (no drafts, search works)
+- `npm run velog -- --dry-run` → which posts and addresses the velog sync would change, without changing anything
+
+## Before publishing
+
+- [ ] **draft**: `draft: true` until it is finished. Drafts committed to the private content repository never reach
+      the site.
+- [ ] **pubDate**: the publishing date. It orders the post list and the previous/next links.
+- [ ] **description**: shown as is in the post list, search results and link previews.
+- [ ] **Language tag**: exactly one (none or two fails the build). `npm run new` adds the first one in `langTags`.
+- [ ] **Tags**: a tag becomes an address (`/tags/<name>/`). `Astro` and `astro` are different tags, so keep one
+      spelling.
+- [ ] **Images and screenshots**: no email addresses, tokens, address bars, other tabs or notifications in them.
+- [ ] **Code blocks**: no API keys, tokens, passwords or real server addresses. The copy button copies them as is.
+- [ ] **Protected posts**: a `key:` is set (`npm run share -- <number>`), and the description and `cover.png` give
+      nothing away. The share link works only after deploying.
+- [ ] **velog**: `velog: false` for posts that should not go there. Setting it later does not delete a post that is
+      already on velog.
+- [ ] **Preview**: check with `npm run dev`; for search, `npm run build` → `npm run preview`.
+
+Memos (`<!-- -->`) are not published: the build removes them from the HTML and the velog sync leaves them out. They
+do stay in the content repository, so never write passwords or other secrets in them.
+
+## After publishing
+
+### Never change the number
+
+The number is the post's address and what its comments are linked to. Changing it:
+
+- breaks shared links and the address search engines know
+- makes the post's comments look lost (the discussion stays under the old address)
+
+### Never reuse a deleted post's number
+
+Deleting a post leaves its comment discussion (`posts/3/`). A new post with the same number **inherits the old
+comments**. Always create posts with `npm run new` (highest number + 1, so deleted numbers are not reused). Only when
+you delete the post with the highest number does `npm run new` give that number again; then raise the folder number
+by one.
+
+### Do not change the memo after syncing to velog
+
+The velog sync finds a post on velog by its memo (the velog address). A new memo creates a **second post** on velog.
+If you must rename the folder, keep the old address with `velogSlug: 'old-memo'` in front matter.
+
+### Changing a post
+
+- Put the date in `updatedDate`; it is shown above the post.
+- The site always shows the latest version. The edit history in the private content repository is never published.
+- Older versions can remain where the post already spread:
+  - **RSS readers** keep the title and description (and the body if `fullContent` is on in `settings/rss.yml`)
+  - **Search engines** may show the old description until they visit again
+  - **velog** is overwritten at the next sync
+  - **Deploy run records** are deleted automatically, so nothing stays there
+- Edits made directly on velog are **overwritten** at the next sync. Always edit in the content folder.
+
+### Deleting a post
+
+Deleting the folder and deploying removes the post from the site. Not removed automatically:
+
+- **The velog post**: delete it on velog
+- **The comment discussion**: delete the `posts/<number>/` discussion in the comment repository's Discussions
+  (otherwise it attaches to a new post that reuses the number)
+- **RSS readers and search engines**: may keep it for a while (nothing to do about it)
+
+## Comments
+
+- **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real public
+  repository, attached to the real post with the same address (`/posts/1/`). Delete it in Discussions if it
+  happens.
+- Comments are stored **publicly** in the Discussions of the comment repository. Making that repository private hides
+  all comments.
+- Hide or delete other people's comments in Discussions (the `⋯` menu on the comment).
+- Changing a discussion's **title** (`posts/1/`) or **category** unlinks it from the post.
+- `comments: false` only hides the comment box; existing discussions and comments stay.
+
+## velog
+
+- **Deploy syncs velog after deploying** (unless its checkbox is off).
+- When you run **Sync to velog** on its own, do it **after the site is deployed**: image and thumbnail addresses are
+  read from the deployed site.
+- Protected posts are always synced as **private**, whatever `velog:` says. Making a public post protected makes it
+  private on velog at the next sync.
+- The sync goes one way, content folder → velog. Edits on velog are overwritten, and velog comments do not come back
+  to the site.
+- `.mdx` posts are skipped, since they can break on velog.
+- The velog ID and the line added at the end of each post are set in `settings/velog.yml`.
+- If the sync fails with a login error, renew the token (see [deploying.md](deploying.md#velog-token)).

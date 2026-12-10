@@ -74,7 +74,7 @@ To use another location, set the `ASTROLABE_CONTENT` environment variable to a p
 repository). The location is resolved in [`src/content-dir.mjs`](src/content-dir.mjs) and exposed to the code as the
 `@content` alias.
 
-The content folder looks like this:
+The content folder looks like this (every file and field: [docs/settings.md](docs/settings.md)):
 
 ```
 site.yml              shared values: URL, site name, description, locale, header, footer, labels
@@ -126,8 +126,17 @@ src/components/       head, header, footer, post list, table of contents, commen
 src/pages/            routes
 scripts/              new post, og image, velog sync, comment stripping, protected posts (protect, share), example runner
 deploy/               workflows that run in the other repositories, one folder per repository
+docs/                 guides: writing posts, settings, setup and deploying
 example/              example content folder (npm run dev:example)
 ```
+
+## Guides
+
+- [Writing posts](docs/writing.md): post folders, front matter, images and thumbnails, protected posts, a checklist
+  before publishing, and what never to change afterwards
+- [Settings](docs/settings.md): which file in the content folder holds what, overrides, site features
+- [Setup and deploying](docs/deploying.md): the three repositories, keys and secrets, comments and analytics, the
+  deploy routine, renewing tokens
 
 ## Deploying
 
@@ -149,7 +158,7 @@ velog URL, which posts are private, failure logs) stay in the private repository
 - **Secret `VELOG_REFRESH_TOKEN`** (and optionally `VELOG_ACCESS_TOKEN`) for the velog sync
 
 The files under `deploy/<repository>/` are the sources; when one changes, copy it to `.github/workflows/` in that
-repository.
+repository. Step-by-step setup, the deploy routine and renewing keys are in [docs/deploying.md](docs/deploying.md).
 
 ## Built with
 

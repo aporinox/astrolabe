@@ -1,0 +1,82 @@
+# Settings
+
+Where each setting lives in the content folder. Every file in [`example/`](../example/) explains its fields in
+comments; this page is the overview. Writing posts is in [writing.md](writing.md), deploying in
+[deploying.md](deploying.md).
+
+## Content folder
+
+```
+site.yml                 shared by every page: address, site name, description, locale, icon, preview image,
+                         header (menu, buttons), footer (text, links), PC/mobile button, language switch, code copy
+pages/                   pages, one folder per page
+  <folder>/index.md      /<folder>/ (add it to header.menu in site.yml to show it in the menu)
+  <folder>/<file>.md     /<folder>/<file>/ (e.g. about/ko.md → /about/ko/, another language version)
+posts/                   posts, one folder per post
+  001-<memo>/index.md    a post (the number is the address: /posts/1/)
+  001-<memo>/cover.png   thumbnail (link preview, post list, top of the post, velog)
+  001-<memo>/photo.png   an image used by that post
+screens/                 built-in screens, one file each (front matter = settings and text, body = text below the title)
+  home.md                /            big title, intro (empty = site description), recent posts
+  posts.md               /posts/      list title, description, empty-list text, language tags, post page text
+                                      (table of contents, previous/next, updated date, protected-post lock screen)
+  tags.md                /tags/       tag list title and description, tag prefix, per-tag page title
+  search.md              /search/     title, description, preview notice, search box text (empty = default)
+  404.md                 unknown addresses
+settings/                features that are not screens, one file each
+  rss.yml                /rss.xml     feed name, description, post count, full content
+  robots.yml             /robots.txt  blocked addresses, sitemap line
+  comments.yml           giscus values, comment language, comment box position
+  analytics.yml          GoatCounter or Google Analytics
+  velog.yml              velog ID, line added at the end of each post
+  search-engines.yml     Google and Naver site verification values
+static/                  files served as is (favicon, default preview image og.png, ...)
+images/                  images shared by several posts
+```
+
+## Which file
+
+| What | Where |
+|---|---|
+| Values shared by every page | `site.yml` |
+| Title and text of one screen | front matter of `screens/<screen>.md` |
+| Pages such as About or CV | `pages/<folder>/index.md` (other languages: `pages/<folder>/<lang>.md`) |
+| Features that are not screens (feed, robots, outside services) | `settings/<feature>.yml` |
+
+**Language**: UI text and dates follow `locale` in `site.yml`. A post's language comes from its **language tag**
+(`langTags` in `screens/posts.md`): every post needs exactly one (otherwise the build fails), and it sets the language
+search engines and screen readers are told. Language tags go to velog like other tags. A page can be written in
+several languages: link the versions with `languages` in front matter, and give each its `lang`; the `lang` values
+tell search engines the pages are translations of each other (hreflang).
+
+**Overrides**: the basic values in `site.yml` can be overridden by a field of the same name in other files. `''`
+(empty) uses the `site.yml` value.
+
+| File | Fields that can override |
+|---|---|
+| `screens/*.md`, `pages/*/*.md` | `title` (screen title), `description`, `tabTitle` (the whole tab title), `ogImage`, `lang` (body language) |
+| a post (`posts/*/index.md`) | `ogImage` (a thumbnail other than the post folder's `cover.png`) |
+| `settings/rss.yml` | `url`, `title`, `description`, `locale` |
+| `settings/robots.yml` | `url` (sitemap address) |
+| `settings/comments.yml` | `locale` (comment box language; empty uses `locale` in `site.yml`, `en-US` → `en`) |
+| `settings/velog.yml` | `url` (address for the original-post link and images) |
+
+A missing or wrong value fails the build with **the file and the field name**.
+
+## Site features
+
+| Feature | Where on the site | Setting |
+|---|---|---|
+| Light/dark theme | sun/moon switch, top right | Follows the device first, then remembers the choice. Button names in `header` of `site.yml` (`themeLabel` = read by screen readers, `themeTitle` = tooltip on hover, empty = none) |
+| Header bar | top of every page | Hides when scrolling down, shows when scrolling up. Menu in `header.menu` of `site.yml` |
+| PC/mobile view | button at the bottom (phones only) | `view` in `site.yml` |
+| Search | magnifier → `/search/` | `screens/search.md`. Searches the title, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui` |
+| Table of contents | above the post (fixed on the right on wide screens) | `post.tocTitle`, `post.tocMin` (0 = off) in `screens/posts.md` |
+| Previous/next post | below the post | `post.prevLabel`, `post.nextLabel` in `screens/posts.md` |
+| Protected posts | mark next to the title, lock screen in place of the body | `visibility: protected` and `key` per post (`npm run share`). Mark and lock screen text in `protected` of `screens/posts.md` (`mark`, `message`, `placeholder`, `button`, `working`, `error`) |
+| Code copy button | top right of code blocks | `codeCopy` in `site.yml` |
+| Comments | below the post | `settings/comments.yml` (setup in [deploying.md](deploying.md#comments-giscus-one-time-setup)). Per post: `comments: false` |
+| Analytics | not visible | `settings/analytics.yml` (see [deploying.md](deploying.md#analytics)) |
+| RSS | `/rss.xml` | `settings/rss.yml`. Per post: `rss: false` |
+| robots.txt | `/robots.txt` | `settings/robots.yml` |
+| Search engine verification | not visible | `settings/search-engines.yml` |
