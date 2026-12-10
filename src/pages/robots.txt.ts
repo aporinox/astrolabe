@@ -1,4 +1,4 @@
-// /robots.txt. 규칙은 settings/robots.yml에서 바꾸세요.
+// /robots.txt. The rules are set in settings/robots.yml.
 import { robots } from '../site';
 
 export function GET() {

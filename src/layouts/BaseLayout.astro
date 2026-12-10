@@ -18,10 +18,10 @@ type Props = ComponentProps<typeof BaseHead>;
       <slot />
     </main>
     <Footer />
-    {/* 코드 블록 오른쪽 위 복사 버튼. 보호글은 잠금을 푼 뒤 본문이 생기면(astrolabe:content 이벤트) 그때 붙임 */}
+    {/* Copy button at the top right of code blocks. Protected posts get it once the body appears after unlocking (astrolabe:content event) */}
     <script is:inline define:vars={{ copy: site.codeCopy.label, copied: site.codeCopy.doneLabel }}>
       const addCopyButtons = () => document.querySelectorAll('main pre').forEach((pre) => {
-        if (pre.parentElement?.classList.contains('code-block')) return; // 이미 붙임
+        if (pre.parentElement?.classList.contains('code-block')) return; // already added
         const wrap = document.createElement('div');
         wrap.className = 'code-block';
         pre.replaceWith(wrap);
@@ -37,7 +37,7 @@ type Props = ComponentProps<typeof BaseHead>;
             await navigator.clipboard.writeText(text);
             ok = true;
           } catch {
-            // 클립보드 API가 막힌 환경용 예전 방식
+            // Older fallback for where the Clipboard API is blocked
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.cssText = 'position:fixed;opacity:0';

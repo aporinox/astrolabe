@@ -13,7 +13,7 @@ const { prefix } = (await getPage('tags')).data; // screens/tags.md
 <ul class="post-list">
   {
     posts.map((post) => {
-      // 썸네일(cover 이미지 또는 ogImage)이 있으면 목록 오른쪽에 보여 줌. 없으면 글자만
+      // A thumbnail (cover image or ogImage) is shown on the right when there is one; otherwise text only
       const thumb = coverOf(post);
       return (
         <li class={thumb ? 'has-thumb' : undefined}>

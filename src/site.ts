@@ -1,9 +1,9 @@
-// 설정 파일을 읽어서 검사합니다. 값은 전부 내용 폴더(src/content-dir.mjs) 안의 파일에서 바꾸세요.
-//   site.yml            모든 페이지 공통 (기본 정보, 상단, 하단)
-//   settings/<기능>.yml  RSS, robots, 댓글, 통계, velog, 검색엔진 인증
-//   (화면별 설정은 screens/<화면>.md, 페이지는 pages/<폴더>/index.md → src/page-config.ts)
-// 여기에는 기본 문구를 두지 않습니다. 항목이 빠지면 빌드가 어느 파일의 어느 항목인지 알려줘요.
-// 설정 파일의 덮어쓰기 항목(url, title 등)이 ''이면 site.yml 값을 씁니다.
+// Reads and validates the settings files. Every value is changed in the content folder (src/content-dir.mjs).
+//   site.yml               shared by every page (basics, header, footer)
+//   settings/<feature>.yml RSS, robots, comments, analytics, velog, search engine verification
+//   (screen settings are screens/<screen>.md, pages pages/<folder>/index.md → src/page-config.ts)
+// No default text lives here. A missing field fails the build with the file and the field name.
+// Override fields in settings files (url, title, ...) use the site.yml value when ''.
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
 import siteRaw from '@content/site.yml?raw';
@@ -19,13 +19,13 @@ const link = z.object({ label: text, href: text });
 export function load<T extends z.ZodType>(file: string, raw: string, schema: T): z.infer<T> {
   const result = schema.safeParse(parse(raw) ?? {});
   if (!result.success) {
-    const issues = result.error.issues.map((i) => `  - ${i.path.join('.') || '(전체)'}: ${i.message}`).join('\n');
-    throw new Error(`${file} 값이 잘못됐거나 빠졌어요:\n${issues}`);
+    const issues = result.error.issues.map((i) => `  - ${i.path.join('.') || '(whole file)'}: ${i.message}`).join('\n');
+    throw new Error(`${file}: values are wrong or missing:\n${issues}`);
   }
   return result.data;
 }
 
-// ── 모든 페이지 공통 ──
+// ── Shared by every page ──
 export const site = load(
   'site.yml',
   siteRaw,
@@ -38,7 +38,7 @@ export const site = load(
     locale: text,
     favicon: text,
     ogImage: text,
-    // searchLabel·themeLabel = 화면 낭독기가 읽는 버튼 이름, searchTitle·themeTitle = 마우스를 올렸을 때 뜨는 말풍선 ('' = 없음)
+    // searchLabel, themeLabel = button names read by screen readers; searchTitle, themeTitle = tooltips on hover ('' = none)
     header: z.object({
       logoLabel: text,
       menu: z.array(link),
@@ -54,7 +54,7 @@ export const site = load(
   }),
 );
 
-// ''이면 site.yml 값
+// '' → the site.yml value
 const or = (value: string, fallback: string) => value || fallback;
 
 // ── RSS (/rss.xml) ──
@@ -96,7 +96,7 @@ const robotsFile = load(
 );
 export const robots = { ...robotsFile, url: or(robotsFile.url, site.url) };
 
-// ── 댓글 (giscus) ──
+// ── Comments (giscus) ──
 const commentsFile = load(
   'settings/comments.yml',
   commentsRaw,
@@ -115,12 +115,12 @@ export const comments = {
   enabled: Boolean(commentsFile.repo && commentsFile.repoId && commentsFile.category && commentsFile.categoryId),
 };
 
-// ── 방문자 통계 ──
+// ── Analytics ──
 export const analytics = load('settings/analytics.yml', analyticsRaw, z.object({ goatcounter: text, google: text }));
 
-// ── 검색엔진 인증 ──
+// ── Search engine verification ──
 export const searchEngines = load('settings/search-engines.yml', searchEnginesRaw, z.object({ google: text, naver: text }));
 
-// "{tag}" 같은 자리를 채움
+// Fills placeholders such as "{tag}"
 export const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (m, key) => (key in values ? String(values[key]) : m));

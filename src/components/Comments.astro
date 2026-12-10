@@ -1,5 +1,5 @@
 ---
-// 댓글 (giscus). 설정은 settings/comments.yml. repo가 비어 있으면 아무것도 안 나옴.
+// Comments (giscus), set in settings/comments.yml. Nothing is shown while repo is empty.
 import { comments as c } from '../site';
 const enabled = c.enabled;
 ---
@@ -33,7 +33,7 @@ const enabled = c.enabled;
       'data-repo-id': cfg.dataset.repoId!,
       'data-category': cfg.dataset.category!,
       'data-category-id': cfg.dataset.categoryId!,
-      'data-mapping': 'pathname', // 글 주소(/posts/1/)마다 토론 하나
+      'data-mapping': 'pathname', // one discussion per post address (/posts/1/)
       'data-strict': '1',
       'data-reactions-enabled': '1',
       'data-emit-metadata': '0',
@@ -44,7 +44,7 @@ const enabled = c.enabled;
     };
     for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
     cfg.replaceWith(s);
-    // 상단 버튼으로 테마를 바꾸면 댓글 창도 같이 바꿈
+    // When the header switch changes the theme, change the comment box too
     addEventListener('themechange', (e) => {
       const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
       frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: giscusTheme((e as CustomEvent).detail) } } }, 'https://giscus.app');

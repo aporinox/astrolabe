@@ -1,6 +1,7 @@
 ---
-// 본문 폰트: Pretendard (SIL 오픈 폰트 라이선스, npm 패키지 pretendard). 글자 범위별로 쪼개져 있어 화면에 필요한 조각만 받아요
-// 라이선스 전문은 static/licenses/pretendard.txt (사이트의 /licenses/pretendard.txt)로 함께 배포해요
+// Body font: Pretendard (SIL Open Font License, npm package pretendard). It is split by character range, so a
+// page downloads only the pieces it needs. The full license ships as static/licenses/pretendard.txt
+// (/licenses/pretendard.txt on the site)
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '../styles/global.css';
 import { site, rss, analytics, searchEngines } from '../site';
@@ -9,21 +10,21 @@ const author = site.authorUrl ? { '@type': 'Person', name: site.author, url: sit
 
 interface Props {
   title: string;
-  description: string; // 비면 site.yml의 description
-  tabTitle?: string; // 탭 제목을 통째로 정할 때 (없으면 "제목 | 사이트 이름")
-  ogImage?: string; // 링크 미리보기 이미지 (없으면 site.yml의 ogImage)
-  lang?: string; // 이 화면 내용의 언어 (검색엔진·미리보기용. 없으면 site.yml의 locale)
-  alternates?: { lang: string; href: string }[]; // 같은 내용의 다른 언어판 (hreflang). 첫 번째가 기본
+  description: string; // empty → description in site.yml
+  tabTitle?: string; // sets the whole tab title (default "title | site name")
+  ogImage?: string; // link preview image (default: ogImage in site.yml)
+  lang?: string; // language of this screen's content (for search engines and previews; default: locale in site.yml)
+  alternates?: { lang: string; href: string }[]; // other language versions of the same content (hreflang); the first is the default
   type?: 'website' | 'article';
   pubDate?: Date;
   updatedDate?: Date;
   tags?: string[];
-  noindex?: boolean; // 검색엔진에 올리지 말라고 알림 (보호글)
+  noindex?: boolean; // asks search engines not to index the page (protected posts)
 }
 
 const { title, description: ownDescription, tabTitle, ogImage: ogImagePath, type = 'website', pubDate, updatedDate, tags = [], lang, alternates = [], noindex = false } = Astro.props;
 const locale = lang || site.locale;
-// 설명이 없는 글·화면은 site.yml의 description
+// Posts and screens without a description use description in site.yml
 const description = ownDescription || site.description;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = tabTitle || (title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`);
@@ -56,7 +57,7 @@ const jsonLd =
 
 <meta charset="utf-8" />
 <meta name="viewport" id="viewport" content="width=device-width,initial-scale=1" />
-{/* 화면이 그려지기 전에 테마(라이트/다크)와 PC 버전 보기를 적용해서 깜빡임을 막음 */}
+{/* Apply the theme (light/dark) and the PC view before the first paint, so nothing flashes */}
 <script is:inline define:vars={{ pcWidth: site.view.pcWidth }}>
   (() => {
     const root = document.documentElement;
@@ -86,7 +87,7 @@ const jsonLd =
 <meta name="author" content={site.author} />
 {noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonicalURL} />
-{/* 같은 내용의 다른 언어판 (페이지 맨 위 languages에 lang을 적은 경우) */}
+{/* Other language versions of the same content (when languages in front matter have lang) */}
 {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site)} />)}
 {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alternates[0].href, Astro.site)} />}
 
@@ -106,13 +107,13 @@ const jsonLd =
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 
-{/* 검색엔진 인증 값은 settings/search-engines.yml에서 넣으세요 */}
+{/* Search engine verification values go in settings/search-engines.yml */}
 {searchEngines.google && <meta name="google-site-verification" content={searchEngines.google} />}
 {searchEngines.naver && <meta name="naver-site-verification" content={searchEngines.naver} />}
 
 <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-{/* 방문자 통계: settings/analytics.yml. 배포 사이트에서만 켜짐 */}
+{/* Analytics: settings/analytics.yml. Only on the deployed site */}
 {
   import.meta.env.PROD && analytics.goatcounter && (
     <script is:inline async data-goatcounter={`https://${analytics.goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />

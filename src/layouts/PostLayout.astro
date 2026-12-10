@@ -10,18 +10,19 @@ import { formatDate, postUrl, langOf } from '../utils';
 import { getPage } from '../page-config';
 
 type Link = { id: string; title: string; lang: string; protected: boolean };
-// cover: 이 글의 썸네일 (ogImage 또는 글 폴더의 cover 이미지, src/utils.ts의 coverOf)
+// cover: this post's thumbnail (ogImage or the cover image in its folder, coverOf in src/utils.ts)
 type Props = CollectionEntry<'posts'>['data'] & { id: string; cover?: ImageMetadata | string; headings: MarkdownHeading[]; prev?: Link; next?: Link };
 const { title, description, pubDate, updatedDate, tags, comments, cover, showCover, headings, prev, next, visibility } = Astro.props;
 const { post: labels, langTags, protected: protectedText } = (await getPage('posts')).data; // screens/posts.md
-// 보호글: 목차와 본문만 잠금. 배포 빌드에서만 잠그고(scripts/protect.mjs가 두 표시 사이를 암호화), npm run dev에서는 그대로 보임
+// Protected posts: only the TOC and body are locked, and only in the deployed build (scripts/protect.mjs encrypts
+// what is between the two markers); npm run dev shows them as is
 const isProtected = visibility === 'protected';
 const locked = isProtected && import.meta.env.PROD;
-const { mark } = protectedText; // 보호글 제목 옆 표시
-const lang = langOf(langTags, tags); // 글 본문 언어: 언어 태그로 정함 (화면 글자는 site.yml의 locale)
+const { mark } = protectedText; // mark next to a protected post's title
+const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in site.yml)
 const { prefix } = (await getPage('tags')).data; // screens/tags.md
-// 글 폴더 안 썸네일은 빌드가 /_astro/cover.해시.png 처럼 만들어 그 주소를 링크 미리보기에 씀.
-// 미리보기 카드용이라 webp로 바꾸지 않고 PNG(원본이 png일 때)나 JPG로, 폭은 최대 1200px
+// The build turns a thumbnail in the post folder into /_astro/cover.<hash>.png and the like; that address is the
+// link preview. For preview cards it stays PNG (for a png source) or JPG, not webp, at most 1200px wide
 const og =
   cover && typeof cover === 'object'
     ? (await getImage({ src: cover, width: Math.min(1200, cover.width), format: cover.format === 'png' ? 'png' : 'jpg' })).src
@@ -38,7 +39,7 @@ const og =
         {tags.map((t) => <a class="tag" href={`/tags/${t}/`} data-pagefind-filter="tag">{prefix}{t}</a>)}
       </div>
     </header>
-    {/* 썸네일을 글 맨 위에 (글에서 showCover: false면 숨김) */}
+    {/* Thumbnail at the top of the post (hidden with showCover: false) */}
     {showCover && cover && (
       <figure class="cover">
         {typeof cover === 'string' ? (
@@ -76,6 +77,6 @@ const og =
     )
   }
 
-  {/* 보호글은 댓글 없음: giscus 댓글은 공개 저장소에 저장돼서 잠근 본문 내용이 댓글로 새어 나갈 수 있어요 */}
+  {/* No comments on protected posts: giscus stores them in a public repository, where they could leak the locked body */}
   {comments && !isProtected && <Comments />}
 </BaseLayout>

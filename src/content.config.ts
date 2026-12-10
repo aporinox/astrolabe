@@ -4,8 +4,8 @@ import { z } from 'astro/zod';
 import { parsePostName, postNameError } from './post-files.mjs';
 import { contentUrl } from './content-dir.mjs';
 
-// 글: posts/<번호>-<메모>/index.md (글 하나에 폴더 하나. 이미지·cover.png도 같은 폴더)
-// 글 주소(URL)는 번호만 씁니다: 001-사이트-제작-후기 → /posts/1/  (이름 규칙은 src/post-files.mjs)
+// Posts: posts/<number>-<memo>/index.md (one folder per post; images and cover.png sit in the same folder)
+// The address uses the number only: 001-building-this-site → /posts/1/  (naming rules in src/post-files.mjs)
 const posts = defineCollection({
   loader: glob({
     base: contentUrl('posts'),
@@ -18,9 +18,9 @@ const posts = defineCollection({
     },
   }),
   schema: ({ image }) => z.object({
-    // protected: 보호글. 제목·날짜·태그·설명·썸네일은 공개, 본문만 키가 있어야 열림 (scripts/protect.mjs)
+    // protected: title, date, tags, description and thumbnail stay public; the body needs the key (scripts/protect.mjs)
     visibility: z.enum(['public', 'protected']).default('public'),
-    // 보호글의 키. npm run share -- <번호> 가 만들어 넣어요 (직접 정해도 됨). 사이트·velog에는 나가지 않아요
+    // Key of a protected post, added by npm run share -- <number> (or chosen by hand). Never sent to the site or velog
     key: z.string().min(1).optional(),
     title: z.string(),
     description: z.string().default(''),
@@ -28,39 +28,39 @@ const posts = defineCollection({
     updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
-    // false면 RSS 피드에 넣지 않음
+    // false: left out of the RSS feed
     rss: z.boolean().default(true),
-    // false면 velog에 올리지 않음, private면 velog에 비공개 글로 올림 (나만 보임)
+    // false: not synced to velog; private: synced as a private velog post (only the owner sees it)
     velog: z.union([z.boolean(), z.literal('private')]).default(true),
-    // false면 이 글에 댓글 창을 안 보여 줌
+    // false: no comment box on this post
     comments: z.boolean().default(true),
-    // velog 글 주소를 직접 정할 때 (없으면 폴더 이름의 메모 부분)
+    // Sets the velog address by hand (default: the memo part of the folder name)
     velogSlug: z.string().optional(),
-    // 썸네일은 글 폴더에 cover.png(jpg·jpeg·webp)를 넣으면 자동이에요 (링크 미리보기, 글 목록, 글 맨 위, velog).
-    // 다른 이미지를 쓰고 싶을 때만 ogImage (cover보다 우선):
-    //   ./사진.png    → 글 폴더 안의 이미지 (경로가 틀리면 빌드 오류)
-    //   /og-공용.png  → static/ 안의 파일
+    // The thumbnail is automatic with a cover.png (jpg, jpeg, webp) in the post folder (link preview, post list,
+    // top of the post, velog). ogImage only to use another image (it wins over the cover):
+    //   ./photo.png      → an image in the post folder (a wrong path fails the build)
+    //   /og-shared.png   → a file in static/
     ogImage: z.union([z.string().startsWith('/'), image()]).optional(),
-    // false면 썸네일을 글 맨 위에 보여 주지 않음 (링크 미리보기·목록·velog 썸네일은 그대로)
+    // false: no thumbnail at the top of the post (link preview, list and velog thumbnail stay)
     showCover: z.boolean().default(true),
-    // velog 썸네일을 따로 정할 때 (전체 주소)
+    // A separate velog thumbnail (full address)
     velogThumbnail: z.string().url().optional(),
   }).refine((d) => d.visibility !== 'protected' || d.key, {
     path: ['key'],
-    message: '보호글(visibility: protected)에는 key가 있어야 해요. 터미널에서 npm run share -- <글 번호> 를 실행하세요.',
+    message: 'A protected post (visibility: protected) needs a key. Run npm run share -- <post number> in a terminal.',
   }),
 });
 
-// 화면 설정: screens/<이름>.md (home, posts, tags, search, 404). 그 화면의 설정·문구.
+// Screen settings: screens/<name>.md (home, posts, tags, search, 404), the settings and text of that screen.
 const screens = defineCollection({
   loader: glob({ base: contentUrl('screens'), pattern: '*.{md,mdx}' }),
   schema: z.looseObject({}),
 });
 
-// 페이지: pages/<폴더>/index.md → /<폴더>/, pages/<폴더>/<이름>.md → /<폴더>/<이름>/
-//   예: about/index.md → /about/, about/ko.md → /about/ko/
-// 글처럼 페이지 하나에 폴더 하나. pages/ 바로 아래 파일은 페이지가 되지 않아요.
-// 항목 검사는 src/page-config.ts에서 합니다.
+// Pages: pages/<folder>/index.md → /<folder>/, pages/<folder>/<name>.md → /<folder>/<name>/
+//   e.g. about/index.md → /about/, about/ko.md → /about/ko/
+// One folder per page, like posts. Files directly in pages/ do not become pages.
+// Fields are checked in src/page-config.ts.
 const pages = defineCollection({
   loader: glob({
     base: contentUrl('pages'),

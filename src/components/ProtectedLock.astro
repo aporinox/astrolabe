@@ -1,7 +1,8 @@
 ---
-// 보호글의 잠금 화면. 배포 빌드에서만 나오고(npm run dev에서는 본문이 그대로 보임), 문구는 screens/posts.md의 protected.
-// 빌드 뒤 scripts/protect.mjs가 본문을 암호화해서 이 화면 바로 앞에 <script id="protected-data">로 넣어요.
-// 여는 순서: 주소의 #k=키 → 이 브라우저에 기억해 둔 키 → 입력칸
+// Lock screen of a protected post. Only in the deployed build (npm run dev shows the body); text from protected in
+// screens/posts.md. After the build, scripts/protect.mjs encrypts the body and puts it right before this screen as
+// <script id="protected-data">.
+// Opening order: #k=<key> in the address → the key remembered in this browser → the input box
 import { getPage } from '../page-config';
 const p = (await getPage('posts')).data.protected;
 ---
@@ -26,7 +27,7 @@ const p = (await getPage('posts')).data.protected;
     const input = form.querySelector('input')!;
     const button = form.querySelector('button')!;
     const error = lock.querySelector<HTMLElement>('.lock-error')!;
-    // 이 브라우저에 기억해 두는 값: 키 자체가 아니라 키에서 만든 본문 암호화 키 (글마다 따로)
+    // What this browser remembers: not the key itself but the body key derived from it (per post)
     const storeKey = `astrolabe:protected:${location.pathname}`;
     const remembered = () => {
       try { return localStorage.getItem(storeKey); } catch { return null; }
@@ -38,7 +39,7 @@ const p = (await getPage('posts')).data.protected;
       } catch {}
     };
 
-    // 풀린 본문을 잠금 화면 자리에 넣음. innerHTML로 넣은 <script>는 실행되지 않아서 새로 만들어 붙임 (목차 등)
+    // Put the decrypted body in place of the lock screen. Scripts added via innerHTML do not run, so recreate them (TOC etc.)
     const show = (html: string) => {
       const box = document.createElement('div');
       box.innerHTML = html;
@@ -51,7 +52,7 @@ const p = (await getPage('posts')).data.protected;
       lock.replaceWith(...box.childNodes);
       dataEl.remove();
       document.dispatchEvent(new Event('astrolabe:content'));
-      // 주소에 #소제목이 있으면 그 자리로
+      // Jump to #heading if the address has one
       if (location.hash.length > 1) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
     };
 
@@ -83,7 +84,7 @@ const p = (await getPage('posts')).data.protected;
       }
     });
 
-    // 공유 링크: #k=키. 주소창에서는 바로 지워서 복사·화면 공유로 키가 퍼지지 않게
+    // Share link: #k=<key>. Removed from the address bar at once, so copying or screen sharing does not spread the key
     const fromLink = async () => {
       const key = decodeURIComponent(location.hash.slice(3));
       history.replaceState(null, '', location.pathname + location.search);
@@ -95,15 +96,15 @@ const p = (await getPage('posts')).data.protected;
         error.hidden = false;
       }
     };
-    // 잠긴 화면을 연 채로 주소 뒤에 #k=를 붙인 경우 (페이지를 새로 불러오지 않음)
+    // #k= added to the address while the lock screen is open (the page does not reload)
     addEventListener('hashchange', () => {
       if (location.hash.startsWith('#k=') && lock.isConnected) fromLink();
     });
 
     (async () => {
-      // 1) 공유 링크
+      // 1) Share link
       if (location.hash.startsWith('#k=')) return fromLink();
-      // 2) 전에 연 적이 있으면 기억해 둔 키 (키가 바뀌었으면 지움)
+      // 2) The remembered key if the post was opened before (dropped if the key has changed)
       const saved = remembered();
       if (saved) {
         try {

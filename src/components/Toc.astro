@@ -1,5 +1,6 @@
 ---
-// 글 목차. 좁은 화면에서는 글 위에 접을 수 있는 상자로, 넓은 화면에서는 오른쪽에 따라다니며 지금 읽는 곳을 표시.
+// Table of contents. A collapsible box above the post on narrow screens; on wide screens it stays on the right and
+// marks the section being read.
 import type { MarkdownHeading } from 'astro';
 import { getPage } from '../page-config';
 interface Props { headings: MarkdownHeading[] }
@@ -24,7 +25,7 @@ const show = tocMin > 0 && items.length >= tocMin;
 }
 
 <script>
-  // 보호글은 잠금을 푼 뒤에야 목차가 생겨서, 그때(astrolabe:content 이벤트)도 실행. 한 번만 붙임
+  // Protected posts get their TOC only after unlocking, so also run then (astrolabe:content event). Attach once
   let started = false;
   const start = () => {
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
@@ -33,10 +34,10 @@ const show = tocMin > 0 && items.length >= tocMin;
     if (started || !targets.length) return;
     started = true;
     const update = () => {
-      // 화면 위쪽을 지나간 마지막 소제목을 표시
+      // Mark the last heading that has passed the top of the screen
       let current = targets[0];
       for (const t of targets) if (t.getBoundingClientRect().top < 120) current = t;
-      // 맨 아래까지 내렸으면 마지막 소제목 (짧은 마지막 단락은 위까지 못 올라오므로)
+      // At the very bottom, the last heading (a short last section never reaches the top)
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = targets[targets.length - 1];
       links.forEach((a) => a.classList.toggle('active', idOf(a) === current.id));
     };

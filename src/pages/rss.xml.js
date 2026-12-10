@@ -2,9 +2,9 @@ import rssFeed from '@astrojs/rss';
 import { rss } from '../site';
 import { getPosts, postUrl } from '../utils';
 
-// 피드 설정은 settings/rss.yml에서 바꾸세요. (주소·이름·설명·언어가 비어 있으면 site.yml 값)
-// 글마다 피드에서 빼고 싶으면 그 글 frontmatter에 rss: false 를 넣으세요.
-// 보호글은 제목·설명·태그·링크만 넣고 본문은 fullContent와 상관없이 절대 넣지 않아요.
+// Feed settings are in settings/rss.yml (empty address, name, description or language → the site.yml value).
+// To leave a post out of the feed, add rss: false to its front matter.
+// Protected posts get only title, description, tags and link; never the body, whatever fullContent says.
 export async function GET() {
   const all = (await getPosts()).filter((post) => post.data.rss);
   const posts = rss.limit > 0 ? all.slice(0, rss.limit) : all;
@@ -18,7 +18,7 @@ export async function GET() {
       pubDate: post.data.pubDate,
       categories: post.data.tags,
       link: postUrl(post.id),
-      // .md 글은 본문 HTML을 넣음 (.mdx 글은 설명만 들어감). 메모(<!-- -->)는 뺌
+      // .md posts include the body HTML (.mdx posts only the description). Memos (<!-- -->) are removed
       ...(rss.fullContent && post.data.visibility !== 'protected' && post.rendered?.html ? { content: post.rendered.html.replace(/<!--[\s\S]*?-->/g, '') } : {}),
     })),
     customData: `<language>${rss.locale.toLowerCase()}</language>`,

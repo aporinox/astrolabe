@@ -1,6 +1,6 @@
-// 링크 미리보기 이미지(static/og.png)를 다시 만듭니다.
-// 글자는 site.yml의 og 항목에서 바꾸고, 이 스크립트를 실행하세요.
-// 사용: npm run og
+// Regenerates the default link preview image (static/og.png).
+// Change its text under og in site.yml, then run this script.
+// Usage: npm run og
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import sharp from 'sharp';
@@ -17,7 +17,7 @@ const W = 1200;
 const H = 630;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// 별: 매번 같은 위치가 나오도록 고정된 난수
+// Stars: a fixed-seed random generator, so they land in the same places every time
 let seed = 20261205;
 const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
 const stars = Array.from({ length: 90 }, () => {
@@ -29,7 +29,7 @@ const stars = Array.from({ length: 90 }, () => {
   return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${color}" opacity="${opacity}"/>`;
 }).join('');
 
-// 글자 줄 배치: 있는 줄만 세로 가운데 정렬
+// Text lines: only the non-empty ones, centered vertically
 const font = "'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'DejaVu Sans', sans-serif";
 const lines = [
   title && { text: title, size: 120, weight: 700, color: '#e6edf3', gap: 0 },
@@ -59,4 +59,4 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 </svg>`;
 
 await sharp(Buffer.from(svg)).png().toFile(out);
-console.log(`만들었어요: ${shown(out)}`);
+console.log(`Created: ${shown(out)}`);

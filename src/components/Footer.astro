@@ -9,7 +9,7 @@ const copyright = fill(site.footer.copyright, { year: new Date().getFullYear() }
     {copyright && <span>{copyright}</span>}
     {site.footer.links.map((l) => <a href={l.href}>{l.label}</a>)}
   </p>
-  {/* 화면이 좁은 기기(휴대폰)이거나 PC 버전으로 보는 중일 때만 나타남 */}
+  {/* Shown only on narrow devices (phones) or while the PC view is on */}
   <p class="view-switch" hidden>
     <button type="button" id="view-toggle" data-pc={site.view.pcLabel} data-mobile={site.view.mobileLabel}></button>
   </p>
@@ -19,7 +19,7 @@ const copyright = fill(site.footer.copyright, { year: new Date().getFullYear() }
   const btn = document.getElementById('view-toggle') as HTMLButtonElement | null;
   if (btn) {
     const isPc = document.documentElement.dataset.view === 'pc';
-    // 손가락으로 쓰는 좁은 화면 기기(휴대폰)일 때만. PC는 창을 줄여도 안 나옴
+    // Only on narrow touch devices (phones). A PC never shows it, even with a narrow window
     const narrowDevice = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 768;
     if (isPc || narrowDevice) {
       btn.textContent = isPc ? btn.dataset.mobile! : btn.dataset.pc!;

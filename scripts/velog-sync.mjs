@@ -1,28 +1,29 @@
-// GitHub Pages 사이트(원본) → velog 단방향 동기화.
+// One-way sync from the GitHub Pages site (the original) to velog.
 //
-// - posts/<번호>-<메모>.md, posts/<번호>-<메모>/index.md 중 draft가 아니고 velog: false가 아닌 글을 velog에 올립니다.
-// - 글 폴더의 이미지(./사진.png)는 배포된 사이트 페이지에서 실제 이미지 주소를 찾아 바꿉니다.
-//   그래서 사이트 배포가 끝난 뒤에 실행해야 합니다.
-// - 보호글(visibility: protected)은 velog에 항상 비공개로 올립니다. 본문 이미지는 배포된 페이지에서 찾을 수 없어서
-//   (암호화돼 있음) 키로 주소를 직접 계산합니다 (scripts/protect.mjs가 같은 이름으로 원본을 올려 둠).
-// - velog 글 주소(url_slug)는 폴더 이름의 메모 부분입니다 (frontmatter에 velogSlug가 있으면 그 값).
-//   그 주소의 글이 이미 있으면 수정(editPost), 없으면 새로 작성(writePost).
-//   그래서 velog에 올린 뒤 메모를 바꾸면 velog에는 새 글로 올라갑니다. 바꿔야 하면 velogSlug에 예전 주소를 적으세요.
-// - 제목/본문/태그/설명이 이미 같으면 건너뜁니다.
-// - 본문 끝에 "원문" 링크를 붙이고, /로 시작하는 이미지·링크 경로는 사이트 절대 주소로 바꿉니다.
-// - velog에서 직접 고친 내용은 다음 동기화 때 덮어써집니다. (원본은 항상 이 저장소)
+// - Syncs every post in posts/<number>-<memo>/index.md that is not a draft and not velog: false.
+// - Images in the post folder (./photo.png) are replaced with the real image addresses found on the deployed page,
+//   so run this after the site is deployed.
+// - Protected posts (visibility: protected) are always synced as private. Their body images cannot be found on the
+//   deployed page (it is encrypted), so their addresses are computed from the key (scripts/protect.mjs uploads the
+//   sources under the same names).
+// - The velog address (url_slug) is the memo part of the folder name (or velogSlug in front matter).
+//   If a post with that address exists it is edited (editPost), otherwise written (writePost).
+//   So changing the memo after syncing creates a new velog post; to rename, put the old address in velogSlug.
+// - Posts whose title, body, tags and description already match are skipped.
+// - Adds a link to the original at the end, and turns image and link paths starting with / into absolute addresses.
+// - Edits made directly on velog are overwritten at the next sync (the content folder is always the original).
 //
-// velog에는 공식 글쓰기 API가 없어서, velog 웹 에디터가 쓰는 GraphQL을 그대로 호출합니다(비공식).
+// velog has no official writing API, so this calls the GraphQL its web editor uses (unofficial).
 //
-// velog 아이디, 글 끝 문구, 사이트 주소는 settings/velog.yml에서 읽습니다 (주소가 ''이면 site.yml의 url).
+// The velog ID, the closing line and the site address come from settings/velog.yml ('' address = url in site.yml).
 //
-// 환경 변수
-//   VELOG_ACCESS_TOKEN   velog.io 쿠키 access_token  (선택)
-//   VELOG_REFRESH_TOKEN  velog.io 쿠키 refresh_token (필수)
-//   VELOG_GRAPHQL        엔드포인트 (기본: v3 → 실패 시 v2 순서로 시도)
-//   ASTROLABE_SITE       사이트 주소를 임시로 바꿀 때 (테스트용)
+// Environment variables
+//   VELOG_ACCESS_TOKEN   velog.io cookie access_token  (optional)
+//   VELOG_REFRESH_TOKEN  velog.io cookie refresh_token (required)
+//   VELOG_GRAPHQL        endpoint (default: v3, then v2 if that fails)
+//   ASTROLABE_SITE       overrides the site address (for testing)
 //
-// 사용: node scripts/velog-sync.mjs [--dry-run] [글 번호 ...]
+// Usage: node scripts/velog-sync.mjs [--dry-run] [post number ...]
 
 import { readFileSync } from 'node:fs';
 import { basename, extname, posix } from 'node:path';
@@ -39,7 +40,7 @@ const SITE = (process.env.ASTROLABE_SITE || velog.url || site.url).replace(/\/$/
 const USERNAME = velog.username;
 const FOOTER = velog.footer ?? '';
 if (!USERNAME) {
-  console.error('내용 폴더의 settings/velog.yml에 username이 없어요.');
+  console.error('settings/velog.yml in the content folder has no username.');
   process.exit(1);
 }
 const ENDPOINTS = process.env.VELOG_GRAPHQL
@@ -54,7 +55,7 @@ let accessToken = process.env.VELOG_ACCESS_TOKEN || '';
 let refreshToken = process.env.VELOG_REFRESH_TOKEN || '';
 
 if (!refreshToken && !DRY) {
-  console.log('VELOG_REFRESH_TOKEN이 없어 velog 동기화를 건너뜁니다.');
+  console.log('VELOG_REFRESH_TOKEN is not set; skipping the velog sync.');
   process.exit(0);
 }
 
@@ -78,7 +79,7 @@ async function gql(query, variables) {
         },
         body: JSON.stringify({ query, variables }),
       });
-      // 만료된 access_token은 서버가 refresh_token으로 새로 발급해 Set-Cookie로 돌려줍니다.
+      // When access_token has expired, the server issues a new one from refresh_token via Set-Cookie.
       for (const c of res.headers.getSetCookie?.() ?? []) {
         const m = c.match(/^(access_token|refresh_token)=([^;]+)/);
         if (m && m[1] === 'access_token') accessToken = m[2];
@@ -88,15 +89,15 @@ async function gql(query, variables) {
       const json = await res.json();
       if (json.errors?.length) {
         const msg = json.errors.map((e) => e.message).join('; ');
-        // 데이터가 같이 왔으면(부분 실패) 경고만 하고 진행
-        if (json.data && Object.values(json.data).some(Boolean)) console.warn(`  경고: ${msg}`);
+        // If data came back too (partial failure), only warn and go on
+        if (json.data && Object.values(json.data).some(Boolean)) console.warn(`  Warning: ${msg}`);
         else throw new Error(msg);
       }
       endpoint = url;
       return json.data;
     } catch (e) {
       lastErr = e;
-      if (endpoint) break; // 이미 정해진 엔드포인트에서의 실패는 그대로 보고
+      if (endpoint) break; // a failure on the endpoint already chosen is reported as is
     }
   }
   throw lastErr;
@@ -116,7 +117,7 @@ const M_EDIT = `mutation ($id: ID!, $title: String, $body: String, $tags: [Strin
     is_private: $is_private, url_slug: $url_slug, thumbnail: $thumbnail, meta: $meta, series_id: $series_id) { id url_slug }
 }`;
 
-// 배포된 글 페이지 HTML (한 글에 한 번만 받음)
+// HTML of a deployed post page (fetched once per post)
 const pageCache = new Map();
 function livePage(origin) {
   if (!pageCache.has(origin)) {
@@ -130,26 +131,27 @@ function livePage(origin) {
   return pageCache.get(origin);
 }
 
-// 배포된 글 페이지의 <img> 주소 목록 (Astro가 이미지를 /_astro/사진.해시.webp 로 바꿔 두므로)
+// <img> addresses on a deployed post page (Astro renames images to /_astro/photo.<hash>.webp)
 async function liveImages(origin) {
   const html = await livePage(origin);
   return [...html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)].map((m) => new URL(m[1], origin).href);
 }
 
-// velog 썸네일: velogThumbnail이 있으면 그 주소, 없고 썸네일(글 폴더의 cover 이미지나 ogImage)이 있으면
-// 배포된 글의 미리보기 이미지(og:image) 주소
+// velog thumbnail: velogThumbnail if set; otherwise, if the post has a thumbnail (a cover image in its folder or
+// ogImage), the deployed post's preview image (og:image)
 async function thumbnailOf(number, slug, data, hasCover) {
   if (data.velogThumbnail) return data.velogThumbnail;
   if (!data.ogImage && !hasCover) return null;
   const html = await livePage(`${SITE}/posts/${number}/`);
   const hit = html.match(/<meta property="og:image" content="([^"]+)"/);
-  if (!hit) console.warn(`  경고: ${slug}의 미리보기 이미지를 배포된 페이지에서 못 찾았어요 (velog 썸네일 없이 올림)`);
+  if (!hit) console.warn(`  Warning: ${slug}: preview image not found on the deployed page (syncing without a velog thumbnail)`);
   return hit ? hit[1] : null;
 }
 
 const isRelative = (p) => !/^([a-z]+:|\/|#)/i.test(p);
 
-// 보호글 본문 이미지: 키와 원본 내용으로 만든 이름 (사이트 빌드와 같은 규칙). 키를 만드는 salt는 site.yml의 주소
+// Body images of protected posts: names made from the key and the source bytes (same rule as the site build).
+// The salt for the key comes from the address in site.yml
 async function protectedImages(number, file, content, key) {
   const keys = await deriveKeys(String(key), siteUrl(), number);
   const map = new Map();
@@ -164,38 +166,38 @@ async function toVelogBody(number, slug, content, file, data) {
   const locked = isProtected(data) ? await protectedImages(number, file, content, data.key) : null;
   const needsImages = !locked && /!\[[^\]]*\]\((?!\s*([a-z]+:|\/))/i.test(content);
   const imgs = needsImages ? await liveImages(origin) : [];
-  // ](./사진.png) → 배포된 이미지 주소. 파일 이름(확장자 앞)이 같은 이미지를 찾음
+  // ](./photo.png) → the deployed image address: the image whose file name (before the extension) matches
   const resolveImage = (p) => {
     if (locked) {
       const hit = locked.get(p);
-      if (!hit) console.warn(`  경고: ${slug}의 이미지 ${p}를 글 폴더에서 못 찾았어요 (velog에서 깨질 수 있음)`);
+      if (!hit) console.warn(`  Warning: ${slug}: image ${p} not found in the post folder (it may break on velog)`);
       return hit ?? p;
     }
     const stem = basename(posix.normalize(p), extname(p));
     const hit = imgs.find((src) => basename(new URL(src).pathname).startsWith(`${stem}.`));
-    if (!hit) console.warn(`  경고: ${slug}의 이미지 ${p}를 배포된 페이지에서 못 찾았어요 (velog에서 깨질 수 있음)`);
+    if (!hit) console.warn(`  Warning: ${slug}: image ${p} not found on the deployed page (it may break on velog)`);
     return hit ?? p;
   };
   const body = content
-    .replace(/<!--[\s\S]*?-->\n?/g, '') // 주석(메모)은 velog에 올리지 않음
+    .replace(/<!--[\s\S]*?-->\n?/g, '') // memos (HTML comments) never go to velog
     .replace(/(!\[[^\]]*\]\()([^)\s]+)/g, (m, pre, p) => (isRelative(p) ? `${pre}${resolveImage(p)}` : m))
-    .replace(/\]\((\/[^)\s]*)/g, (_, p) => `](${SITE}${p}`) // ](/about/) → 절대 주소
+    .replace(/\]\((\/[^)\s]*)/g, (_, p) => `](${SITE}${p}`) // ](/about/) → absolute address
     .replace(/src="(\/[^"]*)"/g, (_, p) => `src="${SITE}${p}"`)
     .trim();
   const footer = FOOTER.replace(/\{url\}/g, origin).trim();
   return footer ? `${body}\n\n---\n\n${footer}\n` : `${body}\n`;
 }
 
-const EMPTY_DESCRIPTION = '\u200B'; // 폭 없는 공백 (눈에 안 보이는 글자)
+const EMPTY_DESCRIPTION = '\u200B'; // zero-width space (an invisible character)
 
-// velog는 태그를 사이트 전체에서 공유해서, 이미 있는 태그면 그 표기로 바꿔 저장해요 (ctf → CTF 등).
-// 그래서 대소문자, 공백, -, _ 차이는 같은 태그로 봐요.
+// velog shares tags across the whole site and stores an existing tag's spelling (ctf → CTF and so on),
+// so tags that differ only in case, spaces, - or _ count as the same.
 const tagKey = (t) => t.toLowerCase().replace(/[\s_-]+/g, '');
 function sameTags(a = [], b = []) {
   return a.map(tagKey).sort().join('\u0000') === b.map(tagKey).sort().join('\u0000');
 }
 
-// 글 목록 (이름 규칙과 번호 겹침은 src/post-files.mjs에서 검사)
+// Post list (naming rules and duplicate numbers are checked in src/post-files.mjs)
 const files = listPostFiles();
 let changed = 0;
 let failed = 0;
@@ -209,18 +211,18 @@ for (const { number, memo, path: file, cover } of files) {
   const slug = toUrlSlug(raw);
   if (!slug) {
     failed++;
-    console.error(`✗ ${number}: velog 주소로 쓸 글자가 없어요 ('${raw}'). velogSlug를 적어 주세요.`);
+    console.error(`✗ ${number}: nothing usable for a velog address ('${raw}'). Set velogSlug.`);
     continue;
   }
-  if (slug !== raw) console.warn(`  경고: ${number}의 velog 주소 '${raw}'에서 쓸 수 없는 글자를 빼고 '${slug}'로 올려요`);
+  if (slug !== raw) console.warn(`  Warning: ${number}: velog address '${raw}' has characters velog does not allow; syncing as '${slug}'`);
   if (usedSlugs.has(slug)) {
     failed++;
-    console.error(`✗ ${number}: velog 주소 '${slug}'가 ${usedSlugs.get(slug)}번 글과 겹쳐요. 메모나 velogSlug를 바꿔 주세요.`);
+    console.error(`✗ ${number}: velog address '${slug}' is also used by post ${usedSlugs.get(slug)}. Change the memo or velogSlug.`);
     continue;
   }
   usedSlugs.set(slug, number);
   if (extname(file) === '.mdx') {
-    console.log(`- ${slug}: MDX 글은 velog에서 깨질 수 있어 건너뜀 (velog: false로 명시 권장)`);
+    console.log(`- ${slug}: skipped, MDX posts can break on velog (better to set velog: false)`);
     continue;
   }
 
@@ -230,54 +232,54 @@ for (const { number, memo, path: file, cover } of files) {
     tags: data.tags ?? [],
     is_markdown: true,
     is_temp: false,
-    // 보호글은 velog에서 나만 보게 (키를 잊었을 때 velog에서 볼 수 있도록)
+    // Protected posts are private on velog (so the owner can still read them there without the key)
     is_private: data.velog === 'private' || isProtected(data),
     url_slug: slug,
     thumbnail: await thumbnailOf(number, slug, data, Boolean(cover)),
-    // velog는 설명이 비어 있으면 본문 앞부분을 설명으로 보여 줘요.
-    // 사이트처럼 빈칸으로 두려고, 눈에 안 보이는 글자(폭 없는 공백 U+200B) 하나를 설명으로 보냄
+    // velog fills an empty description with the start of the body.
+    // To keep it empty like on the site, send one invisible character (zero-width space U+200B)
     meta: { short_description: data.description || EMPTY_DESCRIPTION },
     series_id: null,
   };
 
   try {
     const existing = DRY && !refreshToken ? null : (await gql(Q_POST, { username: USERNAME, url_slug: slug })).post;
-    // velog 글과 다른 항목 (하나도 없으면 건너뜀)
+    // Fields that differ from the velog post (skipped when there are none)
     const diff = existing
       ? [
-          existing.title !== post.title && '제목',
-          existing.body?.trim() !== post.body.trim() && '본문',
-          !sameTags(existing.tags, post.tags) && `태그 (velog: ${(existing.tags ?? []).join(', ')})`,
-          (existing.short_description ?? '') !== post.meta.short_description && '설명',
-          Boolean(existing.is_private) !== post.is_private && '공개 여부',
-          (existing.thumbnail ?? null) !== post.thumbnail && '썸네일',
+          existing.title !== post.title && 'title',
+          existing.body?.trim() !== post.body.trim() && 'body',
+          !sameTags(existing.tags, post.tags) && `tags (velog: ${(existing.tags ?? []).join(', ')})`,
+          (existing.short_description ?? '') !== post.meta.short_description && 'description',
+          Boolean(existing.is_private) !== post.is_private && 'visibility',
+          (existing.thumbnail ?? null) !== post.thumbnail && 'thumbnail',
         ].filter(Boolean)
       : [];
     if (existing && !diff.length) {
-      console.log(`= ${slug}: 변경 없음`);
+      console.log(`= ${slug}: unchanged`);
       continue;
     }
-    const why = diff.length ? ` [바뀐 항목: ${diff.join(', ')}]` : '';
-    const action = existing ? '수정' : '새 글';
+    const why = diff.length ? ` [changed: ${diff.join(', ')}]` : '';
+    const action = existing ? 'update' : 'new post';
     if (DRY) {
-      console.log(`~ ${slug}: ${action}${post.is_private ? ' (비공개)' : ''}${why} 예정 (dry-run)${post.thumbnail ? `
-    썸네일: ${post.thumbnail}` : ''}`);
+      console.log(`~ ${slug}: ${action}${post.is_private ? ' (private)' : ''}${why} (dry-run)${post.thumbnail ? `
+    thumbnail: ${post.thumbnail}` : ''}`);
       continue;
     }
     if (existing) await gql(M_EDIT, { id: existing.id, ...post });
     else await gql(M_WRITE, post);
     changed++;
-    console.log(`✓ ${slug}: ${action}${post.is_private ? ' (비공개)' : ''}${why} → https://velog.io/@${USERNAME}/${slug}`);
+    console.log(`✓ ${slug}: ${action}${post.is_private ? ' (private)' : ''}${why} → https://velog.io/@${USERNAME}/${slug}`);
   } catch (e) {
     failed++;
     console.error(`✗ ${slug}: ${e.message}`);
   }
 }
 
-console.log(`\n완료: ${changed}개 반영, ${failed}개 실패${endpoint ? ` (endpoint ${endpoint})` : ''}`);
+console.log(`\nDone: ${changed} synced, ${failed} failed${endpoint ? ` (endpoint ${endpoint})` : ''}`);
 if (failed) {
   console.error(
-    '로그인 쿠키가 만료됐을 수 있어요. velog.io에 다시 로그인한 뒤 refresh_token 값을 GitHub Secret VELOG_REFRESH_TOKEN에 새로 넣어 주세요.',
+    'The login cookie may have expired. Sign in to velog.io again and put the new refresh_token value in the GitHub secret VELOG_REFRESH_TOKEN.',
   );
   process.exit(1);
 }

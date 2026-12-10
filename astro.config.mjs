@@ -6,25 +6,25 @@ import sitemap from '@astrojs/sitemap';
 import { parse } from 'yaml';
 import { CONTENT_DIR, content } from './src/content-dir.mjs';
 
-// 빌드된 코드는 다른 폴더(dist/)에서 돌아서, 여기서 찾은 절대 경로를 환경 변수로 넘겨 같은 폴더를 쓰게 함
+// The built code runs from another folder (dist/), so pass the absolute path found here on through the environment
 process.env.ASTROLABE_CONTENT = CONTENT_DIR;
 
-// 사이트 주소는 내용 폴더의 site.yml(url)에서 바꿉니다.
+// The site address is set in the content folder's site.yml (url).
 const { url } = parse(readFileSync(content('site.yml'), 'utf8'));
 
 export default defineConfig({
   site: url,
-  // favicon, og.png 같은 파일을 그대로 올리는 폴더
+  // Files served as is (favicon, og.png, ...)
   publicDir: content('static'),
   integrations: [mdx(), sitemap()],
   markdown: {
-    // 코드 색: 다크/라이트 두 가지를 만들어 두고 CSS(global.css)에서 테마에 맞게 고름
+    // Code colors: both dark and light are generated; CSS (global.css) picks the one for the theme
     shikiConfig: { themes: { dark: 'github-dark-dimmed', light: 'github-light' }, defaultColor: false },
   },
   vite: {
-    // @content = 내용 폴더 (src/content-dir.mjs)
+    // @content = the content folder (src/content-dir.mjs)
     resolve: { alias: { '@content': CONTENT_DIR } },
-    // 내용 폴더는 이 저장소 밖에 있어서, 미리보기 서버가 그 파일을 읽도록 허용
+    // The content folder is outside this repository; let the dev server read it
     server: { fs: { allow: ['.', CONTENT_DIR] } },
   },
 });

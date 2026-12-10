@@ -1,12 +1,12 @@
-// 보호글의 키를 만들고 공유 링크를 출력합니다.
+// Creates the key of a protected post and prints its share link.
 //
-//   npm run share -- 7                  7번 글: 키가 없으면 무작위 키를 만들어 넣고, 공유 링크 출력
-//   npm run share -- 7 --key "우리끼리"   키를 직접 정함 (약하면 경고만)
-//   npm run share -- 7 --new            키를 새로 만듦 (다음 배포부터 예전 링크·키로는 안 열림)
-//   npm run share -- --list             보호글 전체와 공유 링크
+//   npm run share -- 7                    post 7: adds a random key if there is none, prints the share link
+//   npm run share -- 7 --key "our secret" uses your own key (a weak one only warns)
+//   npm run share -- 7 --new              makes a new key (the old link and key stop working from the next deploy)
+//   npm run share -- --list               all protected posts with their share links
 //
-// 글 맨 위에 visibility: protected가 먼저 있어야 해요. 키는 그 글의 key: 줄에 저장됩니다.
-// 링크의 # 뒷부분(키)은 브라우저가 서버로 보내지 않아요.
+// The post needs visibility: protected in its front matter first. The key is stored in its key: line.
+// Browsers never send the part after # in the link (the key) to the server.
 import { readFileSync, writeFileSync } from 'node:fs';
 import matter from 'gray-matter';
 import { listPostFiles } from '../src/post-files.mjs';
@@ -22,35 +22,35 @@ const site = siteUrl();
 
 if (args.includes('--list')) {
   const posts = listProtectedPosts();
-  if (!posts.length) console.log('보호글이 없어요.');
+  if (!posts.length) console.log('No protected posts.');
   for (const p of posts) {
     console.log(`${p.number}. ${p.data.title}`);
-    console.log(p.data.key ? `   ${shareLink(site, p.number, String(p.data.key))}` : '   (키 없음: npm run share -- ' + p.number + ')');
+    console.log(p.data.key ? `   ${shareLink(site, p.number, String(p.data.key))}` : '   (no key: npm run share -- ' + p.number + ')');
   }
   process.exit(0);
 }
 
 const number = Number(args.find((a) => /^\d+$/.test(a)));
-if (!number) fail('글 번호를 적어 주세요. 예: npm run share -- 7   (목록: npm run share -- --list)');
+if (!number) fail('Give a post number, e.g. npm run share -- 7   (list: npm run share -- --list)');
 const keyAt = args.indexOf('--key');
 const chosen = keyAt >= 0 ? args[keyAt + 1] : undefined;
-if (keyAt >= 0 && !chosen) fail('--key 뒤에 키를 적어 주세요. 예: npm run share -- 7 --key "우리끼리"');
-if (chosen && /[\r\n]/.test(chosen)) fail('키에는 줄바꿈을 넣을 수 없어요.');
+if (keyAt >= 0 && !chosen) fail('Give the key after --key, e.g. npm run share -- 7 --key "our secret"');
+if (chosen && /[\r\n]/.test(chosen)) fail('A key cannot contain line breaks.');
 
 const post = listPostFiles().find((p) => p.number === number);
-if (!post) fail(`${number}번 글이 없어요.`);
+if (!post) fail(`There is no post ${number}.`);
 const text = readFileSync(post.path, 'utf8');
 const { data } = matter(text);
-if (!isProtected(data)) fail(`posts/${post.name}: 글 맨 위에 visibility: protected를 먼저 넣어 주세요.`);
+if (!isProtected(data)) fail(`posts/${post.name}: add visibility: protected to the front matter first.`);
 
 const current = data.key === undefined ? '' : String(data.key);
 const key = chosen ?? (current && !args.includes('--new') ? current : randomKey());
 
 if (key !== current) {
-  // 글 맨 위(--- 사이)의 key: 줄만 바꾸거나 visibility: 줄 다음에 넣음. 나머지(메모 등)는 그대로
+  // Replace the key: line in the front matter, or add it after the visibility: line. Everything else (memos too) stays
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
-  if (!m) fail(`posts/${post.name}: 글 맨 위 설정(--- 사이)을 찾지 못했어요.`);
+  if (!m) fail(`posts/${post.name}: could not find the front matter (between ---).`);
   const line = `key: '${key.replace(/'/g, "''")}'`;
   const lines = m[1].split(/\r?\n/);
   const at = lines.findIndex((l) => /^key\s*:/.test(l));
@@ -58,14 +58,14 @@ if (key !== current) {
   else lines.splice(lines.findIndex((l) => /^visibility\s*:/.test(l)) + 1, 0, line);
   const start = text.indexOf(m[1]);
   writeFileSync(post.path, text.slice(0, start) + lines.join(eol) + text.slice(start + m[1].length));
-  console.log(current ? '키를 바꿨어요. 배포하면 예전 링크와 키로는 열리지 않아요.' : '키를 만들어 넣었어요.');
+  console.log(current ? 'Changed the key. After the next deploy the old link and key no longer open the post.' : 'Added a key.');
 }
 
 if (chosen) {
   const warning = weakKeyWarning(key);
-  if (warning) console.warn(`경고: ${warning}`);
+  if (warning) console.warn(`Warning: ${warning}`);
 }
 console.log(`${number}. ${data.title}`);
-console.log(`공유 링크: ${shareLink(site, number, key)}`);
-console.log('키만 따로 알려 줄 때: ' + key);
-console.log('배포한 뒤부터 이 링크로 열려요.');
+console.log(`Share link: ${shareLink(site, number, key)}`);
+console.log('Key alone (to share separately): ' + key);
+console.log('The link works after the next deploy.');

@@ -23,7 +23,7 @@ Rules for working on Astrolabe. Read this before making changes, and add new pro
   `example/` in the same change and check that `npm run build:example` passes.
 - Never fall back to `example/` when the real content folder is missing; a wrong deploy path would publish the example.
 - Nothing personal and nothing copied from the private content repository goes in. The example text and its comments
-  are in English (an exception to the Korean-comment rule below), since it is read by visitors of the public repository.
+  are in English, like the rest of this repository (see Language below).
 
 ## All visible text lives in the content folder
 
@@ -37,8 +37,8 @@ The site must be editable without touching code.
   - Non-screen features (RSS, robots, comments, analytics, velog, search engines) → `settings/<feature>.yml`
 - Code keeps no default text. Add the field to the Zod schema (`src/site.ts` or `src/page-config.ts`) so a missing
   value fails the build with the file and field name.
-- Every new field gets a short Korean comment in the content file explaining where it shows up, and the tables in
-  `docs/settings.md` are updated.
+- Every new field gets a short comment in the content file explaining where it shows up (in Korean in the private
+  content folder, in English in `example/`), and the tables in `docs/settings.md` are updated.
 
 ## Guides (`docs/`)
 
@@ -47,7 +47,15 @@ The site must be editable without touching code.
 - The content repository's `README.md` and `OPERATIONS.md` (Korean) keep only what is specific to this site (its
   language tags, local folders, its own routine) and link to the guides, so the same text is not kept twice.
 - Nothing personal in the guides: no real keys, tags, analytics codes or local paths; use made-up examples.
-- Code comments are in Korean. The public README is in English.
+
+## Language
+
+This repository is public, so everything in it is in English for anyone to read: code comments, build errors,
+script and workflow output, the README and the guides.
+
+- Korean stays where it is the subject, not the language: an example of Korean output (`ko-KR` dates), a Korean
+  label in a settings example, character ranges for Hangul, Korean sample content in `example/`.
+- The private content folder stays Korean (its field comments, `README.md`, `OPERATIONS.md`).
 
 ## Naming
 
@@ -111,13 +119,13 @@ The site must be editable without touching code.
 velog has no official API; `scripts/velog-sync.mjs` calls the GraphQL the web editor uses. Things we learned:
 
 - **Tags are shared across velog and get rewritten** to the spelling that already exists (`ctf` → `CTF`). So tags
-  are compared case-, space-, `-` and `_`-insensitively (`tagKey`). Otherwise every run reports "태그" as changed.
+  are compared case-, space-, `-` and `_`-insensitively (`tagKey`). Otherwise every run reports "tags" as changed.
 - **An empty `short_description` gets auto-filled** by velog from the body. To keep it empty we send one zero-width
   space (U+200B, `EMPTY_DESCRIPTION`). Write it in code as the escape `'​'`, never as a literal invisible
   character; editing tools tend to mangle it. Check with `EMPTY_DESCRIPTION.length === 1`.
-- The log names what differs: `✓ slug: 수정 [바뀐 항목: 태그 (velog: ...), 설명]`. Use it to debug repeat updates.
-- **A correct sync is idempotent**: run it twice; the second run must print `= slug: 변경 없음` for every post. If a
-  post keeps showing "수정", a comparison is wrong (as with tags and descriptions above).
+- The log names what differs: `✓ slug: update [changed: tags (velog: ...), description]`. Use it to debug repeat updates.
+- **A correct sync is idempotent**: run it twice; the second run must print `= slug: unchanged` for every post. If a
+  post keeps showing "update", a comparison is wrong (as with tags and descriptions above).
 - The velog posts list and profile tag list are cached. Changes can take a while or need a refresh to show; that is
   not our bug.
 - Deleting a post on the site does not delete it on velog; that is done by hand.

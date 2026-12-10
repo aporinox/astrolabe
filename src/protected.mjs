@@ -1,6 +1,6 @@
-// 보호글(visibility: protected)을 다루는 Node 쪽 도우미. 빌드 뒤 암호화(scripts/protect.mjs),
-// 키 만들기(scripts/share.mjs), velog 동기화(scripts/velog-sync.mjs)가 같이 씁니다.
-// 암호화 자체는 src/protected-crypto.mjs (브라우저와 같은 코드).
+// Node helpers for protected posts (visibility: protected), shared by the post-build encryption
+// (scripts/protect.mjs), key creation (scripts/share.mjs) and the velog sync (scripts/velog-sync.mjs).
+// The encryption itself is in src/protected-crypto.mjs (the same code as in the browser).
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, extname } from 'node:path';
 import matter from 'gray-matter';
@@ -14,21 +14,21 @@ import { normalizeSite } from './protected-crypto.mjs';
 
 export const isProtected = (data) => data.visibility === 'protected';
 
-// site.yml의 사이트 주소 (끝의 / 없이). 키와 이미지 주소가 이 값에 따라 달라져요.
+// The site address from site.yml (no trailing /). Keys and image addresses depend on it.
 export const siteUrl = () => normalizeSite(parse(readFileSync(content('site.yml'), 'utf8')).url);
 
-// 공유 링크: 주소의 # 뒷부분은 서버로 전송되지 않아요
+// Share link: the part after # is never sent to the server
 export const shareLink = (site, number, key) => `${normalizeSite(site)}/posts/${number}/#k=${encodeURIComponent(key)}`;
 
-// 배포되는(draft가 아닌) 보호글 목록
+// Protected posts that get deployed (not drafts)
 export function listProtectedPosts() {
   return listPostFiles()
     .map((p) => ({ ...p, ...matter(readFileSync(p.path, 'utf8')) }))
     .filter((p) => !p.data.draft && isProtected(p.data));
 }
 
-// 본문 속 글 폴더 기준 이미지 (./사진.png, ../../images/공용.png). velog 동기화와 같은 규칙으로 찾아요.
-// 반환: [{ ref: 본문에 적힌 경로, file: 실제 파일 경로 }] (파일이 없는 경로는 뺌)
+// Images in the body relative to the post folder (./photo.png, ../../images/shared.png), found by the same rule as
+// the velog sync. Returns [{ ref: path as written in the body, file: actual file path }] (missing files left out)
 const isRelative = (p) => !/^([a-z]+:|\/|#)/i.test(p);
 export function bodyImages(postPath, markdown) {
   const out = [];
@@ -41,32 +41,36 @@ export function bodyImages(postPath, markdown) {
   return out;
 }
 
-// velog에 올리는 보호글 이미지 원본의 확장자 (사이트 빌드와 velog 동기화가 같은 이름을 만들도록)
+// Extension of a protected source image uploaded for velog (so the build and the velog sync make the same name)
 export const imageExt = (file) => extname(file).slice(1).toLowerCase();
 
-// ── 직접 정한 키의 강도 ──
-// zxcvbn: 흔한 비밀번호, 단어, 날짜, 키보드 패턴 등을 고려해 "몇 번 만에 맞힐 수 있나"를 추정
+// ── Strength of a self-chosen key ──
+// zxcvbn estimates how many guesses it takes, considering common passwords, words, dates, keyboard patterns etc.
 let zxcvbn;
-// PBKDF2 60만 번을 거치면 GPU 한 대로 초당 약 1만 번 시도할 수 있다고 봐요 (대략적인 값)
+// With 600,000 PBKDF2 iterations, one GPU is assumed to try about 10,000 keys per second (a rough figure)
 const GUESSES_PER_SECOND = 1e4;
-// 이보다 적게 맞혀 볼 수 있으면 경고 (GPU 한 대로 약 30년)
+// Warn below this many guesses (about 30 years on one GPU)
 const WEAK_BELOW = 1e13;
 
 function duration(seconds) {
   const units = [
-    [365 * 24 * 3600, '년'],
-    [24 * 3600, '일'],
-    [3600, '시간'],
-    [60, '분'],
+    [365 * 24 * 3600, 'year'],
+    [24 * 3600, 'day'],
+    [3600, 'hour'],
+    [60, 'minute'],
   ];
-  for (const [s, name] of units) if (seconds >= s) return `약 ${Math.round(seconds / s).toLocaleString('ko-KR')}${name}`;
-  return '1분 이내';
+  for (const [s, name] of units) {
+    if (seconds < s) continue;
+    const n = Math.round(seconds / s);
+    return `about ${n.toLocaleString('en-US')} ${name}${n === 1 ? '' : 's'}`;
+  }
+  return 'under a minute';
 }
 
-// 약하면 경고 문장, 충분하면 null
+// A warning sentence when the key is weak, null when it is strong enough
 export function weakKeyWarning(key) {
   zxcvbn ??= new ZxcvbnFactory({ graphs: zxcvbnCommon.adjacencyGraphs, dictionary: { ...zxcvbnCommon.dictionary, ...zxcvbnEn.dictionary } });
   const { guesses } = zxcvbn.check(key);
   if (guesses >= WEAK_BELOW) return null;
-  return `키가 약해요. 암호문을 받아 간 사람이 GPU 한 대로 ${duration(guesses / GUESSES_PER_SECOND)}이면 풀 수 있다고 추정돼요.`;
+  return `the key is weak. Someone with the encrypted page could crack it on one GPU in ${duration(guesses / GUESSES_PER_SECOND)} (estimate).`;
 }

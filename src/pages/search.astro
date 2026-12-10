@@ -1,12 +1,13 @@
 ---
-// 사이트 안 글 검색 (Pagefind). 검색 색인은 npm run build 때 dist/pagefind/ 에 만들어져요.
-// 글(data-pagefind-body가 붙은 article: 제목·태그·본문)만 검색돼요. 보호글 본문은 암호화돼서 빠져요. 제목·설명·안내문은 screens/search.md
+// Site search (Pagefind). npm run build creates the index in dist/pagefind/.
+// Only posts are searched (the article with data-pagefind-body: title, tags, body); protected bodies are encrypted
+// and left out. Title, description and notice are in screens/search.md
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPage, headProps } from '../page-config';
 const dev = import.meta.env.DEV;
 const { data, Body } = await getPage('search');
 const head = headProps(data);
-// 검색창 문구 (screens/search.md의 ui). 비운 항목은 넣지 않아서 Pagefind 기본 문구가 나옴
+// Search box text (ui in screens/search.md). Empty entries are left out, so Pagefind's defaults show
 const u = data.ui;
 const translations = Object.fromEntries(
   [
@@ -36,7 +37,7 @@ const translations = Object.fromEntries(
         <script is:inline define:vars={{ translations }}>
           window.addEventListener('DOMContentLoaded', () => {
             const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false, translations });
-            // 주소에 ?q=검색어 가 있으면 바로 검색
+            // Search right away when the address has ?q=<query>
             const q = new URLSearchParams(location.search).get('q');
             if (q) ui.triggerSearch(q);
             document.querySelector('#search input')?.focus();

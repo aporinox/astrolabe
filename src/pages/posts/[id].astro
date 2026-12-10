@@ -5,10 +5,10 @@ import { getPosts, langOf, coverOf } from '../../utils';
 import { getPage } from '../../page-config';
 
 export async function getStaticPaths() {
-  const posts = await getPosts(); // 최신 글부터
+  const posts = await getPosts(); // newest first
   return posts.map((post, i) => ({
     params: { id: post.id },
-    // prev: 이 글보다 먼저 쓴 글, next: 이 글 다음에 쓴 글
+    // prev: the post written before this one, next: the post written after it
     props: { post, prev: posts[i + 1], next: posts[i - 1] },
   }));
 }

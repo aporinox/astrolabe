@@ -1,5 +1,5 @@
 ---
-// 홈 (/). 큰 제목·소개글·최근 글 설정은 screens/home.md (소개글은 비우면 description)
+// Home (/). Big title, intro and recent posts are set in screens/home.md (empty intro → description)
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
 import { site } from '../site';
@@ -9,7 +9,7 @@ import { getPosts } from '../utils';
 const { data, Body } = await getPage('home');
 const { recent } = data;
 const posts = (await getPosts()).slice(0, recent.count);
-// 홈의 title은 큰 제목에만 쓰고, 탭 제목은 tabTitle(비면 사이트 이름)
+// The home title is only the big heading; the tab title is tabTitle (empty → the site name)
 const head = { ...headProps(data), title: site.title };
 ---
 
