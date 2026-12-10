@@ -17,6 +17,7 @@ empty: No posts yet.           # Shown when there are no posts (also in the home
 # Language tags: every post must have exactly one of these in its tags (none or two fails the build).
 # The tag sets the post's language (lang) for search engines and screen readers.
 # Left = tag name, right = language code. They are uploaded to velog like any other tag.
+# npm run new puts the first one into a new post.
 langTags:
   korean: ko-KR
   english: en-US

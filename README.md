@@ -12,7 +12,8 @@ code.
 - Posts written in Markdown, one folder per post, numbered URLs (`/posts/3/`)
 - Thumbnails from a `cover.png` in the post folder, used in the post list, at the top of the post, and in link
   previews (Open Graph)
-- Language tags per post (`korean` / `english`) that set the page language for search engines and screen readers
+- Language tags per post (named in the content, e.g. `korean` / `english`) that set the page language for search
+  engines and screen readers
 - Pages in several languages with a language switch and `hreflang` links (e.g. `/about/` and `/about/ko/`)
 - A CV layout for pages: Markdown tables rendered as period/details rows
 - Protected posts: the title, tags, description and cover stay public while the body (with its table of contents
@@ -101,7 +102,7 @@ npm install
 npm run dev                      # http://localhost:4321 (drafts are visible)
 npm run build                    # Astro build, strip HTML comments, encrypt protected posts, build the search index
 npm run preview                  # serve the build (search works here)
-npm run new -- "Post title"      # create the next numbered post folder as a draft
+npm run new -- "Post title"      # create the next numbered post folder as a draft, with the first language tag
 npm run share -- 7               # create a key for protected post 7 and print its share link (--key, --new, --list)
 npm run og                       # regenerate the default og image from site.yml
 npm run velog -- --dry-run       # show what the velog sync would change
