@@ -1,7 +1,8 @@
 # Writing posts and pages
 
-How to write, publish, change and delete posts, and how to add pages. Setup and publishing are in [publishing.md](publishing.md); every
-setting file is in [settings.md](settings.md); all commands in [development.md](development.md).
+How to write, publish, change and delete posts, and how to add pages. Setup and publishing are in
+[publishing.md](publishing.md); every setting file is in [settings.md](settings.md); all commands in
+[development.md](development.md).
 
 Run every command from the code folder (`astrolabe`). The content folder is the sibling `astrolabe-content` unless
 `ASTROLABE_CONTENT` points elsewhere (see [development.md](development.md#content-folder-location)).
@@ -230,8 +231,8 @@ row hidden. `*Text in asterisks*` is dimmed instead of italic, for roles and pla
 
 ## Comments
 
-- **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real github.io repository, attached to the real post with the same address (`/posts/1/`). Delete it in Discussions if it
-  happens.
+- **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real github.io
+  repository, attached to the real post with the same address (`/posts/1/`). Delete it in Discussions if it happens.
 - Comments are stored **publicly** in the Discussions of the github.io repository. Making that repository private
   hides all comments.
 - Hide or delete other people's comments in Discussions (the `⋯` menu on the comment).

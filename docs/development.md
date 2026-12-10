@@ -56,21 +56,23 @@ When a schema gains, renames or drops a field, change `example/` in the same cha
 ## Code layout
 
 ```
-src/content-dir.mjs   where the content folder is (ASTROLABE_CONTENT, the @content alias)
-src/site.ts           loads and validates site.yml and settings/*.yml
-src/page-config.ts    loads and validates screens and pages
-src/content.config.ts content collections (posts, screens, pages)
-src/post-files.mjs    post folder naming rules, shared by the site and the scripts
-src/protected*.mjs    protected posts: key derivation and encryption (shared with the browser), Node helpers
-src/layouts/          base, page and post layouts
-src/components/       head, header, footer, post list, table of contents, comments, protected-post lock
-src/pages/            routes
-src/styles/           the theme (global.css)
-scripts/              new post, og image, velog sync, comment stripping, protected posts (protect, share),
-                      search index, example runner
-workflows/            sources of the workflows that run in the other repositories, one folder per repository
-docs/                 these guides
-example/              example content folder
+src/content-dir.mjs       where the content folder is (ASTROLABE_CONTENT, the @content alias)
+src/site.ts               loads and validates site.yml and settings/*.yml
+src/page-config.ts        loads and validates screens and pages
+src/content.config.ts     content collections (posts, screens, pages)
+src/post-files.mjs        post folder naming rules, shared by the site and the scripts
+src/utils.ts              post list, post addresses, covers, language tags, dates
+src/protected-crypto.mjs  protected posts: key derivation and encryption (the same code runs in the browser)
+src/protected-node.mjs    protected posts: Node helpers for the build, share and velog scripts
+src/layouts/              base, page and post layouts
+src/components/           head, header, footer, post list, table of contents, comments, protected-post lock
+src/pages/                routes
+src/styles/               the theme (global.css)
+scripts/                  new post, og image, velog sync, comment stripping, protected posts (protect, share),
+                          search index, example runner
+workflows/                sources of the workflows that run in the other repositories, one folder per repository
+docs/                     these guides
+example/                  example content folder
 ```
 
 Every setting is validated with [Zod](https://zod.dev) at build time (`src/site.ts`, `src/page-config.ts`,

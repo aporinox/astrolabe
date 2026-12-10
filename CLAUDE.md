@@ -68,8 +68,15 @@ script and workflow output, the README and the guides.
 - The three repositories are the **code repository** (`astrolabe`), the **content repository** (`astrolabe-content`)
   and the **github.io repository** (`aporinox.github.io`), as defined in `docs/publishing.md`. In narrow tables:
   code repo, content repo, github.io repo. In Korean: 코드 저장소, 콘텐츠 저장소, github.io 저장소. Their local
-  copies are the code folder and the content folder. Never "(GitHub) Pages repository" (confused with
-  the `pages/` content folder; "GitHub Pages" means only the hosting feature) or "public repository" (two of them are public).
+  copies are the code folder and the content folder. Never "(GitHub) Pages repository" (confused with the `pages/`
+  content folder; "GitHub Pages" means only the hosting feature) or "public repository" (two of them are public).
+- Secrets, tokens, deploy keys and workflow variables are named after the repository they reach and the permission
+  they grant: `<repository>_<permission>_<kind>` (`CONTENT_READ_KEY`, `GITHUBIO_ACTIONS_WRITE_TOKEN`, token
+  `githubio-actions-write`, deploy key `githubio-read`, `GITHUBIO_REPO`). GitHub forbids secret names starting with
+  `GITHUB_`, so the github.io repository is written `GITHUBIO`/`githubio`. Concurrency groups name the repository and
+  the job (`content-publish`, `githubio-deploy`). Names GitHub sets (`github-pages` environment, `actions/*`) stay.
+- An npm command and the script it runs share one short name: `npm run og` runs `scripts/og.mjs`. Short commands are
+  easier to type; the same name makes the script easy to find.
 
 ## Decisions already made (do not reopen)
 
@@ -87,20 +94,21 @@ script and workflow output, the README and the guides.
   screen keeps its own text. The home intro is also the site description unless `screens/home.md` has body text.
 - RSS title is the site name alone.
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
-- giscus comments live in the Discussions of `aporinox/aporinox.github.io`, not `astrolabe`. The `astrolabe`
+- giscus comments live in the Discussions of the github.io repository, not `astrolabe`. The `astrolabe`
   Discussions are kept for discussion about the project itself.
-- `aporinox.github.io` holds only the Build and deploy workflow (source: `workflows/aporinox.github.io/build-deploy.yml`) and its own
-  README, which is kept only in that repository. Until the official
-  launch it may be deleted and recreated (then the giscus `repoId`/`categoryId` must be updated). After the launch it
-  is kept for good, since it stores the comments.
-- The velog sync code (`scripts/velog-sync.mjs`) is public here, but its workflow runs in the private content repo,
+- The github.io repository holds only the Build and deploy workflow (source:
+  `workflows/aporinox.github.io/build-deploy.yml`) and its own README, which is kept only in that repository. Until
+  the official launch it may be deleted and recreated (then the giscus `repoId`/`categoryId` must be updated). After
+  the launch it is kept for good, since it stores the comments.
+- The velog sync code (`scripts/velog.mjs`) is public here, but its workflow runs in the private content repo,
   because public Actions logs would expose each post's velog URL and which posts are private. The workflow's source
   is `workflows/astrolabe-content/velog-sync.yml`. Each file in `workflows/<repository>/` must stay identical to the
   copy in that repository's `.github/workflows/`.
-- Deploys start from the private content repo (`workflows/astrolabe-content/publish.yml`), which dispatches the workflow
-  in the github.io repository, deletes its run records as soon as it finishes, then runs the velog sync. The Build and deploy workflow deletes its artifact right
-  after deploying, because anyone signed in to GitHub can download a public repo's artifacts (the whole site). The
-  token (`GITHUBIO_ACTIONS_WRITE_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the Build and deploy workflow.
+- Deploys start from the private content repo (`workflows/astrolabe-content/publish.yml`), which dispatches the
+  Build and deploy workflow in the github.io repository, deletes its run records as soon as it finishes, then runs
+  the velog sync. The Build and deploy workflow deletes its artifact right after deploying, because anyone signed in
+  to GitHub can download a public repo's artifacts (the whole site). The token (`GITHUBIO_ACTIONS_WRITE_TOKEN`) gets
+  Actions write only, never Contents, so a leak cannot change the Build and deploy workflow.
 - Protected posts (`visibility: protected` + `key`) are "a normal post whose body is locked". Public: title, date,
   tags, description, cover, link preview, tag pages, search (title/tags only), RSS without the body. Locked: the
   table of contents and the body. `noindex`, out of the sitemap, no comments (giscus stores them publicly). There is
@@ -124,7 +132,7 @@ script and workflow output, the README and the guides.
 
 ## velog sync: known behavior (found while testing)
 
-velog has no official API; `scripts/velog-sync.mjs` calls the GraphQL the web editor uses. Things we learned:
+velog has no official API; `scripts/velog.mjs` calls the GraphQL the web editor uses. Things we learned:
 
 - **Tags are shared across velog and get rewritten** to the spelling that already exists (`ctf` → `CTF`). So tags
   are compared case-, space-, `-` and `_`-insensitively (`tagKey`). Otherwise every run reports "tags" as changed.

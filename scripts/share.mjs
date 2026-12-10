@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import matter from 'gray-matter';
 import { listPostFiles } from '../src/post-files.mjs';
 import { randomKey } from '../src/protected-crypto.mjs';
-import { isProtected, listProtectedPosts, shareLink, siteUrl, weakKeyWarning } from '../src/protected.mjs';
+import { isProtected, listProtectedPosts, shareLink, siteUrl, weakKeyWarning } from '../src/protected-node.mjs';
 
 const args = process.argv.slice(2);
 const fail = (msg) => {

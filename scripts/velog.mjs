@@ -23,7 +23,7 @@
 //   VELOG_GRAPHQL        endpoint (default: v3, then v2 if that fails)
 //   ASTROLABE_SITE       overrides the site address (for testing)
 //
-// Usage: node scripts/velog-sync.mjs [--dry-run] [post number ...]
+// Usage: npm run velog -- [--dry-run] [post number ...]
 
 import { readFileSync } from 'node:fs';
 import { basename, extname, posix } from 'node:path';
@@ -32,7 +32,7 @@ import { parse } from 'yaml';
 import { listPostFiles, toUrlSlug } from '../src/post-files.mjs';
 import { content } from '../src/content-dir.mjs';
 import { deriveKeys, imageName } from '../src/protected-crypto.mjs';
-import { bodyImages, imageExt, isProtected, siteUrl } from '../src/protected.mjs';
+import { bodyImages, imageExt, isProtected, siteUrl } from '../src/protected-node.mjs';
 
 const site = parse(readFileSync(content('site.yml'), 'utf8')) ?? {};
 const velog = parse(readFileSync(content('settings/velog.yml'), 'utf8')) ?? {};

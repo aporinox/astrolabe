@@ -68,7 +68,7 @@ Actions**.
 | Actions run records and logs | deploy time, list of page addresses, source commit hashes | Publish deletes them right after deploying (otherwise kept 90 days) |
 | Artifacts | the whole built site (public posts, images inside protected posts; protected bodies stay encrypted) | deleted right after deploying, and again with the run records (otherwise they expire after about a day) |
 | Deployments | deploy time, the account that deployed, the github.io repository's commit | cannot be deleted; holds no content, so it stays |
-| Settings → Environments | the `github-pages` environment | created by the first deploy; stays |
+| Settings → Environments | the `github-pages` environment | created by GitHub Pages (its name is GitHub's); stays |
 
 Post sources, drafts, edit history and the content repository's commit messages appear nowhere public. The code
 repository is public, so its commit messages must never mention posts or personal details.

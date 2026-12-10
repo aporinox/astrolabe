@@ -1,5 +1,5 @@
 // Node helpers for protected posts (visibility: protected), shared by the post-build encryption
-// (scripts/protect.mjs), key creation (scripts/share.mjs) and the velog sync (scripts/velog-sync.mjs).
+// (scripts/protect.mjs), key creation (scripts/share.mjs) and the velog sync (scripts/velog.mjs).
 // The encryption itself is in src/protected-crypto.mjs (the same code as in the browser).
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, extname } from 'node:path';

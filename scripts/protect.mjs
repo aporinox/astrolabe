@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
 import { join, extname, basename, relative } from 'node:path';
 import { deriveKeys, encryptText, imageName } from '../src/protected-crypto.mjs';
-import { bodyImages, imageExt, listProtectedPosts, siteUrl, weakKeyWarning } from '../src/protected.mjs';
+import { bodyImages, imageExt, listProtectedPosts, siteUrl, weakKeyWarning } from '../src/protected-node.mjs';
 
 const DIST = 'dist';
 const START = '<protected-start></protected-start>';
@@ -73,7 +73,7 @@ for (const post of posts) {
     movedFrom.add(url);
     images++;
   }
-  // Source images for velog: the velog sync computes the same addresses (scripts/velog-sync.mjs)
+  // Source images for velog: the velog sync computes the same addresses (scripts/velog.mjs)
   for (const { file: src } of bodyImages(post.path, post.content)) {
     const bytes = readFileSync(src);
     writeFileSync(join(DIST, '_astro', `${await imageName(keys.image, bytes)}.${imageExt(src)}`), bytes);
