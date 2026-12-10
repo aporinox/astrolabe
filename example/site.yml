@@ -40,9 +40,11 @@ header:
       href: /tags/
     - label: About
       href: /about/
-  # Names of the buttons on the right (for screen readers and on hover)
+  # Buttons on the right. Label = name read by screen readers (not shown), Title = tooltip on hover ('' = none)
   searchLabel: Search                 # Magnifier button (opens /search/)
+  searchTitle: Search
   themeLabel: Toggle light/dark theme # Sun/moon button. Follows the device first, then remembers the choice
+  themeTitle: Toggle light/dark theme
 
 # ── Footer (every page) ──────────────────────────────────
 footer:

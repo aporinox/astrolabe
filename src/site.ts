@@ -38,7 +38,15 @@ export const site = load(
     locale: text,
     favicon: text,
     ogImage: text,
-    header: z.object({ logoLabel: text, menu: z.array(link), searchLabel: text, themeLabel: text }),
+    // searchLabel·themeLabel = 화면 낭독기가 읽는 버튼 이름, searchTitle·themeTitle = 마우스를 올렸을 때 뜨는 말풍선 ('' = 없음)
+    header: z.object({
+      logoLabel: text,
+      menu: z.array(link),
+      searchLabel: text,
+      searchTitle: text,
+      themeLabel: text,
+      themeTitle: text,
+    }),
     footer: z.object({ tagline: text, copyright: text, links: z.array(link) }),
     view: z.object({ pcLabel: text, mobileLabel: text, pcWidth: z.number().int().min(320) }),
     languageSwitch: z.object({ label: text }),
