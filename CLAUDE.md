@@ -91,6 +91,10 @@ The site must be editable without touching code.
     fails the build if body text (runs of 40+ characters), original images or the markers are left anywhere. It
     prints no image paths or body text, because the public build log shows it.
   - Self-chosen keys are allowed; weak ones only print a warning (zxcvbn estimate), never fail the build.
+- Search indexes post pages only (`scripts/search-index.mjs`, not the `pagefind` CLI): with no posts, Pagefind would
+  index every page (CV, About). It also cannot build an empty index, and the search screen stops with an error
+  without one. So with no posts the index holds one placeholder record whose only word is in Gothic script: the
+  search screen looks as usual and every search finds nothing.
 - `astro.config.mjs` writes the resolved content path back to `ASTROLABE_CONTENT`, because the prerendered code runs
   from `dist/` and would otherwise resolve the default path from the wrong place.
 

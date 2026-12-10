@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/strip-comments.mjs && node scripts/protect.mjs && pagefind --site dist",
+    "build": "astro build && node scripts/strip-comments.mjs && node scripts/protect.mjs && node scripts/search-index.mjs",
     "preview": "astro preview",
     "new": "node scripts/new-post.mjs",
     "share": "node scripts/share.mjs",
