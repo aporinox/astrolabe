@@ -107,7 +107,7 @@ Good to know:
   estimate). A random key from `npm run share` cannot in practice.
 - Changing the key **cannot take back** what someone already opened and saved.
 - Body images sit at addresses that cannot be guessed, so only people who opened the body can find them.
-- No comments (giscus stores them in the public github.io repository, where they could leak the body).
+- No comments (giscus stores them in the public comments repository, where they could leak the body).
 - Not indexed by search engines (`noindex`, left out of the sitemap). The RSS feed gets the title and description
   only.
 - On velog the post is always **private**, so the owner can still read it there without the key.
@@ -178,7 +178,7 @@ If you must rename the folder, keep the old address with `velogSlug: 'old-memo'`
 Deleting the folder and deploying removes the post from the site. Not removed automatically:
 
 - **The velog post**: delete it on velog
-- **The comment discussion**: delete the `posts/<number>/` discussion in the github.io repository's Discussions
+- **The comment discussion**: delete the `posts/<number>/` discussion in the comments repository's Discussions
   (otherwise it attaches to a new post that reuses the number)
 - **RSS readers and search engines**: may keep it for a while (nothing to do about it)
 
@@ -231,10 +231,11 @@ row hidden. `*Text in asterisks*` is dimmed instead of italic, for roles and pla
 
 ## Comments
 
-- **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real github.io
+- **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real comments
   repository, attached to the real post with the same address (`/posts/1/`). Delete it in Discussions if it happens.
-- Comments are stored **publicly** in the Discussions of the github.io repository. Making that repository private
-  hides all comments.
+- Comments are stored **publicly** in the Discussions of the comments repository (`repo` in
+  `settings/comments.yml`; see [publishing.md](publishing.md#comments-giscus-one-time-setup)). Making that
+  repository private hides all comments.
 - Hide or delete other people's comments in Discussions (the `⋯` menu on the comment).
 - Changing a discussion's **title** (`posts/1/`) or **category** unlinks it from the post.
 - `comments: false` only hides the comment box; existing discussions and comments stay.

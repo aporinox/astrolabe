@@ -16,9 +16,11 @@ These guides and the workflow messages call the three repositories by these name
 |---|---|---|---|
 | **code repository** | `aporinox/astrolabe` | public | Code: layouts, scripts, the velog sync code, the sources of all workflows (`workflows/`) |
 | **content repository** | `aporinox/astrolabe-content` | private | Posts, pages, screen text, settings; the Publish and Sync to velog workflows |
-| **github.io repository** | `aporinox/aporinox.github.io` | public | The Build and deploy workflow and its README; giscus comments in its Discussions |
+| **github.io repository** | `aporinox/aporinox.github.io` | public | The Build and deploy workflow and its README |
 
 - In narrow tables they are shortened to code repo, content repo and github.io repo.
+- The public repository whose Discussions store the comments is the **comments repository** (see
+  [Comments](#comments-giscus-one-time-setup)). Which repository that is, is your choice.
 - Their local copies are the **code folder** and the **content folder**. They sit **side by side**; the code reads the
   sibling `astrolabe-content` as its content folder. `astrolabe.code-workspace` opens both in one VS Code window.
 - Run all commands (`npm run dev`, `npm run new`, ...) in the code folder.
@@ -75,13 +77,15 @@ repository is public, so its commit messages must never mention posts or persona
 
 ## Comments (giscus, one-time setup)
 
-Comments are stored in the Discussions of the github.io repository; visitors comment with their GitHub account.
-Each post gets one discussion, named after its address (`/posts/1/`), created on the first comment.
+Comments are stored in the Discussions of a **public** repository you choose, called the **comments repository**
+here (`repo` in `settings/comments.yml`). It can be the github.io repository or one made only for comments; the
+comments live and die with it. Visitors comment with their GitHub account. Each post gets one discussion, named
+after its address (`/posts/1/`), created on the first comment.
 
-1. github.io repository → Settings → General → Features → tick **Discussions**.
-2. https://github.com/apps/giscus → Install → **Only select repositories** → the github.io repository only.
+1. Comments repository → Settings → General → Features → tick **Discussions**.
+2. https://github.com/apps/giscus → Install → **Only select repositories** → the comments repository only.
 3. On https://giscus.app:
-   - Repository: enter the github.io repository (it must pass the check).
+   - Repository: enter the comments repository (it must pass the check).
    - Discussion category: **Announcements** is recommended (only the owner and giscus can start discussions there).
 4. Copy `data-repo`, `data-repo-id`, `data-category` and `data-category-id` from the generated snippet into
    `settings/comments.yml`.
@@ -146,20 +150,3 @@ When the velog sync fails saying the login cookie may have expired:
 1. Sign in to velog.io in a browser.
 2. Developer tools (F12) → Application (or Storage) → Cookies → `https://velog.io` → copy the `refresh_token` value.
 3. Update `VELOG_REFRESH_TOKEN` in the content repository's secrets.
-
-## Recreating the github.io repository
-
-Deleting and recreating the github.io repository also clears its Deployments list. **It stores the comments, though: once
-the site has comments, keep it.**
-
-1. Create a new **public**, empty repository with the github.io repository's name.
-2. Add `.github/workflows/build-deploy.yml` (a copy of [`workflows/aporinox.github.io/build-deploy.yml`](../workflows/aporinox.github.io/build-deploy.yml))
-   and its README.
-3. **Settings → Pages → Source**: **GitHub Actions**.
-4. **Content read key**: make a new one as in [Content read key](#content-read-key).
-5. **github.io Actions token**: a token cannot use a recreated repository. Make a new one as in
-   [github.io Actions token](#githubio-actions-token-yearly), or edit the existing token and pick the new repository again under
-   Repository access.
-6. **Comments**: repeat steps 1–4 of [Comments](#comments-giscus-one-time-setup); the new repository gets a new
-   `repoId` and `categoryId`.
-7. Content repository → Actions → **Publish** → **Run workflow**, then check the site.

@@ -70,6 +70,7 @@ script and workflow output, the README and the guides.
   code repo, content repo, github.io repo. In Korean: 코드 저장소, 콘텐츠 저장소, github.io 저장소. Their local
   copies are the code folder and the content folder. Never "(GitHub) Pages repository" (confused with the `pages/`
   content folder; "GitHub Pages" means only the hosting feature) or "public repository" (two of them are public).
+- The public repository whose Discussions store the comments is the **comments repository** (Korean: 댓글 저장소).
 - Secrets, tokens, deploy keys and workflow variables are named after the repository they reach and the permission
   they grant: `<repository>_<permission>_<kind>` (`GITHUBIO_ACTIONS_WRITE_TOKEN`, token `githubio-actions-write`,
   `GITHUBIO_REPO`). The two halves of a key pair share one name (deploy key `content-read-key`, secret
@@ -95,12 +96,11 @@ script and workflow output, the README and the guides.
   screen keeps its own text. The home intro is also the site description unless `screens/home.md` has body text.
 - RSS title is the site name alone.
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
-- giscus comments live in the Discussions of the github.io repository, not `astrolabe`. The `astrolabe`
-  Discussions are kept for discussion about the project itself.
+- giscus comments live in the Discussions of the **comments repository**, the public repository set in
+  `settings/comments.yml`. Which repository that is, is the site owner's choice and is recorded in the private content
+  repository, not here. Code and guides call it "the comments repository", never by a repository name.
 - The github.io repository holds only the Build and deploy workflow (source:
-  `workflows/aporinox.github.io/build-deploy.yml`) and its own README, which is kept only in that repository. Until
-  the official launch it may be deleted and recreated (then the giscus `repoId`/`categoryId` must be updated). After
-  the launch it is kept for good, since it stores the comments.
+  `workflows/aporinox.github.io/build-deploy.yml`) and its own README, which is kept only in that repository.
 - The velog sync code (`scripts/velog.mjs`) is public here, but its workflow runs in the private content repo,
   because public Actions logs would expose each post's velog URL and which posts are private. The workflow's source
   is `workflows/astrolabe-content/velog-sync.yml`. Each file in `workflows/<repository>/` must stay identical to the
