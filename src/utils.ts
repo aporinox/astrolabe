@@ -32,7 +32,7 @@ export function coverOf(post: CollectionEntry<'posts'>): ImageMetadata | string 
   return Object.entries(covers).find(([path]) => path.includes(`/posts/${folder}/cover.`))?.[1].default;
 }
 
-// 글 언어 코드: 태그 중 screens/posts.md의 langTags에 있는 것으로 정함 (korean → ko-KR)
+// 글 언어 코드: 태그 중 screens/posts.md의 langTags에 있는 것으로 정함 (lang-korean → ko-KR)
 export const langOf = (langTags: Record<string, string>, tags: string[]) =>
   langTags[tags.find((t) => t in langTags) ?? ''] ?? '';
 

@@ -5,13 +5,13 @@ title: Welcome to the example site
 description: A first post with a cover image and a long description. The description shows in the post list, in search results and in link previews, and it can run over several lines without breaking the layout.
 pubDate: 2026-01-05
 updatedDate: 2026-01-20         # Optional. Shown as "Updated" next to the date
-tags: ['english', 'astrolabe', 'getting-started']
+tags: ['lang-english', 'astrolabe', 'getting-started']
 ---
 
 This post has a `cover.png` next to its `index.md`, so the image appears at the top of the post, in the post list and
 in link previews.
 
-Every post needs exactly one language tag. This one has `english`, so the page tells browsers and screen readers that
+Every post needs exactly one language tag. This one has `lang-english`, so the page tells browsers and screen readers that
 the text is in English. The other tags are free.
 
 <!-- HTML comments like this one are notes: they never reach the built site or velog. -->

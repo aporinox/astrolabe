@@ -2,7 +2,7 @@
 title: A protected post
 description: The title, date, tags, description and cover stay public. Only the body needs the key.
 pubDate: 2026-03-01
-tags: ['english', 'astrolabe']
+tags: ['lang-english', 'astrolabe']
 # Protected post: open it with /posts/5/#k=example-key-open-me (after npm run build:example and npm run preview:example)
 visibility: protected
 key: 'example-key-open-me'

@@ -12,7 +12,7 @@ code.
 - Posts written in Markdown, one folder per post, numbered URLs (`/posts/3/`)
 - Thumbnails from a `cover.png` in the post folder, used in the post list, at the top of the post, and in link
   previews (Open Graph)
-- Language tags per post (named in the content, e.g. `korean` / `english`) that set the page language for search
+- Language tags per post (named in the content, e.g. `lang-korean` / `lang-english`) that set the page language for search
   engines and screen readers
 - Pages in several languages with a language switch and `hreflang` links (e.g. `/about/` and `/about/ko/`)
 - A CV layout for pages: Markdown tables rendered as period/details rows

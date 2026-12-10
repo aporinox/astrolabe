@@ -2,7 +2,7 @@
 title: A tour of Markdown features
 description: Code blocks, tables, images and a table of contents.
 pubDate: 2026-02-10
-tags: ['english', 'markdown', 'astro']
+tags: ['lang-english', 'markdown', 'astro']
 ---
 
 This post has no cover image, so the list shows it without a thumbnail. It has several headings, so a table of

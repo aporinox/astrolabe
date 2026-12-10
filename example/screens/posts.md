@@ -19,8 +19,8 @@ empty: No posts yet.           # Shown when there are no posts (also in the home
 # Left = tag name, right = language code. They are uploaded to velog like any other tag.
 # npm run new puts the first one into a new post.
 langTags:
-  korean: ko-KR
-  english: en-US
+  lang-korean: ko-KR
+  lang-english: en-US
 
 # Post page (/posts/<number>/)
 post:
