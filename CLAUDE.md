@@ -124,6 +124,10 @@ script and workflow output, the README and the guides.
     fails the build if body text (runs of 40+ characters), original images or the markers are left anywhere. It
     prints no image paths or body text, because the build log in the github.io repository is public.
   - Self-chosen keys are allowed; weak ones only print a warning (zxcvbn estimate), never fail the build.
+  - An unlock is remembered only in the tab (sessionStorage): a reload must not lock the post again, but no unlock
+    may stay on a shared device after the tab is closed. Not localStorage, not a "remember me" option, and not a
+    browser-session scheme (session-cookie marker + localStorage): browsers that restore sessions keep it alive, and
+    the key would sit on disk after the browser is closed.
 - Search indexes post pages only (`scripts/search-index.mjs`, not the `pagefind` CLI): with no posts, Pagefind would
   index every page (CV, About). It also cannot build an empty index, and the search screen stops with an error
   without one. So with no posts the index holds one placeholder record whose only word is in Gothic script: the

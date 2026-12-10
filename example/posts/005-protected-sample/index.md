@@ -13,8 +13,8 @@ this text. In `npm run dev:example` it is shown without a lock.
 
 ## How it was opened
 
-You opened it with a share link (`#k=...`) or by typing the key. The browser now remembers the key for this post, so
-the next visit opens it straight away.
+You opened it with a share link (`#k=...`) or by typing the key. This tab now remembers the key for this post, so
+reloading keeps it open. Close the tab and it is locked again.
 
 ## An image in a protected post
 

@@ -2,7 +2,7 @@
 // Lock screen of a protected post. Only in the deployed build (npm run dev shows the body); text from protected in
 // screens/posts.md. After the build, scripts/protect.mjs encrypts the body and puts it right before this screen as
 // <script id="protected-data">.
-// Opening order: #k=<key> in the address → the key remembered in this browser → the input box
+// Opening order: #k=<key> in the address → the key remembered in this tab → the input box
 import { getPage } from '../page-config';
 const p = (await getPage('posts')).data.protected;
 ---
@@ -27,15 +27,16 @@ const p = (await getPage('posts')).data.protected;
     const input = form.querySelector('input')!;
     const button = form.querySelector('button')!;
     const error = lock.querySelector<HTMLElement>('.lock-error')!;
-    // What this browser remembers: not the key itself but the body key derived from it (per post)
+    // What this tab remembers: not the key itself but the body key derived from it (per post). sessionStorage, so a
+    // reload or coming back within the tab stays open, and closing the tab forgets it (no unlock left on a shared device)
     const storeKey = `astrolabe:protected:${location.pathname}`;
     const remembered = () => {
-      try { return localStorage.getItem(storeKey); } catch { return null; }
+      try { return sessionStorage.getItem(storeKey); } catch { return null; }
     };
     const remember = (value: string | null) => {
       try {
-        if (value) localStorage.setItem(storeKey, value);
-        else localStorage.removeItem(storeKey);
+        if (value) sessionStorage.setItem(storeKey, value);
+        else sessionStorage.removeItem(storeKey);
       } catch {}
     };
 
@@ -104,7 +105,7 @@ const p = (await getPage('posts')).data.protected;
     (async () => {
       // 1) Share link
       if (location.hash.startsWith('#k=')) return fromLink();
-      // 2) The remembered key if the post was opened before (dropped if the key has changed)
+      // 2) The remembered key if the post was opened before in this tab (dropped if the key has changed)
       const saved = remembered();
       if (saved) {
         try {

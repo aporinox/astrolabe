@@ -89,7 +89,8 @@ key. A lock mark is shown before the title.
 2. Run `npm run share -- <number>`. It writes a random key into the post's `key:` and prints the **share link**.
    - Whoever opens the link (`.../posts/7/#k=<key>`) sees the body at once. Without the link, they can type the key
      on the lock screen.
-   - A browser that opened the post remembers its key. The `#k=...` part is removed from the address bar right away.
+   - The `#k=...` part is removed from the address bar right away. The post stays open in that tab (reloading,
+     going back and forth), and is locked again once the tab is closed, so no unlock is left on a shared device.
 3. The link works from the next deploy on.
 
 | Command | What it does |
