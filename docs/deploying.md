@@ -5,13 +5,13 @@ Writing posts is in [writing.md](writing.md); every setting file is in [settings
 
 The workflows name the repositories of this site (`aporinox/astrolabe`, `aporinox/astrolabe-content`,
 `aporinox/aporinox.github.io`). To run your own copy, change those names in the files under
-[`deploy/`](../deploy/) and in the steps below.
+[`workflows/`](../workflows/) and in the steps below.
 
 ## The three repositories
 
 | Repository | Visibility | Holds |
 |---|---|---|
-| `aporinox/astrolabe` | public | Code: layouts, scripts, the velog sync code, the sources of all workflows (`deploy/`) |
+| `aporinox/astrolabe` | public | Code: layouts, scripts, the velog sync code, the sources of all workflows (`workflows/`) |
 | `aporinox/astrolabe-content` | private | Posts, pages, screen text, settings; the Publish and Sync to velog workflows |
 | `aporinox/aporinox.github.io` | public | The GitHub Pages deploy workflow and its README; giscus comments in its Discussions |
 
@@ -21,7 +21,7 @@ The workflows name the repositories of this site (`aporinox/astrolabe`, `aporino
 - Commit to the repository you changed: posts, text and settings to the content repository, code to `astrolabe`.
 - Deploying and the velog sync start from the **private** content repository, so their logs (each post's velog
   address, which posts are private, failure logs) are never public. Only the sync code is public.
-- Each file in `deploy/<repository>/` must stay identical to the copy in that repository's `.github/workflows/`.
+- Each file in `workflows/<repository>/` must stay identical to the copy in that repository's `.github/workflows/`.
   When you change one, copy it to the other.
 
 ## Keys and secrets
@@ -148,7 +148,7 @@ Deleting and recreating the GitHub Pages repository also clears its Deployments 
 the site has comments, keep it.**
 
 1. Create a new **public**, empty repository with the GitHub Pages repository's name.
-2. Add `.github/workflows/build-deploy.yml` (a copy of [`deploy/aporinox.github.io/build-deploy.yml`](../deploy/aporinox.github.io/build-deploy.yml))
+2. Add `.github/workflows/build-deploy.yml` (a copy of [`workflows/aporinox.github.io/build-deploy.yml`](../workflows/aporinox.github.io/build-deploy.yml))
    and its README.
 3. **Settings → Pages → Source**: **GitHub Actions**.
 4. **Content read key**: make a new one as in [Content read key](#content-read-key).

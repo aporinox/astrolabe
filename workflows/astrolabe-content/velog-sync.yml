@@ -1,4 +1,4 @@
-# .github/workflows/velog-sync.yml of the astrolabe-content repository (source: deploy/astrolabe-content/ in astrolabe).
+# .github/workflows/velog-sync.yml of the astrolabe-content repository (source: workflows/astrolabe-content/ in astrolabe).
 # In a public repository anyone could read the run log (each post's velog address, which posts are private), so
 # it runs in the private content repository. Nothing runs on push.
 #

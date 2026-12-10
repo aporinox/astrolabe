@@ -85,15 +85,15 @@ script and workflow output, the README and the guides.
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
 - giscus comments live in the Discussions of `aporinox/aporinox.github.io`, not `astrolabe`. The `astrolabe`
   Discussions are kept for discussion about the project itself.
-- `aporinox.github.io` holds only the Build and deploy workflow (source: `deploy/aporinox.github.io/build-deploy.yml`) and its own
+- `aporinox.github.io` holds only the Build and deploy workflow (source: `workflows/aporinox.github.io/build-deploy.yml`) and its own
   README, which is kept only in that repository. Until the official
   launch it may be deleted and recreated (then the giscus `repoId`/`categoryId` must be updated). After the launch it
   is kept for good, since it stores the comments.
 - The velog sync code (`scripts/velog-sync.mjs`) is public here, but its workflow runs in the private content repo,
   because public Actions logs would expose each post's velog URL and which posts are private. The workflow's source
-  is `deploy/astrolabe-content/velog-sync.yml`. Each file in `deploy/<repository>/` must stay identical to the
+  is `workflows/astrolabe-content/velog-sync.yml`. Each file in `workflows/<repository>/` must stay identical to the
   copy in that repository's `.github/workflows/`.
-- Deploys start from the private content repo (`deploy/astrolabe-content/publish.yml`), which dispatches the workflow
+- Deploys start from the private content repo (`workflows/astrolabe-content/publish.yml`), which dispatches the workflow
   in the GitHub Pages repository, deletes its run records as soon as it finishes, then runs the velog sync. The GitHub Pages workflow deletes its artifact right
   after deploying, because anyone signed in to GitHub can download a public repo's artifacts (the whole site). The
   token (`PAGES_ACTIONS_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the GitHub Pages workflow.

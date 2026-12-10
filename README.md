@@ -38,7 +38,7 @@ the file and the field name.
 |---|---|---|
 | `aporinox/astrolabe` (this one) | public | Code |
 | `aporinox/astrolabe-content` | private | Posts, pages, settings, static files, velog sync workflow |
-| `aporinox/aporinox.github.io` | public | Build and deploy workflow (source: [`deploy/aporinox.github.io/`](deploy/aporinox.github.io/)), README and giscus Discussions |
+| `aporinox/aporinox.github.io` | public | Build and deploy workflow (source: [`workflows/aporinox.github.io/`](workflows/aporinox.github.io/)), README and giscus Discussions |
 
 Deploying checks out the code and the content side by side, builds the site, and publishes it to GitHub Pages.
 The content repository is read with a read-only key (the content read key), so post drafts and edit history never become public.
@@ -125,7 +125,7 @@ src/layouts/          base, page and post layouts
 src/components/       head, header, footer, post list, table of contents, comments, protected-post lock
 src/pages/            routes
 scripts/              new post, og image, velog sync, comment stripping, protected posts (protect, share), example runner
-deploy/               workflows that run in the other repositories, one folder per repository
+workflows/            sources of the workflows that run in the other repositories, one folder per repository
 docs/                 guides: writing posts, settings, setup and deploying
 example/              example content folder (npm run dev:example)
 ```
@@ -140,7 +140,7 @@ example/              example content folder (npm run dev:example)
 
 ## Deploying
 
-The GitHub Pages repository (`aporinox.github.io`) runs [`build-deploy.yml`](deploy/aporinox.github.io/build-deploy.yml) ("Build and deploy"), which builds the
+The GitHub Pages repository (`aporinox.github.io`) runs [`build-deploy.yml`](workflows/aporinox.github.io/build-deploy.yml) ("Build and deploy"), which builds the
 site, publishes it to GitHub Pages and then deletes its build artifact (a downloadable copy of the whole site). It
 needs:
 
@@ -148,16 +148,16 @@ needs:
 - **Secret `CONTENT_READ_KEY`**: the private half of a deploy key added (read-only) to `astrolabe-content`
 
 Deploys are started from the private content repository with one manual workflow,
-[`publish.yml`](deploy/astrolabe-content/publish.yml) ("Publish"). It starts the GitHub Pages workflow and waits for it, deletes
+[`publish.yml`](workflows/astrolabe-content/publish.yml) ("Publish"). It starts the GitHub Pages workflow and waits for it, deletes
 that repository's run records right away, so no logs stay public, and then runs the velog sync
-([`velog-sync.yml`](deploy/astrolabe-content/velog-sync.yml), optional, also runnable on its own). Logs that should not be public (each post's
+([`velog-sync.yml`](workflows/astrolabe-content/velog-sync.yml), optional, also runnable on its own). Logs that should not be public (each post's
 velog URL, which posts are private, failure logs) stay in the private repository. The content repository needs:
 
 - **Secret `PAGES_ACTIONS_TOKEN`**: a fine-grained personal access token limited to `aporinox.github.io` with only
   **Actions: Read and write** (no Contents permission, so a leaked token cannot change the GitHub Pages workflow)
 - **Secret `VELOG_REFRESH_TOKEN`** (and optionally `VELOG_ACCESS_TOKEN`) for the velog sync
 
-The files under `deploy/<repository>/` are the sources; when one changes, copy it to `.github/workflows/` in that
+The files under `workflows/<repository>/` are the sources; when one changes, copy it to `.github/workflows/` in that
 repository. Step-by-step setup, the deploy routine and renewing keys are in [docs/deploying.md](docs/deploying.md).
 
 ## Built with
