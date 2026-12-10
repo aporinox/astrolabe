@@ -76,7 +76,7 @@ A missing or wrong value fails the build with **the file and the field name**.
 | Light/dark theme | sun/moon switch, top right | Follows the device first, then remembers the choice. Button names in `header` of `site.yml` (`themeLabel` = read by screen readers, `themeTitle` = tooltip on hover, empty = none) |
 | Header bar | top of every page | Hides when scrolling down, shows when scrolling up. Menu in `header.menu` of `site.yml` |
 | PC/mobile view | button at the bottom (phones only) | `view` in `site.yml` |
-| Search | magnifier → `/search/` | `screens/search.md`. Searches the title, description, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui`; `excerptSeparator` is the mark between the title, description, date and tags, and body in the text under each result. No tag filter and no clear button |
+| Search | magnifier → `/search/` | `screens/search.md`. Searches the title, description, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui`; `excerptSeparator` is the mark between the description, date and tags, and body in the text under each result. No tag filter and no clear button |
 | Table of contents | above the post (fixed on the right on wide screens) | `post.tocTitle`, `post.tocMin` (0 = off) in `screens/posts.md` |
 | Previous/next post | below the post | `post.prevLabel`, `post.nextLabel` in `screens/posts.md` |
 | Post description | under the post title | `post.showDescription` in `screens/posts.md`: `all`, `protected` (protected posts only) or `none`. Search finds the description either way |

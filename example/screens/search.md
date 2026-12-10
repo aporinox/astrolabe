@@ -14,7 +14,7 @@ tabTitle: ''
 ogImage: ''
 
 devNotice: Search works after a build, in npm run preview:example.  # Shown only in npm run dev
-excerptSeparator: '|'          # In the text under each result: between the title, description, date and tags, and body ('' = a period)
+excerptSeparator: '|'          # In the text under each result: between the description, date and tags, and body ('' = a period)
 
 # Search box text. '' uses the default text of the search tool (Pagefind), in the site language.
 # [SEARCH_TERM] becomes the search words, [COUNT] the number of results.
