@@ -33,8 +33,8 @@ These guides and the workflow messages call the three repositories by these name
 
 | Where | Name | What | Used for |
 |---|---|---|---|
-| content repo → Settings → **Deploy keys** | `githubio-read` | public key (**Allow write access off**) | lets the github.io repository read the content |
-| github.io repo → Settings → Secrets and variables → Actions | `CONTENT_READ_KEY` | the private half of that key | reading the content while building |
+| content repo → Settings → **Deploy keys** | `content-read-key` | public half of the key pair (**Allow write access off**) | the lock: lets the holder of the private half read the content |
+| github.io repo → Settings → Secrets and variables → Actions | `CONTENT_READ_KEY` | private half of the same pair | the key: Build and deploy reads the content with it |
 | content repo → Settings → Secrets and variables → Actions | `GITHUBIO_ACTIONS_WRITE_TOKEN` | fine-grained token, **Actions: Read and write** on the github.io repository only | Publish starts the build there and deletes its run records |
 | same place | `VELOG_REFRESH_TOKEN` | the `refresh_token` cookie of velog.io | velog sync (not needed without it) |
 | same place (optional) | `VELOG_ACCESS_TOKEN` | the `access_token` cookie of velog.io | velog sync |
@@ -107,9 +107,9 @@ When the deploy fails at "Checkout content (private)" with a permission error, m
 
 1. Create a key pair (press Enter twice when asked for a passphrase):
    ```powershell
-   ssh-keygen -t ed25519 -C "githubio-read" -f "$env:TEMP\content_read_key"
+   ssh-keygen -t ed25519 -C "content-read-key" -f "$env:TEMP\content_read_key"
    ```
-2. Copy the public key, then in the content repository → Deploy keys delete the old `githubio-read` and add the new
+2. Copy the public key, then in the content repository → Deploy keys delete the old `content-read-key` and add the new
    one (write access off):
    ```powershell
    Get-Content "$env:TEMP\content_read_key.pub" | Set-Clipboard

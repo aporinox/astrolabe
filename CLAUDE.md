@@ -71,10 +71,11 @@ script and workflow output, the README and the guides.
   copies are the code folder and the content folder. Never "(GitHub) Pages repository" (confused with the `pages/`
   content folder; "GitHub Pages" means only the hosting feature) or "public repository" (two of them are public).
 - Secrets, tokens, deploy keys and workflow variables are named after the repository they reach and the permission
-  they grant: `<repository>_<permission>_<kind>` (`CONTENT_READ_KEY`, `GITHUBIO_ACTIONS_WRITE_TOKEN`, token
-  `githubio-actions-write`, deploy key `githubio-read`, `GITHUBIO_REPO`). GitHub forbids secret names starting with
-  `GITHUB_`, so the github.io repository is written `GITHUBIO`/`githubio`. Concurrency groups name the repository and
-  the job (`content-publish`, `githubio-deploy`). Names GitHub sets (`github-pages` environment, `actions/*`) stay.
+  they grant: `<repository>_<permission>_<kind>` (`GITHUBIO_ACTIONS_WRITE_TOKEN`, token `githubio-actions-write`,
+  `GITHUBIO_REPO`). The two halves of a key pair share one name (deploy key `content-read-key`, secret
+  `CONTENT_READ_KEY`). GitHub forbids secret names starting with `GITHUB_`, so the github.io repository
+  is written `GITHUBIO`/`githubio`. Concurrency groups name the repository and the job (`content-publish`,
+  `githubio-deploy`). Names GitHub sets (`github-pages` environment, `actions/*`) stay.
 - An npm command and the script it runs share one short name: `npm run og` runs `scripts/og.mjs`. Short commands are
   easier to type; the same name makes the script easy to find.
 
