@@ -6,6 +6,7 @@ import BaseLayout from './BaseLayout.astro';
 import Toc from '../components/Toc.astro';
 import Comments from '../components/Comments.astro';
 import ProtectedLock from '../components/ProtectedLock.astro';
+import LockMark from '../components/LockMark.astro';
 import { formatDate, postUrl, langOf } from '../utils';
 import { getPage } from '../page-config';
 
@@ -18,7 +19,7 @@ const { post: labels, langTags, protected: protectedText } = (await getPage('pos
 // what is between the two markers); npm run dev shows them as is
 const isProtected = visibility === 'protected';
 const locked = isProtected && import.meta.env.PROD;
-const { mark } = protectedText; // mark next to a protected post's title
+const { mark } = protectedText; // mark before a protected post's title
 const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in site.yml)
 const { prefix } = (await getPage('tags')).data; // screens/tags.md
 // The build turns a thumbnail in the post folder into /_astro/cover.<hash>.png and the like; that address is the
@@ -32,7 +33,7 @@ const og =
 <BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang} noindex={isProtected}>
   <article class="post" data-pagefind-body>
     <header>
-      <h1 lang={lang}>{title}{isProtected && <span class="lock-mark">{mark}</span>}</h1>
+      <h1 lang={lang}>{isProtected && <LockMark mark={mark} />}{title}</h1>
       <div class="meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
@@ -64,13 +65,13 @@ const og =
         {prev ? (
           <a class="prev" href={postUrl(prev.id)}>
             <span class="label">{labels.prevLabel}</span>
-            <span lang={prev.lang}>{prev.title}{prev.protected && <span class="lock-mark">{mark}</span>}</span>
+            <span lang={prev.lang}>{prev.protected && <LockMark mark={mark} />}{prev.title}</span>
           </a>
         ) : <span />}
         {next && (
           <a class="next" href={postUrl(next.id)}>
             <span class="label">{labels.nextLabel}</span>
-            <span lang={next.lang}>{next.title}{next.protected && <span class="lock-mark">{mark}</span>}</span>
+            <span lang={next.lang}>{next.protected && <LockMark mark={mark} />}{next.title}</span>
           </a>
         )}
       </nav>

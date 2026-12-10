@@ -32,7 +32,7 @@ post:
 
 # Protected posts (visibility: protected). Title, date, tags, description and cover stay public; only the body is locked
 protected:
-  mark: 🔒                     # Shown next to a protected post's title (lists, tags, post page, previous/next links)
+  mark: 🔒                     # Shown before a protected post's title (lists, tags, post page, previous/next links)
   message: This post is protected. Open it with the link or key you were given.  # Shown where the body would be
   placeholder: Key             # Placeholder of the key field (also read by screen readers)
   button: Open                 # Button after typing the key

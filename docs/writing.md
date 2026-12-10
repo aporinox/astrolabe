@@ -83,7 +83,7 @@ elsewhere).
 
 A protected post is a normal post whose **body is locked**. The title, date, tags, description and cover stay public
 (post list, tag pages, search, link previews); the body, with its table of contents and images, opens only with the
-key. A lock mark is shown next to the title.
+key. A lock mark is shown before the title.
 
 1. Add `visibility: protected` to the front matter.
 2. Run `npm run share -- <number>`. It writes a random key into the post's `key:` and prints the **share link**.

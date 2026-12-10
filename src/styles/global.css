@@ -145,7 +145,7 @@ h1, h2, h3 { line-height: 1.35; }
 /* Without height: auto only the width shrinks and the image gets squashed */
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 /* Protected posts: the mark next to the title and the lock screen in place of the body */
-.lock-mark { margin-left: 0.35em; font-size: 0.85em; }
+.lock-mark { margin-right: 0.35em; font-size: 0.85em; }
 .lock { margin: 8px 0 32px; padding: 24px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); }
 .lock p { margin: 0 0 14px; color: var(--muted); }
 .lock-form { display: flex; gap: 8px; flex-wrap: wrap; }

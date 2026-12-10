@@ -65,7 +65,7 @@ src/utils.ts              post list, post addresses, covers, language tags, date
 src/protected-crypto.mjs  protected posts: key derivation and encryption (the same code runs in the browser)
 src/protected-node.mjs    protected posts: Node helpers for the build, share and velog scripts
 src/layouts/              base, page and post layouts
-src/components/           head, header, footer, post list, table of contents, comments, protected-post lock
+src/components/           head, header, footer, post list, table of contents, comments, protected-post lock and mark
 src/pages/                routes
 src/styles/               the theme (global.css)
 scripts/                  new post, og image, velog sync, comment stripping, protected posts (protect, share),

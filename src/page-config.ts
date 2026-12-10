@@ -36,7 +36,7 @@ export const pageSchemas = {
       prevLabel: text,
       nextLabel: text,
     }),
-    // Protected posts: the mark next to the title and the lock screen text in place of the body
+    // Protected posts: the mark before the title and the lock screen text in place of the body
     protected: z.object({
       mark: text,
       message: text,
