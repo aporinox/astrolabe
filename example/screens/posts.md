@@ -29,6 +29,7 @@ post:
   tocMin: 2                    # Show a table of contents only with at least this many headings (##, ###). 0 = never
   prevLabel: ← Previous        # Link below the post: the post written before this one
   nextLabel: Next →            # Link below the post: the post written after this one
+  showDescription: all         # Description under the post title: all (every post), protected (protected posts only), none
 
 # Protected posts (visibility: protected). Title, date, tags, description and cover stay public; only the body is locked
 protected:

@@ -35,6 +35,8 @@ export const pageSchemas = {
       tocMin: z.number().int().min(0),
       prevLabel: text,
       nextLabel: text,
+      // Description under the post title: every post, protected posts only, or none (empty descriptions never show)
+      showDescription: z.enum(['all', 'protected', 'none']),
     }),
     // Protected posts: the mark before the title and the lock screen text in place of the body
     protected: z.object({

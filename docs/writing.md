@@ -20,7 +20,7 @@ Run every command from the code folder (`astrolabe`). The content folder is the 
 ```markdown
 ---
 title: 'Building this site'
-description: 'One line shown in the post list, search results and link previews'
+description: 'One line shown under the title, in the post list, search results and link previews'
 pubDate: 2026-12-05
 updatedDate: 2026-12-06   # When you changed it (optional)
 tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in screens/posts.md), in any position
@@ -127,7 +127,8 @@ Good to know:
 - [ ] **draft**: `draft: true` until it is finished. Drafts committed to the private content repository never reach
       the site.
 - [ ] **pubDate**: the publishing date. It orders the post list and the previous/next links.
-- [ ] **description**: shown as is in the post list, search results and link previews.
+- [ ] **description**: shown as is under the post title (see `post.showDescription`), in the post list, search
+  results and link previews.
 - [ ] **Language tag**: exactly one (none or two fails the build). `npm run new` adds the first one in `langTags`.
 - [ ] **Tags**: a tag becomes an address (`/tags/<name>/`). `Astro` and `astro` are different tags, so keep one
       spelling.

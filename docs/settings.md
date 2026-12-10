@@ -76,9 +76,10 @@ A missing or wrong value fails the build with **the file and the field name**.
 | Light/dark theme | sun/moon switch, top right | Follows the device first, then remembers the choice. Button names in `header` of `site.yml` (`themeLabel` = read by screen readers, `themeTitle` = tooltip on hover, empty = none) |
 | Header bar | top of every page | Hides when scrolling down, shows when scrolling up. Menu in `header.menu` of `site.yml` |
 | PC/mobile view | button at the bottom (phones only) | `view` in `site.yml` |
-| Search | magnifier → `/search/` | `screens/search.md`. Searches the title, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui` |
+| Search | magnifier → `/search/` | `screens/search.md`. Searches the title, description, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui` |
 | Table of contents | above the post (fixed on the right on wide screens) | `post.tocTitle`, `post.tocMin` (0 = off) in `screens/posts.md` |
 | Previous/next post | below the post | `post.prevLabel`, `post.nextLabel` in `screens/posts.md` |
+| Post description | under the post title | `post.showDescription` in `screens/posts.md`: `all`, `protected` (protected posts only) or `none`. Search finds the description either way |
 | Protected posts | mark before the title, lock screen in place of the body | `visibility: protected` and `key` per post (`npm run share`). Mark and lock screen text in `protected` of `screens/posts.md` (`mark`, `message`, `placeholder`, `button`, `working`, `error`) |
 | Code copy button | top right of code blocks | `codeCopy` in `site.yml` |
 | Comments | below the post | `settings/comments.yml` (setup in [publishing.md](publishing.md#comments-giscus-one-time-setup)). Per post: `comments: false` |

@@ -111,7 +111,7 @@ script and workflow output, the README and the guides.
   to GitHub can download a public repo's artifacts (the whole site). The token (`GITHUBIO_ACTIONS_WRITE_TOKEN`) gets
   Actions write only, never Contents, so a leak cannot change the Build and deploy workflow.
 - Protected posts (`visibility: protected` + `key`) are "a normal post whose body is locked". Public: title, date,
-  tags, description, cover, link preview, tag pages, search (title/tags only), RSS without the body. Locked: the
+  tags, description, cover, link preview, tag pages, search (title/tags/description), RSS without the body. Locked: the
   table of contents and the body. `noindex`, out of the sitemap, no comments (giscus stores them publicly). There is
   no owner key and no "private" level; velog private posts cover "only me", and protected posts go to velog as
   private so the owner can read them without the key.

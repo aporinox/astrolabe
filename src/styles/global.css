@@ -140,6 +140,7 @@ h1, h2, h3 { line-height: 1.35; }
 .tag span { opacity: 0.6; margin-left: 4px; }
 
 .post header h1 { font-size: 2rem; margin-bottom: 4px; }
+.post-description { margin: 6px 0 0; font-size: 1.05rem; color: var(--muted); }
 .post header { margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 .prose h2 { margin-top: 2.2em; }
 /* Without height: auto only the width shrinks and the image gets squashed */

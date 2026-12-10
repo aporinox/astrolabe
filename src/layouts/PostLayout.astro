@@ -20,6 +20,10 @@ const { post: labels, langTags, protected: protectedText } = (await getPage('pos
 const isProtected = visibility === 'protected';
 const locked = isProtected && import.meta.env.PROD;
 const { mark } = protectedText; // mark before a protected post's title
+// Description under the title (post.showDescription in screens/posts.md). Search always finds it: when it is not shown,
+// Pagefind indexes it from an attribute instead (data-pagefind-index-attrs), so nothing extra appears on the page
+const showDescription = !!description && (labels.showDescription === 'all' || (labels.showDescription === 'protected' && isProtected));
+const indexDescription = !!description && !showDescription;
 const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in site.yml)
 const { prefix } = (await getPage('tags')).data; // screens/tags.md
 // The build turns a thumbnail in the post folder into /_astro/cover.<hash>.png and the like; that address is the
@@ -33,7 +37,8 @@ const og =
 <BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang} noindex={isProtected}>
   <article class="post" data-pagefind-body>
     <header>
-      <h1 lang={lang}>{isProtected && <LockMark mark={mark} />}{title}</h1>
+      <h1 lang={lang} {...(indexDescription ? { 'data-description': description, 'data-pagefind-index-attrs': 'data-description' } : {})}>{isProtected && <LockMark mark={mark} />}{title}</h1>
+      {showDescription && <p class="post-description" lang={lang}>{description}</p>}
       <div class="meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
