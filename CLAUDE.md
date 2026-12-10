@@ -115,13 +115,6 @@ velog has no official API; `scripts/velog-sync.mjs` calls the GraphQL the web ed
 - Deleting a post on the site does not delete it on velog; that is done by hand.
 - The velog thumbnail is read from the deployed page's `og:image`, so the sync must run after deploy.
 
-## Link previews (KakaoTalk etc.)
-
-- KakaoTalk caches previews. After a change, reset it with the Kakao share debugger
-  (https://developers.kakao.com/tool/debugger/sharing), or wait; the cache also expires on its own.
-- With no description, KakaoTalk shows its own placeholder ("여기를 눌러 링크를 확인하세요"). That is why every page
-  falls back to the site description.
-
 ## Testing a feature with sample posts
 
 When a change affects how posts look (list, previews, velog), test with throwaway posts in the content folder:
@@ -135,5 +128,5 @@ When a change affects how posts look (list, previews, velog), test with throwawa
    After changing the content schema (`src/content.config.ts`), restart the dev server; it keeps stale data.
    Protected posts are unlocked in dev; check the lock screen with `npm run build` and `npm run preview`.
 3. If needed, commit and run "Deploy" (it syncs velog once), run "Sync to velog" once more to check it is idempotent,
-   then check KakaoTalk and velog.
+   then check link previews and velog.
 4. Delete the sample posts afterwards (`posts/` should hold only real posts), and delete them on velog too.
