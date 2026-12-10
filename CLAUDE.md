@@ -62,6 +62,10 @@ script and workflow output, the README and the guides.
 - The project is **Astrolabe**. Write `Astrolabe` in prose and lowercase `astrolabe` for the repository, folder and
   package name. The site title comes from the content (`site.yml`), not from the project name.
 - Call the product a "site" or "personal website"; the posts are one part of it.
+- The three repositories are `astrolabe`, the **content repository** (`astrolabe-content`) and the **GitHub Pages
+  repository** (`aporinox.github.io`; "GitHub Pages repo" in narrow tables), "GitHub Pages 저장소" in Korean.
+  Never "Pages repository" (confused with the `pages/` content folder) or "public repository" (`astrolabe` is
+  public too).
 
 ## Decisions already made (do not reopen)
 
@@ -81,7 +85,7 @@ script and workflow output, the README and the guides.
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
 - giscus comments live in the Discussions of `aporinox/aporinox.github.io`, not `astrolabe`. The `astrolabe`
   Discussions are kept for discussion about the project itself.
-- `aporinox.github.io` holds only the deploy workflow (source: `deploy/aporinox.github.io/deploy.yml`) and its own
+- `aporinox.github.io` holds only the Build and deploy workflow (source: `deploy/aporinox.github.io/build-deploy.yml`) and its own
   README, which is kept only in that repository. Until the official
   launch it may be deleted and recreated (then the giscus `repoId`/`categoryId` must be updated). After the launch it
   is kept for good, since it stores the comments.
@@ -89,10 +93,10 @@ script and workflow output, the README and the guides.
   because public Actions logs would expose each post's velog URL and which posts are private. The workflow's source
   is `deploy/astrolabe-content/velog-sync.yml`. Each file in `deploy/<repository>/` must stay identical to the
   copy in that repository's `.github/workflows/`.
-- Deploys start from the private content repo (`deploy/astrolabe-content/deploy.yml`), which dispatches the public
-  workflow, deletes the public run records as soon as it finishes, then runs the velog sync. The public workflow deletes its artifact right
+- Deploys start from the private content repo (`deploy/astrolabe-content/publish.yml`), which dispatches the workflow
+  in the GitHub Pages repository, deletes its run records as soon as it finishes, then runs the velog sync. The GitHub Pages workflow deletes its artifact right
   after deploying, because anyone signed in to GitHub can download a public repo's artifacts (the whole site). The
-  token (`PAGES_ACTIONS_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the public workflow.
+  token (`PAGES_ACTIONS_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the GitHub Pages workflow.
 - Protected posts (`visibility: protected` + `key`) are "a normal post whose body is locked". Public: title, date,
   tags, description, cover, link preview, tag pages, search (title/tags only), RSS without the body. Locked: the
   table of contents and the body. `noindex`, out of the sitemap, no comments (giscus stores them publicly). There is
@@ -101,11 +105,11 @@ script and workflow output, the README and the guides.
   - The key goes through PBKDF2 (600k) with a fixed salt from the site URL and post number, so the same key always
     gives the same image names; `src/protected-crypto.mjs` is shared by the build, the velog sync and the browser.
   - Body images are not encrypted: they are moved to `/_astro/<HMAC of key + image>.<ext>` and the originals are
-    deleted. The velog sync computes the same names from the source images. This relies on the public artifact
+    deleted. The velog sync computes the same names from the source images. This relies on the build artifact
     being deleted right after deploy.
   - `scripts/protect.mjs` runs after the comment strip (memos must not reach key holders) and before Pagefind, and
     fails the build if body text (runs of 40+ characters), original images or the markers are left anywhere. It
-    prints no image paths or body text, because the public build log shows it.
+    prints no image paths or body text, because the build log in the GitHub Pages repository is public.
   - Self-chosen keys are allowed; weak ones only print a warning (zxcvbn estimate), never fail the build.
 - Search indexes post pages only (`scripts/search-index.mjs`, not the `pagefind` CLI): with no posts, Pagefind would
   index every page (CV, About). It also cannot build an empty index, and the search screen stops with an error
@@ -143,6 +147,6 @@ When a change affects how posts look (list, previews, velog), test with throwawa
 2. Check the site with `npm run dev`: post list and post page, desktop and mobile width, light and dark.
    After changing the content schema (`src/content.config.ts`), restart the dev server; it keeps stale data.
    Protected posts are unlocked in dev; check the lock screen with `npm run build` and `npm run preview`.
-3. If needed, commit and run "Deploy" (it syncs velog once), run "Sync to velog" once more to check it is idempotent,
+3. If needed, commit and run "Publish" (it syncs velog once), run "Sync to velog" once more to check it is idempotent,
    then check link previews and velog.
 4. Delete the sample posts afterwards (`posts/` should hold only real posts), and delete them on velog too.

@@ -1,12 +1,12 @@
-# .github/workflows/deploy.yml of the aporinox.github.io repository (source: deploy/aporinox.github.io/ in astrolabe).
+# .github/workflows/build-deploy.yml of the aporinox.github.io repository (source: deploy/aporinox.github.io/ in astrolabe).
 # That repository holds only this workflow; posts and build output are never committed there.
 # Checks out the code (aporinox/astrolabe, public) and the content (aporinox/astrolabe-content, private) side by
 # side, builds, and deploys straight to GitHub Pages. The code reads the sibling astrolabe-content as its content.
 #
-# Normally the Deploy workflow of astrolabe-content starts this one and deletes this repository's run records
-# afterwards (source: deploy/astrolabe-content/deploy.yml in astrolabe). Run workflow here also deploys.
+# Normally the Publish workflow of astrolabe-content starts this one and deletes this repository's run records
+# afterwards (source: deploy/astrolabe-content/publish.yml in astrolabe). Run workflow here also deploys.
 # The build artifact is the whole site and anyone can download it, so it is deleted right after deploying.
-name: Deploy to GitHub Pages
+name: Build and deploy
 
 on:
   workflow_dispatch:
@@ -32,8 +32,8 @@ jobs:
         with:
           repository: aporinox/astrolabe-content
           path: astrolabe-content
-          # Private half of the read-only deploy key added to astrolabe-content
-          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
+          # Private half of the content read key (a read-only deploy key of astrolabe-content)
+          ssh-key: ${{ secrets.CONTENT_READ_KEY }}
           persist-credentials: false
       - name: Install, build, and upload
         uses: withastro/action@v6

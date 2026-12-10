@@ -2,7 +2,7 @@
 # In a public repository anyone could read the run log (each post's velog address, which posts are private), so
 # it runs in the private content repository. Nothing runs on push.
 #
-# Normally the Deploy workflow (deploy.yml) calls this one right after deploying.
+# Normally the Publish workflow (publish.yml) calls this one right after deploying.
 # To resync velog only: astrolabe-content → Actions → Sync to velog → Run workflow
 #   (run it after the deploy has finished: image addresses are read from the deployed site)
 #

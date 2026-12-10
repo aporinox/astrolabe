@@ -106,7 +106,7 @@ Good to know:
   estimate). A random key from `npm run share` cannot in practice.
 - Changing the key **cannot take back** what someone already opened and saved.
 - Body images sit at addresses that cannot be guessed, so only people who opened the body can find them.
-- No comments (giscus stores them in a public repository, where they could leak the body).
+- No comments (giscus stores them in the public GitHub Pages repository, where they could leak the body).
 - Not indexed by search engines (`noindex`, left out of the sitemap). The RSS feed gets the title and description
   only.
 - On velog the post is always **private**, so the owner can still read it there without the key.
@@ -169,7 +169,7 @@ If you must rename the folder, keep the old address with `velogSlug: 'old-memo'`
   - **RSS readers** keep the title and description (and the body if `fullContent` is on in `settings/rss.yml`)
   - **Search engines** may show the old description until they visit again
   - **velog** is overwritten at the next sync
-  - **Deploy run records** are deleted automatically, so nothing stays there
+  - **Publish deletes the run records** automatically, so nothing stays there
 - Edits made directly on velog are **overwritten** at the next sync. Always edit in the content folder.
 
 ### Deleting a post
@@ -194,7 +194,7 @@ Deleting the folder and deploying removes the post from the site. Not removed au
 
 ## velog
 
-- **Deploy syncs velog after deploying** (unless its checkbox is off).
+- **Publish syncs velog after deploying** (unless its checkbox is off).
 - When you run **Sync to velog** on its own, do it **after the site is deployed**: image and thumbnail addresses are
   read from the deployed site.
 - Protected posts are always synced as **private**, whatever `velog:` says. Making a public post protected makes it
