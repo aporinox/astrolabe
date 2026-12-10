@@ -11,8 +11,9 @@ name: Build and deploy
 on:
   workflow_dispatch:
 
+# One deploy at a time: a second run waits for the first to finish (never cancels it)
 concurrency:
-  group: pages
+  group: githubio-deploy
   cancel-in-progress: false
 
 jobs:

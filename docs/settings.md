@@ -1,10 +1,13 @@
 # Settings
 
 Where each setting lives in the content folder. Every file in [`example/`](../example/) explains its fields in
-comments; this page is the overview. Writing posts is in [writing.md](writing.md), deploying in
-[deploying.md](deploying.md).
+comments; this page is the overview. Writing posts and pages is in [writing.md](writing.md), publishing in
+[publishing.md](publishing.md), working on the code in [development.md](development.md).
 
 ## Content folder
+
+The content folder sits next to the code folder (`astrolabe-content` beside `astrolabe`; another location is set as
+in [development.md](development.md#content-folder-location)). Inside it:
 
 ```
 site.yml                 shared by every page: address, site name, description, locale, icon, preview image,
@@ -33,6 +36,9 @@ settings/                features that are not screens, one file each
 static/                  files served as is (favicon, default preview image og.png, ...)
 images/                  images shared by several posts
 ```
+
+How to add posts and pages, and the rules for their folders, are in [writing.md](writing.md#writing-a-post) and
+[Pages](writing.md#pages).
 
 ## Which file
 
@@ -75,8 +81,8 @@ A missing or wrong value fails the build with **the file and the field name**.
 | Previous/next post | below the post | `post.prevLabel`, `post.nextLabel` in `screens/posts.md` |
 | Protected posts | mark next to the title, lock screen in place of the body | `visibility: protected` and `key` per post (`npm run share`). Mark and lock screen text in `protected` of `screens/posts.md` (`mark`, `message`, `placeholder`, `button`, `working`, `error`) |
 | Code copy button | top right of code blocks | `codeCopy` in `site.yml` |
-| Comments | below the post | `settings/comments.yml` (setup in [deploying.md](deploying.md#comments-giscus-one-time-setup)). Per post: `comments: false` |
-| Analytics | not visible | `settings/analytics.yml` (see [deploying.md](deploying.md#analytics)) |
+| Comments | below the post | `settings/comments.yml` (setup in [publishing.md](publishing.md#comments-giscus-one-time-setup)). Per post: `comments: false` |
+| Analytics | not visible | `settings/analytics.yml` (see [publishing.md](publishing.md#analytics)) |
 | RSS | `/rss.xml` | `settings/rss.yml`. Per post: `rss: false` |
 | robots.txt | `/robots.txt` | `settings/robots.yml` |
 | Search engine verification | not visible | `settings/search-engines.yml` |

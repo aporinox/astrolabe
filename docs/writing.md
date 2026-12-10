@@ -1,10 +1,10 @@
-# Writing posts
+# Writing posts and pages
 
-How to write, publish, change and delete posts. Setup and deploying are in [deploying.md](deploying.md); every
-setting file is in [settings.md](settings.md).
+How to write, publish, change and delete posts, and how to add pages. Setup and publishing are in [publishing.md](publishing.md); every
+setting file is in [settings.md](settings.md); all commands in [development.md](development.md).
 
 Run every command from the code folder (`astrolabe`). The content folder is the sibling `astrolabe-content` unless
-`ASTROLABE_CONTENT` points elsewhere (see the [README](../README.md#content-folder)).
+`ASTROLABE_CONTENT` points elsewhere (see [development.md](development.md#content-folder-location)).
 
 ## Writing a post
 
@@ -106,7 +106,7 @@ Good to know:
   estimate). A random key from `npm run share` cannot in practice.
 - Changing the key **cannot take back** what someone already opened and saved.
 - Body images sit at addresses that cannot be guessed, so only people who opened the body can find them.
-- No comments (giscus stores them in the public GitHub Pages repository, where they could leak the body).
+- No comments (giscus stores them in the public github.io repository, where they could leak the body).
 - Not indexed by search engines (`noindex`, left out of the sitemap). The RSS feed gets the title and description
   only.
 - On velog the post is always **private**, so the owner can still read it there without the key.
@@ -177,17 +177,63 @@ If you must rename the folder, keep the old address with `velogSlug: 'old-memo'`
 Deleting the folder and deploying removes the post from the site. Not removed automatically:
 
 - **The velog post**: delete it on velog
-- **The comment discussion**: delete the `posts/<number>/` discussion in the comment repository's Discussions
+- **The comment discussion**: delete the `posts/<number>/` discussion in the github.io repository's Discussions
   (otherwise it attaches to a new post that reuses the number)
 - **RSS readers and search engines**: may keep it for a while (nothing to do about it)
 
+## Pages
+
+Pages are standalone pages such as About or CV. Unlike posts they have no number or date, and they are not in the
+post list, tag pages, search, the RSS feed or velog, and have no comments.
+
+1. Make a folder in `pages/` with an `index.md`: `pages/now/index.md` becomes `/now/`. The folder name is the
+   address.
+   - Other files in the folder are more pages: `pages/now/ko.md` becomes `/now/ko/`.
+   - Files directly in `pages/` (not in a folder) are ignored.
+   - A folder cannot use a name that is already an address or a screen (`posts`, `tags`, `search`, `rss.xml`, ...);
+     the build fails and names the file.
+2. Fill in the front matter and write the body in Markdown below it.
+
+```markdown
+---
+title: Now                 # heading at the top, and the tab title ("title | site name")
+description: ''            # search results and link previews ('' = description in site.yml)
+tabTitle: ''               # the whole tab title ('' = "title | site name")
+ogImage: ''                # link preview image, a path in static/ ('' = ogImage in site.yml)
+layout: default            # default, or cv (see below)
+lang: ''                   # language of the body, e.g. ko-KR ('' = locale in site.yml)
+languages: []              # links to other language versions (see below)
+---
+
+Body...
+```
+
+3. A page is not in the menu by itself. Add it to `header.menu` in `site.yml`, or link to it from another page.
+
+**Other languages**: put each version in the same folder (`index.md` and `ko.md`), give each its `lang`, and list
+all versions in `languages` in every version, in the same order. The list is shown as links above the title, and
+search engines are told the pages are translations of each other; the first one is the default.
+
+```yaml
+languages:
+  - label: English
+    href: /about/
+    lang: en
+  - label: 한국어
+    href: /about/ko/
+    lang: ko
+```
+
+**CV layout**: `layout: cv` shows each Markdown table as rows of period (left) and details (right), with the header
+row hidden. `*Text in asterisks*` is dimmed instead of italic, for roles and places. See `pages/cv/index.md` in
+[`example/`](../example/pages/cv/index.md).
+
 ## Comments
 
-- **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real public
-  repository, attached to the real post with the same address (`/posts/1/`). Delete it in Discussions if it
+- **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real github.io repository, attached to the real post with the same address (`/posts/1/`). Delete it in Discussions if it
   happens.
-- Comments are stored **publicly** in the Discussions of the comment repository. Making that repository private hides
-  all comments.
+- Comments are stored **publicly** in the Discussions of the github.io repository. Making that repository private
+  hides all comments.
 - Hide or delete other people's comments in Discussions (the `⋯` menu on the comment).
 - Changing a discussion's **title** (`posts/1/`) or **category** unlinks it from the post.
 - `comments: false` only hides the comment box; existing discussions and comments stay.
@@ -203,4 +249,4 @@ Deleting the folder and deploying removes the post from the site. Not removed au
   to the site.
 - `.mdx` posts are skipped, since they can break on velog.
 - The velog ID and the line added at the end of each post are set in `settings/velog.yml`.
-- If the sync fails with a login error, renew the token (see [deploying.md](deploying.md#velog-token)).
+- If the sync fails with a login error, renew the token (see [publishing.md](publishing.md#velog-token)).

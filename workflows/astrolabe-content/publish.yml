@@ -1,15 +1,15 @@
 # .github/workflows/publish.yml of the astrolabe-content repository (source: workflows/astrolabe-content/ in astrolabe).
 # One-button publish: astrolabe-content → Actions → Publish → Run workflow
-#   1. Starts "Build and deploy" in the GitHub Pages repository (aporinox.github.io) and waits for it
+#   1. Starts "Build and deploy" in the github.io repository (aporinox.github.io) and waits for it
 #      (that workflow builds, deploys and deletes its build artifact)
-#   2. Deletes all run records of the GitHub Pages repository (logs: page addresses, commit hashes), right after the
+#   2. Deletes all run records of the github.io repository (logs: page addresses, commit hashes), right after the
 #      deploy, also when it failed
 #   3. Syncs velog (only if ticked; calls the Sync to velog workflow as is)
-# Failure logs of the GitHub Pages run are copied into this run's log before deleting. This repository is private.
+# Failure logs of the github.io run are copied into this run's log before deleting. This repository is private.
 #
-# Secret needed (this repository): PAGES_ACTIONS_TOKEN
+# Secret needed (this repository): GITHUBIO_ACTIONS_WRITE_TOKEN
 #   A fine-grained personal access token for aporinox.github.io only, with Actions: Read and write only.
-#   (Never grant Contents: a leaked token could then change the GitHub Pages workflow and steal the content read key.)
+#   (Never grant Contents: a leaked token could then change the Build and deploy workflow and steal the content read key.)
 name: Publish
 
 on:
@@ -23,78 +23,79 @@ on:
 permissions:
   contents: read
 
+# One Publish at a time: a second click waits for the first to finish (never cancels it)
 concurrency:
-  group: publish
+  group: content-publish
   cancel-in-progress: false
 
 env:
-  PAGES_REPO: aporinox/aporinox.github.io
-  PAGES_WORKFLOW: build-deploy.yml
+  GITHUBIO_REPO: aporinox/aporinox.github.io
+  GITHUBIO_WORKFLOW: build-deploy.yml
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      GH_TOKEN: ${{ secrets.PAGES_ACTIONS_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUBIO_ACTIONS_WRITE_TOKEN }}
     steps:
       - name: Check the token
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Secret PAGES_ACTIONS_TOKEN is missing. See 'GitHub Pages Actions token' in docs/deploying.md of astrolabe."
+            echo "::error::Secret GITHUBIO_ACTIONS_WRITE_TOKEN is missing. See 'github.io Actions token' in docs/publishing.md of astrolabe."
             exit 1
           fi
-      - name: Start the deploy in the GitHub Pages repository
+      - name: Start the deploy in the github.io repository
         id: start
         run: |
           # Look from one minute back, in case the clocks differ
           since=$(date -u -d '-1 minute' +%Y-%m-%dT%H:%M:%SZ)
-          gh workflow run "$PAGES_WORKFLOW" --repo "$PAGES_REPO" --ref main
+          gh workflow run "$GITHUBIO_WORKFLOW" --repo "$GITHUBIO_REPO" --ref main
           # Find the run just started (it takes a few seconds to show up in the list)
           for i in $(seq 1 30); do
-            run=$(gh api -X GET "repos/$PAGES_REPO/actions/workflows/$PAGES_WORKFLOW/runs" \
+            run=$(gh api -X GET "repos/$GITHUBIO_REPO/actions/workflows/$GITHUBIO_WORKFLOW/runs" \
               -f event=workflow_dispatch -f created=">=$since" --jq '.workflow_runs[0].id // empty')
             [ -n "$run" ] && break
             sleep 3
           done
           if [ -z "$run" ]; then
-            echo "::error::Could not find the deploy just started in the GitHub Pages repository."
+            echo "::error::Could not find the deploy just started in the github.io repository."
             exit 1
           fi
-          echo "GitHub Pages repository run: $run"
+          echo "github.io repository run: $run"
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Wait for the deploy
         env:
           RUN: ${{ steps.start.outputs.run }}
         run: |
-          if ! gh run watch "$RUN" --repo "$PAGES_REPO" --exit-status --interval 10 > /dev/null; then
-            echo "::error::The deploy in the GitHub Pages repository failed. Its failure log follows."
-            gh run view "$RUN" --repo "$PAGES_REPO" --log-failed || true
+          if ! gh run watch "$RUN" --repo "$GITHUBIO_REPO" --exit-status --interval 10 > /dev/null; then
+            echo "::error::The deploy in the github.io repository failed. Its failure log follows."
+            gh run view "$RUN" --repo "$GITHUBIO_REPO" --log-failed || true
             exit 1
           fi
           echo "Deployed"
       # Before velog, and even if the deploy failed, so public logs stay up as briefly as possible
-      - name: Delete run records in the GitHub Pages repository
+      - name: Delete run records in the github.io repository
         if: always()
         # If deleting fails, the velog sync still runs (the failure mark and warning remain)
         continue-on-error: true
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Secret PAGES_ACTIONS_TOKEN is missing, so the run records were not deleted."
+            echo "::error::Secret GITHUBIO_ACTIONS_WRITE_TOKEN is missing, so the run records were not deleted."
             exit 1
           fi
           # Only finished runs can be deleted (GitHub refuses runs in progress)
-          ids=$(gh api --paginate "repos/$PAGES_REPO/actions/runs" --jq '.workflow_runs[] | select(.status == "completed") | .id')
+          ids=$(gh api --paginate "repos/$GITHUBIO_REPO/actions/runs" --jq '.workflow_runs[] | select(.status == "completed") | .id')
           for id in $ids; do
-            gh api -X DELETE "repos/$PAGES_REPO/actions/runs/$id"
+            gh api -X DELETE "repos/$GITHUBIO_REPO/actions/runs/$id"
           done
-          left=$(gh api "repos/$PAGES_REPO/actions/runs" --jq '.total_count')
+          left=$(gh api "repos/$GITHUBIO_REPO/actions/runs" --jq '.total_count')
           echo "Deleted records: $(echo $ids | wc -w), records left: ${left}"
           if [ "$left" != "0" ]; then
-            echo "::warning::${left} run record(s) in the GitHub Pages repository have not finished yet. When they finish, run Publish again or delete them by hand."
+            echo "::warning::${left} run record(s) in the github.io repository have not finished yet. When they finish, run Publish again or delete them by hand."
           fi
 
-  # The velog sync reads thumbnail and image addresses from the deployed pages. The GitHub Pages deploy finishes after
+  # The velog sync reads thumbnail and image addresses from the deployed pages. The deploy in the github.io repository finishes after
   # the new site is live, and this job takes a while to set up (runner, npm ci), so there is no extra wait.
   velog:
     needs: publish

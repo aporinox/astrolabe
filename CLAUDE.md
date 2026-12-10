@@ -42,8 +42,11 @@ The site must be editable without touching code.
 
 ## Guides (`docs/`)
 
-- `docs/writing.md`, `docs/settings.md` and `docs/deploying.md` are the guides for anyone running Astrolabe. They are
-  the main copy: a change to how posts, settings or deploys work updates them in the same change.
+- `docs/writing.md`, `docs/settings.md`, `docs/publishing.md` and `docs/development.md` are the guides for anyone
+  running Astrolabe. They are the main copy: a change to how posts, settings, deploys, commands or the code layout
+  work updates them in the same change.
+- The README only introduces the project: what it is, the features, how to try the example, links to the guides.
+  Details go in the guides, never in both.
 - The content repository's `README.md` and `OPERATIONS.md` (Korean) keep only what is specific to this site (its
   language tags, local folders, its own routine) and link to the guides, so the same text is not kept twice.
 - Nothing personal in the guides: no real keys, tags, analytics codes or local paths; use made-up examples.
@@ -62,10 +65,11 @@ script and workflow output, the README and the guides.
 - The project is **Astrolabe**. Write `Astrolabe` in prose and lowercase `astrolabe` for the repository, folder and
   package name. The site title comes from the content (`site.yml`), not from the project name.
 - Call the product a "site" or "personal website"; the posts are one part of it.
-- The three repositories are `astrolabe`, the **content repository** (`astrolabe-content`) and the **GitHub Pages
-  repository** (`aporinox.github.io`; "GitHub Pages repo" in narrow tables), "GitHub Pages 저장소" in Korean.
-  Never "Pages repository" (confused with the `pages/` content folder) or "public repository" (`astrolabe` is
-  public too).
+- The three repositories are the **code repository** (`astrolabe`), the **content repository** (`astrolabe-content`)
+  and the **github.io repository** (`aporinox.github.io`), as defined in `docs/publishing.md`. In narrow tables:
+  code repo, content repo, github.io repo. In Korean: 코드 저장소, 콘텐츠 저장소, github.io 저장소. Their local
+  copies are the code folder and the content folder. Never "(GitHub) Pages repository" (confused with
+  the `pages/` content folder; "GitHub Pages" means only the hosting feature) or "public repository" (two of them are public).
 
 ## Decisions already made (do not reopen)
 
@@ -94,9 +98,9 @@ script and workflow output, the README and the guides.
   is `workflows/astrolabe-content/velog-sync.yml`. Each file in `workflows/<repository>/` must stay identical to the
   copy in that repository's `.github/workflows/`.
 - Deploys start from the private content repo (`workflows/astrolabe-content/publish.yml`), which dispatches the workflow
-  in the GitHub Pages repository, deletes its run records as soon as it finishes, then runs the velog sync. The GitHub Pages workflow deletes its artifact right
+  in the github.io repository, deletes its run records as soon as it finishes, then runs the velog sync. The Build and deploy workflow deletes its artifact right
   after deploying, because anyone signed in to GitHub can download a public repo's artifacts (the whole site). The
-  token (`PAGES_ACTIONS_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the GitHub Pages workflow.
+  token (`GITHUBIO_ACTIONS_WRITE_TOKEN`) gets Actions write only, never Contents, so a leak cannot change the Build and deploy workflow.
 - Protected posts (`visibility: protected` + `key`) are "a normal post whose body is locked". Public: title, date,
   tags, description, cover, link preview, tag pages, search (title/tags only), RSS without the body. Locked: the
   table of contents and the body. `noindex`, out of the sitemap, no comments (giscus stores them publicly). There is
@@ -109,7 +113,7 @@ script and workflow output, the README and the guides.
     being deleted right after deploy.
   - `scripts/protect.mjs` runs after the comment strip (memos must not reach key holders) and before Pagefind, and
     fails the build if body text (runs of 40+ characters), original images or the markers are left anywhere. It
-    prints no image paths or body text, because the build log in the GitHub Pages repository is public.
+    prints no image paths or body text, because the build log in the github.io repository is public.
   - Self-chosen keys are allowed; weak ones only print a warning (zxcvbn estimate), never fail the build.
 - Search indexes post pages only (`scripts/search-index.mjs`, not the `pagefind` CLI): with no posts, Pagefind would
   index every page (CV, About). It also cannot build an empty index, and the search screen stops with an error
