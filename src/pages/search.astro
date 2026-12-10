@@ -1,7 +1,8 @@
 ---
 // Site search (Pagefind). npm run build creates the index in dist/pagefind/.
-// Only posts are searched (the article with data-pagefind-body: title, tags, body); protected bodies are encrypted
-// and left out. Title, description and notice are in screens/search.md
+// Only posts are searched (the article with data-pagefind-body: title, description, tags, body); protected bodies are
+// encrypted and left out. No filter panel (posts set no data-pagefind-filter) and no clear button (hidden in
+// global.css). Title, description and notice are in screens/search.md
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPage, headProps } from '../page-config';
 const dev = import.meta.env.DEV;
@@ -12,7 +13,7 @@ const u = data.ui;
 const translations = Object.fromEntries(
   [
     ['placeholder', u.placeholder],
-    ['clear_search', u.clearLabel],
+    ['search_label', u.searchLabel],
     ['searching', u.searching],
     ['zero_results', u.zeroResults],
     ['one_result', u.oneResult],

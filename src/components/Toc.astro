@@ -1,6 +1,7 @@
 ---
 // Table of contents. A collapsible box above the post on narrow screens; on wide screens it stays on the right and
-// marks the section being read.
+// marks the section being read. Left out of the search index (data-pagefind-ignore): it only repeats the headings
+// and would fill the search excerpts.
 import type { MarkdownHeading } from 'astro';
 import { getPage } from '../page-config';
 interface Props { headings: MarkdownHeading[] }
@@ -11,7 +12,7 @@ const show = tocMin > 0 && items.length >= tocMin;
 
 {
   show && (
-    <details class="toc" open>
+    <details class="toc" open data-pagefind-ignore>
       <summary>{tocTitle}</summary>
       <ol>
         {items.map((h) => (

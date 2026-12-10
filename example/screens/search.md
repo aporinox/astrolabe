@@ -14,12 +14,13 @@ tabTitle: ''
 ogImage: ''
 
 devNotice: Search works after a build, in npm run preview:example.  # Shown only in npm run dev
+excerptSeparator: '|'          # In the text under each result: between the title, description, date and tags, and body ('' = a period)
 
 # Search box text. '' uses the default text of the search tool (Pagefind), in the site language.
 # [SEARCH_TERM] becomes the search words, [COUNT] the number of results.
 ui:
   placeholder: Search posts    # Faint text inside the box (default: Search)
-  clearLabel: ''               # Clear button on the right (default: Clear)
+  searchLabel: Search posts    # Name of the search box, read by screen readers (default: Search this site)
   searching: ''                # While searching (default: Searching for [SEARCH_TERM]...)
   zeroResults: ''              # No results (default: No results for [SEARCH_TERM])
   oneResult: ''                # One result (default: [COUNT] result for [SEARCH_TERM])

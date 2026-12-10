@@ -55,10 +55,12 @@ export const pageSchemas = {
   }),
   search: pageBase.extend({
     devNotice: text,
+    // Mark between the title, description, date and tags and the body in search excerpts. '' = Pagefind's period
+    excerptSeparator: text,
     // Search box text. '' uses Pagefind's default
     ui: z.object({
       placeholder: text,
-      clearLabel: text,
+      searchLabel: text,
       searching: text,
       zeroResults: text,
       oneResult: text,

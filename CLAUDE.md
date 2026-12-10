@@ -161,6 +161,8 @@ When a change affects how posts look (list, previews, velog), test with throwawa
    and a protected post when the change touches protected posts.
    Each needs exactly one language tag, a key of `langTags` in `screens/posts.md` (the example content uses
    `lang-korean` / `lang-english`).
+   Titles and descriptions do not end in a period (periods inside are fine): Pagefind adds periods of its own in
+   search excerpts, and a sample's closing period is hard to tell apart from those.
 2. Check the site with `npm run dev`: post list and post page, desktop and mobile width, light and dark.
    After changing the content schema (`src/content.config.ts`), restart the dev server; it keeps stale data.
    Protected posts are unlocked in dev; check the lock screen with `npm run build` and `npm run preview`.

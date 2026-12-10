@@ -21,11 +21,14 @@ const isProtected = visibility === 'protected';
 const locked = isProtected && import.meta.env.PROD;
 const { mark } = protectedText; // mark before a protected post's title
 // Description under the title (post.showDescription in screens/posts.md). Search always finds it: when it is not shown,
-// Pagefind indexes it from an attribute instead (data-pagefind-index-attrs), so nothing extra appears on the page
+// Pagefind indexes it from an attribute of a hidden element instead (data-pagefind-index-attrs)
 const showDescription = !!description && (labels.showDescription === 'all' || (labels.showDescription === 'protected' && isProtected));
 const indexDescription = !!description && !showDescription;
 const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in site.yml)
 const { prefix } = (await getPage('tags')).data; // screens/tags.md
+// Search excerpts: Pagefind joins blocks with a period unless a block already ends in punctuation, so the description
+// and the date and tags line end in the separator from screens/search.md, hidden on the page and from screen readers
+const { excerptSeparator: sep } = (await getPage('search')).data;
 // The build turns a thumbnail in the post folder into /_astro/cover.<hash>.png and the like; that address is the
 // link preview. For preview cards it stays PNG (for a png source) or JPG, not webp, at most 1200px wide
 const og =
@@ -36,13 +39,21 @@ const og =
 
 <BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang} noindex={isProtected}>
   <article class="post" data-pagefind-body>
+    {/* Search: the result title, also searched. The h1 is left out of the index, so the excerpt under each result does
+        not repeat the title and starts with the description */}
+    <span hidden data-pagefind-meta="title" data-pagefind-ignore="index">{isProtected && `${mark} `}{title}</span>
+    {indexDescription && <span hidden data-description={sep ? `${description} ${sep}` : description} data-pagefind-index-attrs="data-description" />}
     <header>
-      <h1 lang={lang} {...(indexDescription ? { 'data-description': description, 'data-pagefind-index-attrs': 'data-description' } : {})}>{isProtected && <LockMark mark={mark} />}{title}</h1>
-      {showDescription && <p class="post-description" lang={lang}>{description}</p>}
+      <h1 lang={lang} data-pagefind-ignore>{isProtected && <LockMark mark={mark} />}{title}</h1>
+      {showDescription && <p class="post-description" lang={lang}>{description}{sep && <span hidden> {sep}</span>}</p>}
+      {/* The spaces between the items keep the date and tags apart in search excerpts (the build removes the line
+          breaks between tags); the flex layout ignores them, so nothing changes on screen */}
       <div class="meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
-        {tags.map((t) => <a class="tag" href={`/tags/${t}/`} data-pagefind-filter="tag">{prefix}{t}</a>)}
+        {tags.map((t) => <Fragment>{' '}<a class="tag" href={`/tags/${t}/`}>{prefix}{t}</a></Fragment>)}
+        {/* Also on a locked post, where nothing follows in the index: without it Pagefind ends the excerpt in a period */}
+        {sep && <span hidden> {sep}</span>}
       </div>
     </header>
     {/* Thumbnail at the top of the post (hidden with showCover: false) */}
