@@ -10,7 +10,7 @@ Run every command from the code folder (`astrolabe`). The content folder is the 
 ## Writing a post
 
 1. Run `npm run new -- "Post title"`. It creates the next numbered folder, e.g. `posts/003-post-title/index.md`, as a
-   draft with the first language tag and the first category.
+   draft with the first language tag and the first last-level category.
    - You can also make the folder by hand. The folder name is `<number>-<memo>` and the post is the `index.md` inside.
      Duplicate numbers fail the build.
    - A post is always a folder, even without images. A bare `posts/003-memo.md` fails the build.
@@ -23,7 +23,7 @@ title: 'Building this site'
 description: 'One line shown under the title, in the post list, search results and link previews'
 pubDate: 2026-12-05
 updatedDate: 2026-12-06   # When you changed it (optional)
-category: dev/astro       # Required: a path in categories of screens/posts.md (see Categories and tags)
+category: dev/astro       # Required: a last-level path in categories of screens/posts.md (see Categories and tags)
 tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in screens/posts.md), in any position
 draft: true               # true: not on the deployed site (visible only in npm run dev)
 rss: true                 # false: left out of the RSS feed
@@ -58,9 +58,11 @@ from a sidebar: left of the list on screens 1280px and wider, above it on narrow
 button). On screens 1280px and wider, posts show the category tree too, with their own category marked.
 
 - **Category**: where the post lives. The categories are a tree you set in `categories` of `screens/posts.md`, in
-  the order they are shown. A post writes the path of keys from the top, `category: security/ctf`, and can sit in a
-  top category too (`category: security`). A missing category, or a path that is not in the tree, fails the build.
-  A category shows the posts of its subcategories too, and the count next to it includes them.
+  the order they are shown. A post writes the path of keys from the top, `category: security/ctf`. Posts go only in
+  the last level, a category with no subcategories, like a Naver blog: if Security has subcategories,
+  `category: security` fails the build (a top category with none, such as `category: notes`, is fine). A missing
+  category or a path that is not in the tree fails the build too. A category with subcategories shows all their
+  posts, and the count next to it adds them up.
 - **Tags**: what cuts across categories, such as tools, languages or the kind of post (`python`, `docker`, `til`).
   Do not repeat the category as a tag: a `security/ctf` post tagged `ctf` adds nothing, and the build prints a
   warning for it.

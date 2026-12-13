@@ -27,7 +27,7 @@ npm install
 npm run dev                      # http://localhost:4321 (drafts are visible, search does not work)
 npm run build                    # Astro build, strip HTML comments, encrypt protected posts, build the search index
 npm run preview                  # serve the build (search works here)
-npm run new -- "Post title"      # create the next numbered post folder as a draft, with the first language tag and category
+npm run new -- "Post title"      # create the next numbered post folder as a draft, with the first language tag and last-level category
 npm run share -- 7               # create a key for protected post 7 and print its share link (--key, --new, --list)
 npm run og                       # regenerate the default og image from site.yml
 npm run velog -- --dry-run       # show what the velog sync would change

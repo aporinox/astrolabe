@@ -15,12 +15,16 @@ export async function getPosts() {
     const list = bad.map((p) => `  - /posts/${p.id}/ (${p.data.title}) tags: [${p.data.tags.join(', ')}]`).join('\n');
     throw new Error(`These posts have no language tag (${names.join(' / ')}) or more than one. Put exactly one in tags:\n${list}`);
   }
-  // Category check: every post's category is a path in categories of screens/posts.md
+  // Category check: every post's category is a path in categories of screens/posts.md with no subcategories
+  // (posts go only in the last level; a category with subcategories shows their posts)
   const known = await getCategories();
-  const lost = posts.filter((p) => !known.has(p.data.category));
+  const leaves = await getLeafCategories();
+  const lost = posts.filter((p) => !leaves.has(p.data.category));
   if (lost.length) {
-    const list = lost.map((p) => `  - /posts/${p.id}/ (${p.data.title}) category: ${p.data.category}`).join('\n');
-    throw new Error(`These posts have a category that is not in categories of screens/posts.md:\n${list}\nCategories: ${[...known.keys()].join(', ')}`);
+    const list = lost
+      .map((p) => `  - /posts/${p.id}/ (${p.data.title}) category: ${p.data.category}${known.has(p.data.category) ? ' (has subcategories)' : ''}`)
+      .join('\n');
+    throw new Error(`These posts need a category from categories of screens/posts.md that has no subcategories:\n${list}\nCategories posts can use: ${[...leaves].join(', ')}`);
   }
   warnTagsRepeatingCategory(posts, known);
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || Number(b.id) - Number(a.id));
@@ -30,6 +34,12 @@ export async function getPosts() {
 export async function getCategories() {
   const { categories } = (await getPage('posts')).data;
   return new Map(categoryPaths(categories).map((c) => [c.path, c.names]));
+}
+
+// Category paths a post can use: the ones with no subcategories, in tree order
+export async function getLeafCategories() {
+  const { categories } = (await getPage('posts')).data;
+  return new Set(categoryPaths(categories).filter((c) => c.leaf).map((c) => c.path));
 }
 
 // A tag that only repeats the post's category (security/ctf + tag ctf) adds nothing: tags are for what cuts across

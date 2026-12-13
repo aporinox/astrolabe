@@ -33,11 +33,12 @@ const category: z.ZodType<Category> = z.lazy(() =>
   }),
 );
 
-// Every category path in tree order (security, security/ctf, ...) with the names along it
+// Every category path in tree order (security, security/ctf, ...) with the names along it. leaf: no subcategories,
+// so posts may sit there (posts go only in the last level, like Naver blog)
 export function categoryPaths(list: Category[], parent: { path: string; names: string[] } = { path: '', names: [] }) {
-  const out: { path: string; names: string[] }[] = [];
+  const out: { path: string; names: string[]; leaf: boolean }[] = [];
   for (const c of list) {
-    const node = { path: parent.path ? `${parent.path}/${c.key}` : c.key, names: [...parent.names, c.name] };
+    const node = { path: parent.path ? `${parent.path}/${c.key}` : c.key, names: [...parent.names, c.name], leaf: !c.children?.length };
     out.push(node, ...categoryPaths(c.children ?? [], node));
   }
   return out;

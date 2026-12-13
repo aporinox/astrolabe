@@ -108,7 +108,8 @@ script and workflow output, the README and the guides.
 - Categories and tags filter **one** post list, `/posts/`, in the browser (`?category=a/b`, `?tag=x&tag=y`,
   `?page=N`; the page holds every post). No page per category, tag or page number, so no reserved names and no URL
   encoding problems (`C#`). There is no `/tags/` screen. Every post has exactly one `category` (a path in
-  `categories` of `screens/posts.md`; missing or unknown fails the build); a tag that repeats its category only
+  `categories` of `screens/posts.md`; missing or unknown fails the build), and only in the last level, like Naver
+  blog: a category with subcategories holds no posts of its own and fails the build; a tag that repeats its category only
   warns. Category counts include subcategories; empty categories are hidden. One category and any number of tags,
   all required (AND); a picked tag is marked in the sidebar and picking it again removes it (no ✕ chips).
   Accepted: filtered addresses share the link preview of `/posts/` and are not indexed on their own. velog gets no
@@ -186,7 +187,7 @@ content, not with throwaway posts in the real content folder:
    description), an English post, unusual tags (e.g. `ctf`), a protected post when the change touches protected
    posts, and several categories (with a subcategory) when it touches the post list.
    Each needs exactly one language tag, a key of `langTags` in `screens/posts.md` (`lang-korean` / `lang-english`),
-   and a `category` from `categories` there.
+   and a last-level `category` from `categories` there.
    Titles and descriptions do not end in a period (periods inside are fine): Pagefind adds periods of its own in
    search excerpts, and a closing period is hard to tell apart from those.
    These posts stay: they are part of the example.

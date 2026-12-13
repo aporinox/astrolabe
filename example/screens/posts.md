@@ -27,11 +27,12 @@ langTags:
 tagPrefix: '#'                 # Symbol before every tag name (post list, post page, tag filter)
 
 # Categories, in the order shown in the sidebar of /posts/. Every post needs one: category: guides/writing in its front matter
-# (a path of keys from the top; a post can also sit in a top category). A missing or unknown category fails the build.
+# (a path of keys from the top). Posts go only in the last level, a category with no subcategories (notes, guides/writing),
+# like a Naver blog. A missing or unknown category, or one with subcategories, fails the build.
 #   key       part of the path (lowercase letters, digits, -). Changing it changes the path in every post
 #   name      shown to visitors
-#   children  subcategories (optional). A category shows the posts of its subcategories too
-# Categories with no posts are not shown. npm run new puts the first one into a new post.
+#   children  subcategories (optional). A category with subcategories shows all their posts
+# Categories with no posts are not shown. npm run new puts the first last-level one into a new post (guides/writing).
 # Any depth works; this example goes three levels deep (Guides > Features > Privacy).
 categories:
   - key: guides
@@ -44,6 +45,8 @@ categories:
         children:
           - key: privacy
             name: Privacy
+          - key: search
+            name: Search
   - key: notes
     name: Notes
   - key: projects             # No posts yet, so it is hidden in the sidebar
