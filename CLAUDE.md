@@ -100,7 +100,8 @@ script and workflow output, the README and the guides.
   folder name (`coverOf` in `src/utils.ts`).
 - Pages are one folder per page under `pages/`, like posts. `index.md` is the folder's URL; any other file is
   `/<folder>/<file>/`. Language versions are linked only through `languages` and `lang` in front matter.
-- Link titles are `<title> | <site name>`. The home page title is the site name alone. Long titles may be cut off in
+- Link titles are `<title> | <site name>`. A filtered `/posts/` tab is `Posts › <category> · #tag | <site name>`, so a
+  category named like a page (About) is not mistaken for it. The home page title is the site name alone. Long titles may be cut off in
   previews; that is accepted.
 - A post or screen without `description` uses `site.yml` `description` (search results, link previews). The 404
   screen keeps its own text. The home intro is also the site description unless `screens/home.md` has body text.
@@ -110,19 +111,39 @@ script and workflow output, the README and the guides.
   encoding problems (`C#`). There is no `/tags/` screen. Every post has exactly one `category` (a path in
   `categories` of `screens/posts.md`; missing or unknown fails the build), and only in the last level, like Naver
   blog: a category with subcategories holds no posts of its own and fails the build; a tag that repeats its category only
-  warns. Category counts include subcategories; categories are a fixed map, so every one is shown, dimmed with 0
-  when it has no post (matching the picked tags), like Naver blog. Tags: most used overall first; those that leave posts
-  (and the picked ones) come first, the rest are folded behind a "more" button (`moreTags`/`lessTags`) and dimmed
-  with 0 when shown. The post count shows above the list always, all posts when nothing is picked. One category and
-  any number of tags, all required (AND); a picked tag is marked in the sidebar and picking it again removes it (no ✕ chips).
+  warns. Category counts include subcategories; categories are a fixed map, so every one is shown, dimmed when it
+  has no post (matching the picked tags), like Naver blog. Sidebar counts show `matching / all` while a filter changes
+  them, the plain number otherwise (the owner compared this with fixed totals and chose it). Tags: most used overall first; those that leave posts
+  (and the picked ones) come first, the rest dimmed; only what fits in `tagLinesNarrow` / `tagLinesWide` lines
+  (and any picked one) shows, the rest fold behind a "more" button (`moreTags`/`lessTags`). The post count shows above the list always, all posts when nothing is picked. One category and
+  any number of tags, all required (AND); a picked tag is marked in the sidebar and picking it again removes it; picked tags also
+  show as ✕ chips above the list, with a link that clears them all (two or more picked), on every screen size.
   Accepted: filtered addresses share the link preview of `/posts/` and are not indexed on their own. velog gets no
   categories.
   - The filters sit in a sidebar like Naver blog's: "All posts" is the root of the category tree, top categories
     folded except the selected one and its ancestors; tags always shown. On screens 1280px and wider it sits in the
-    left margin outside the 760px column (the list keeps its usual width and position); narrower, it sits above the
-    list, open at first, folded by a button.
-  - Post pages show the same category tree (no tags), with the post's category marked, only on screens 1280px and
-    wider; it is outside the article, so it is not indexed or locked.
+    left margin outside the 760px column (the list keeps its usual width and position), as wide as the margin allows
+    (220px at 1280px, up to 280px) with a 14px indent per level, so deep category names fit; narrower, it sits in a box above the
+    list, open at first, folded by a small square button at the right
+    end of the Categories title row (the owner's choice over a full-width top row); folded, the title reads `filtersLabel`
+    ("Categories and tags"), since the tags are folded too.
+  - Folding boxes share this look (the owner's choice): a small uppercase title and a small square ▴/▾ at the right
+    end of the title row; a tap anywhere on the top of the box (the title row and the padding around it) folds it,
+    for phones. The post table of contents (narrow screens) uses it too; new folding boxes should as well. On wide
+    screens the sidebar and table of contents titles sit level with each other, just below the page title.
+  - A category or tag in the address that does not exist (an old link after a rename) is dropped with a notice
+    above the list (`unknownCategory`, `unknownTag`), and the address is rewritten to what is shown (also an
+    out-of-range page number), keeping other parameters. The owner chose a notice over an empty list.
+  - Each original keeps its own pattern (the owner's choice): the post header puts the category path above the
+    title in plain small links, as Naver blog does, then title, description, dates and tags, as velog does. The path
+    starts with the `/posts/` heading (`Posts › Study › Algorithms`, each level a link, out of the search index), so
+    a one-level category still reads as a place, not a stray word. Post lists show no category (the selected one is
+    the list's heading, as on Naver blog).
+- Every screen title (posts, Posts, About, CV, search, 404) starts at the same height and has one size. A small line
+  above a title (a post's category path, the language links of About or CV) and the gap under it fill the space a
+  title has above it anyway (`calc(0.67em - 0.88rem * 1.2)`); only a path that wraps pushes the title down.
+  - Tags that differ only in case, spaces, `-` or `_` only warn at build time (velog merges them; `warnSimilarTags`). Post pages have no category tree: the path does its job, and beside the
+    post there is only the table of contents (the owner tried both and dropped the tree).
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
 - giscus comments live in the Discussions of the **comments repository**, the public repository set in
   `settings/comments.yml`. Which repository that is, is the site owner's choice and is recorded in the private content

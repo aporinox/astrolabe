@@ -7,15 +7,16 @@ import Toc from '../components/Toc.astro';
 import Comments from '../components/Comments.astro';
 import ProtectedLock from '../components/ProtectedLock.astro';
 import LockMark from '../components/LockMark.astro';
-import CategorySidebar from '../components/CategorySidebar.astro';
-import { formatDate, postUrl, tagUrl, langOf } from '../utils';
-import { getPage } from '../page-config';
+import { formatDate, postUrl, tagUrl, categoryUrl, langOf, getCategories } from '../utils';
+import { getPage, headProps } from '../page-config';
 
 type Link = { id: string; title: string; lang: string; protected: boolean };
 // cover: this post's thumbnail (ogImage or the cover image in its folder, coverOf in src/utils.ts)
 type Props = CollectionEntry<'posts'>['data'] & { id: string; cover?: ImageMetadata | string; headings: MarkdownHeading[]; prev?: Link; next?: Link };
 const { title, description, pubDate, updatedDate, category, tags, comments, cover, showCover, headings, prev, next, visibility } = Astro.props;
-const { post: labels, langTags, tagPrefix: prefix, protected: protectedText } = (await getPage('posts')).data; // screens/posts.md
+const postsPage = (await getPage('posts')).data; // screens/posts.md
+const { post: labels, langTags, tagPrefix: prefix, protected: protectedText } = postsPage;
+const postsTitle = headProps(postsPage).title; // the heading of /posts/, as shown there
 // Protected posts: only the TOC and body are locked, and only in the deployed build (scripts/protect.mjs encrypts
 // what is between the two markers); npm run dev shows them as is
 const isProtected = visibility === 'protected';
@@ -25,6 +26,13 @@ const { mark } = protectedText; // mark before a protected post's title
 // Pagefind indexes it from an attribute of a hidden element instead (data-pagefind-index-attrs)
 const showDescription = !!description && (labels.showDescription === 'all' || (labels.showDescription === 'protected' && isProtected));
 const indexDescription = !!description && !showDescription;
+// The post's category path above the title, starting with the post list (Posts › Study › Algorithms), so a
+// one-level category still reads as a place on the site; each level links to that category on /posts/
+const catNames = (await getCategories()).get(category) ?? [];
+const catLinks = [
+  { name: postsTitle, href: '/posts/' },
+  ...catNames.map((name, i) => ({ name, href: categoryUrl(category.split('/').slice(0, i + 1).join('/')) })),
+];
 const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in site.yml)
 // Search excerpts: Pagefind joins blocks with a period unless a block already ends in punctuation, so the description
 // and the date and tags line end in the separator from screens/search.md, hidden on the page and from screen readers
@@ -38,21 +46,27 @@ const og =
 ---
 
 <BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang} noindex={isProtected}>
-  {/* Category tree in the left margin on wide screens; outside the article, so it is not indexed or locked */}
-  <CategorySidebar category={category} />
   <article class="post" data-pagefind-body>
     {/* Search: the result title, also searched. The h1 is left out of the index, so the excerpt under each result does
         not repeat the title and starts with the description */}
     <span hidden data-pagefind-meta="title" data-pagefind-ignore="index">{isProtected && `${mark} `}{title}</span>
     {indexDescription && <span hidden data-description={sep ? `${description} ${sep}` : description} data-pagefind-index-attrs="data-description" />}
     <header>
+      {/* The category above the title, as on Naver blog; each level links to that category on /posts/, a long path
+          wraps between levels. Left out of search excerpts */}
+      <p class="post-category" data-pagefind-ignore>
+        {catLinks.map((c, i) => <Fragment>{i > 0 && <span class="sep" aria-hidden="true"> › </span>}<a href={c.href}>{c.name}</a></Fragment>)}
+      </p>
       <h1 lang={lang} data-pagefind-ignore>{isProtected && <LockMark mark={mark} />}{title}</h1>
       {showDescription && <p class="post-description" lang={lang}>{description}{sep && <span hidden> {sep}</span>}</p>}
       {/* The spaces between the items keep the date and tags apart in search excerpts (the build removes the line
           breaks between tags); the flex layout ignores them, so nothing changes on screen */}
-      <div class="meta">
+      {/* Under the title and description: the dates, then the tags (as on velog) */}
+      <div class="meta post-dates">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
+      </div>
+      <div class="meta post-tags">
         {tags.map((t) => <Fragment>{' '}<a class="tag" href={tagUrl(t)}>{prefix}{t}</a></Fragment>)}
         {/* Also on a locked post, where nothing follows in the index: without it Pagefind ends the excerpt in a period */}
         {sep && <span hidden> {sep}</span>}

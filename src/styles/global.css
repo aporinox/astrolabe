@@ -142,15 +142,17 @@ h1, h2, h3 { line-height: 1.35; }
 .post-list li[hidden] { display: none; }
 
 /* /posts/: the list stays in the usual centered column; the sidebar (category tree and tags) sits in the left margin
-   on wide screens (1280px and up), mirroring the table of contents on the right of posts. Narrower screens fold it
-   behind a button above the list. Post pages show the same category tree (no tags) on wide screens only
-   (.post-sidebar, CategorySidebar.astro) */
+   on wide screens (1280px and up), mirroring the table of contents on the right of posts. Narrower screens show it
+   as a box above the list, folded by a small button on the right of the Categories title */
 .sidebar { font-size: 0.94rem; }
 .sidebar-title { margin: 0 0 6px; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 .sidebar .tag-cloud { gap: 6px; margin: 0; }
-.sidebar nav + .sidebar-title { margin-top: 24px; }
+.sidebar-tags { margin-top: 24px; }
+.sidebar-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sidebar-head .sidebar-title { margin: 0; }
+.folded-title { display: none; } /* the title of the folded narrow sidebar */
 .cat-tree, .cat-tree ul { list-style: none; margin: 0; padding: 0; }
-.cat-tree li { position: relative; padding-left: 18px; line-height: 1.5; margin: 3px 0; }
+.cat-tree li { position: relative; padding-left: 14px; line-height: 1.5; margin: 3px 0; }
 .cat-tree > li.root { padding-left: 0; }
 .cat-tree > li.root > a { color: var(--text); font-weight: 600; }
 .cat-tree > li.root > ul { margin-top: 4px; padding-left: 6px; }
@@ -159,33 +161,55 @@ h1, h2, h3 { line-height: 1.35; }
 .cat-tree a:hover { color: var(--accent); text-decoration: none; }
 .cat-tree a[aria-current], .cat-tree > li.root > a[aria-current] { color: var(--accent); font-weight: 600; }
 .cat-tree .n, .tag .n { font-size: 0.8em; opacity: 0.7; }
+.n .total { opacity: 0.6; } /* "now / total": the total is dimmer */
 .cat-tree a.empty:not([aria-current]), .tag.empty:not([aria-current]) { opacity: 0.55; } /* no (matching) posts */
 .more-tags { padding: 2px 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
 .more-tags:hover { color: var(--accent); }
-.cat-tree .fold { position: absolute; left: 0; top: 0; width: 16px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8em; line-height: 1.9; cursor: pointer; }
+.cat-tree .fold { position: absolute; left: 0; top: 0; width: 13px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8em; line-height: 1.9; cursor: pointer; }
 .cat-tree .fold:hover { color: var(--accent); }
 .tag[aria-current] { color: var(--accent); border-color: var(--accent); }
-.selection { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 8px; }
-.result-count { margin-left: auto; font-size: 0.88rem; color: var(--muted); }
+/* The count floats on the right of the first line; the chips flow around it and wrap onto full-width lines. Every
+   item is as tall as a chip with the same space under it, so one line is always the same height */
+.selection { display: flow-root; font-size: 0.85rem; margin: 4px 0 2px; } /* + the sidebar's 8px: 12px below the box */
+.filter-notice { margin: 4px 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--bg-soft); color: var(--muted); font-size: 0.9rem; }
+.chips > * { display: inline-block; vertical-align: top; margin: 0 6px 6px 0; }
+.chip { color: var(--accent); border-color: var(--accent); }
+.clear-tags { color: var(--muted); padding: 1px 2px; border: 1px solid transparent; }
+.clear-tags:hover { color: var(--accent); }
+.result-count { float: right; margin: 0 0 6px 8px; padding: 1px 0; border: 1px solid transparent; color: var(--muted); } /* as tall as a tag chip, so the list does not move when chips appear */
 @media (min-width: 1280px) {
+  .selection { margin-top: -8px; } /* the sidebar is in the margin: right under the heading */
   .sidebar {
-    position: fixed; top: 96px; right: calc(50% + var(--maxw) / 2 + 16px); width: 220px;
-    max-height: calc(100vh - 140px); overflow-y: auto; padding-right: 18px; border-right: 1px solid var(--border);
+    /* Titles start just below the page title (the post's or "Posts"), not level with it */
+    /* As wide as the left margin allows (220px on a 1280px screen, up to 280px), so deep category names fit */
+    position: fixed; top: 158px; right: calc(50% + var(--maxw) / 2 + 16px); width: clamp(220px, calc((100vw - var(--maxw)) / 2 - 52px), 280px);
+    max-height: calc(100vh - 202px); overflow-y: auto; scrollbar-width: thin; padding-right: 18px; border-right: 1px solid var(--border);
   }
   .sidebar-toggle { display: none; }
+  /* Titles level with the table of contents on the right: as far down and as tall as its title row */
+  .sidebar { padding-top: 14px; }
+  .sidebar .sidebar-title { line-height: 1.75; }
 }
 @media (max-width: 1279px) {
-  .post-sidebar { display: none; }
   .posts-page { display: flex; flex-direction: column; }
   .posts-main { display: contents; }
   .posts-main h1 { order: -2; }
   .posts-main .page-intro { order: -1; }
-  .sidebar { margin-bottom: 8px; }
-  .sidebar-toggle { font: inherit; font-size: 0.9rem; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 999px; padding: 3px 14px; cursor: pointer; }
-  .sidebar-toggle::after { content: ' ▾'; }
-  .sidebar-toggle[aria-expanded='true']::after { content: ' ▴'; }
-  .sidebar-body { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); }
-  .sidebar-body:not(.open) { display: none; }
+  /* One box; a small square button at the right end of the Categories title row folds it down to that row */
+  .sidebar { margin-bottom: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); }
+  /* The button covers the title row and the box padding around it, so a tap anywhere on the top of the box folds it;
+     the small square is drawn at its right end */
+  .sidebar-head { position: relative; min-height: 22px; }
+  .sidebar-toggle { position: absolute; inset: -14px -16px -6px; padding: 0; border: 0; border-radius: var(--radius) var(--radius) 0 0; background: none; color: var(--muted); font: inherit; font-size: 0.7rem; line-height: 1; cursor: pointer; }
+  .sidebar-toggle::after { content: '▾'; position: absolute; top: 14px; right: 16px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+  .sidebar-toggle[aria-expanded='true']::after { content: '▴'; }
+  .sidebar-toggle:hover::after { color: var(--accent); border-color: var(--accent); }
+  .sidebar-body:not(.open) .sidebar-toggle { bottom: -14px; border-radius: var(--radius); }
+  .sidebar-body:not(.open) .cat-tree, .sidebar-body:not(.open) .sidebar-tags { display: none; }
+  .sidebar-body:not(.open) .sidebar-head { margin-bottom: 0; }
+  /* Folded, the title names both parts ("Categories and tags"), as the tags are folded too */
+  .sidebar-body:not(.open) #categories-title { display: none; }
+  .sidebar-body:not(.open) .folded-title { display: inline; font-weight: 700; } /* as bold as the heading it replaces */
 }
 .pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 28px 0 0; }
 .pagination a, .pagination .gap { min-width: 36px; padding: 4px 10px; text-align: center; border-radius: var(--radius); color: var(--muted); }
@@ -193,7 +217,16 @@ h1, h2, h3 { line-height: 1.35; }
 .pagination a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
 .pagination a[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 
-.post header h1 { font-size: 2rem; margin-bottom: 4px; }
+.post-category { margin: 0; font-size: 0.88rem; line-height: 1.2; } /* above the title, as large as the dates */
+/* The category line and the gap under it take the space a page title has above it (0.67em), so a post title
+   starts where Posts or About starts. A path long enough to wrap pushes the title down */
+.post header .post-category + h1 { margin-top: calc(0.67em - 0.88rem * 1.2); }
+.post-dates { display: block; } /* plain text, so " · Updated …" keeps its own spacing */
+.post-description + .post-dates { margin-top: 4px; } /* close under the description: title, description and dates read as one group */
+.post-category a { color: var(--muted); white-space: nowrap; } /* a long path wraps between levels, not inside a name */
+.post-category a:hover { color: var(--accent); text-decoration: none; }
+.post-category .sep { color: var(--muted); opacity: 0.6; }
+.post header h1 { margin-bottom: 4px; } /* as large as the page titles */
 .post-description { margin: 6px 0 0; font-size: 1.05rem; color: var(--muted); }
 .post header { margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 .prose h2 { margin-top: 2.2em; }
@@ -239,20 +272,27 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .tagline { font-family: var(--mono); opacity: 0.8; }
 
 /* TOC: a box above the post on narrow screens, fixed to the right of the body on wide ones (1280px and up) */
-.toc { margin: 0 0 32px; padding: 12px 18px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.92rem; }
-.toc summary { cursor: pointer; font-weight: 600; color: var(--muted); }
-.toc ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.toc { margin: 0 0 32px; padding: 0; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.92rem; }
+/* The title row looks like the /posts/ sidebar's: a small title, and on narrow screens a small square ▴/▾ at the
+   right end. The row takes the box's padding, so a tap anywhere on the top of the box folds it */
+.toc summary { display: flex; align-items: center; gap: 8px; padding: 14px 16px; list-style: none; cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: '▾'; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); font-size: 0.7rem; line-height: 1; letter-spacing: 0; }
+.toc[open] summary { padding-bottom: 4px; } /* + the first item's 2px margin: 6px, as in the sidebar */
+.toc[open] summary::after { content: '▴'; }
+.toc summary:hover::after { color: var(--accent); border-color: var(--accent); }
+.toc ol { list-style: none; margin: 0; padding: 0 16px 14px; }
 .toc li { margin: 2px 0; line-height: 1.5; }
 .toc .depth-3 { padding-left: 14px; }
 .toc a { color: var(--muted); display: block; padding: 2px 0; }
 .toc a:hover, .toc a.active { color: var(--accent); text-decoration: none; }
 @media (min-width: 1280px) {
   .toc {
-    position: fixed; top: 96px; left: calc(50% + var(--maxw) / 2 + 16px); width: 240px;
-    max-height: calc(100vh - 140px); overflow-y: auto; margin: 0; background: none; border: none; border-left: 1px solid var(--border); border-radius: 0;
+    position: fixed; top: 158px; left: calc(50% + var(--maxw) / 2 + 16px); width: 240px; /* as low as the sidebar */
+    max-height: calc(100vh - 202px); overflow-y: auto; margin: 0; background: none; border: none; border-left: 1px solid var(--border); border-radius: 0;
   }
-  .toc summary { pointer-events: none; list-style: none; }
-  .toc summary::-webkit-details-marker { display: none; }
+  .toc summary { pointer-events: none; }
+  .toc summary::after { display: none; }
   .toc a.active { font-weight: 600; }
 }
 .prose :is(h2, h3) { scroll-margin-top: 80px; } /* keeps headings reached from the TOC clear of the header bar */
@@ -292,7 +332,10 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .page-intro { color: var(--muted); margin: -8px 0 16px; }
 
 /* Language switch links (languages in a page's front matter) */
-.lang-switch { display: flex; gap: 6px; justify-content: flex-end; font-size: 0.88em; color: var(--muted); }
+.lang-switch { display: flex; gap: 6px; justify-content: flex-end; margin: 0; font-size: 0.88rem; line-height: 1.2; color: var(--muted); }
+/* Like the category line above a post title: the links and the gap under them take the space a page title has
+   above it, so About or CV with language links starts its title where every other screen does */
+.lang-switch + .prose > h1:first-child { margin-top: calc(0.67em - 0.88rem * 1.2); }
 .lang-switch > * + *::before { content: '·'; margin-right: 6px; color: var(--muted); }
 .lang-switch a { color: var(--muted); }
 .lang-switch [aria-current] { color: var(--text); font-weight: 600; }

@@ -27,6 +27,7 @@ export async function getPosts() {
     throw new Error(`These posts need a category from categories of screens/posts.md that has no subcategories:\n${list}\nCategories posts can use: ${[...leaves].join(', ')}`);
   }
   warnTagsRepeatingCategory(posts, known);
+  warnSimilarTags(posts);
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || Number(b.id) - Number(a.id));
 }
 
@@ -40,6 +41,28 @@ export async function getCategories() {
 export async function getLeafCategories() {
   const { categories } = (await getPage('posts')).data;
   return new Set(categoryPaths(categories).filter((c) => c.leaf).map((c) => c.path));
+}
+
+// Tags that differ only in case, spaces, - or _ (ctf / CTF, machine-learning / machine_learning) are two tags on the
+// site but one on velog, which rewrites them to the spelling it already has. Only a warning, printed once per build
+let warnedSimilar = false;
+function warnSimilarTags(posts: CollectionEntry<'posts'>[]) {
+  if (warnedSimilar) return;
+  warnedSimilar = true;
+  const key = (t: string) => t.toLowerCase().replace(/[\s_-]+/g, '');
+  const byKey = new Map<string, Map<string, string[]>>(); // key → spelling → post numbers
+  for (const p of posts) {
+    for (const t of p.data.tags) {
+      const spellings = byKey.get(key(t)) ?? new Map<string, string[]>();
+      spellings.set(t, [...(spellings.get(t) ?? []), p.id]);
+      byKey.set(key(t), spellings);
+    }
+  }
+  for (const spellings of byKey.values()) {
+    if (spellings.size < 2) continue;
+    const list = [...spellings].map(([t, ids]) => `${t} (posts ${[...ids].sort((a, b) => Number(a) - Number(b)).join(', ')})`).join(' and ');
+    console.warn(`[tags] ${list} look like the same tag. Pick one spelling; velog would merge them.`);
+  }
 }
 
 // A tag that only repeats the post's category (security/ctf + tag ctf) adds nothing: tags are for what cuts across
@@ -58,6 +81,8 @@ function warnTagsRepeatingCategory(posts: CollectionEntry<'posts'>[], known: Map
 
 // The /posts/ list filtered by a tag (tag links on every screen)
 export const tagUrl = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`;
+// Category keys are [a-z0-9-] only, so the path needs no encoding
+export const categoryUrl = (path: string) => `/posts/?category=${path}`;
 
 export const postUrl = (id: string) => `/posts/${id}/`;
 

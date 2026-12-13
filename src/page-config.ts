@@ -72,12 +72,24 @@ export const pageSchemas = {
       allLabel: text.min(1),
       expandLabel: text,
       tagsTitle: text.min(1),
-      // The button that folds out the tags that would leave no posts ({count} = how many), and folds them back
+      // How many lines of tags show before the rest fold behind the "more" button: above the list on narrower
+      // screens, and in the sidebar on screens 1280px and wider
+      tagLinesNarrow: z.number().int().min(1),
+      tagLinesWide: z.number().int().min(1),
+      // The button that folds out the other tags ({count} = how many), and folds them back
       moreTags: text.min(1),
       lessTags: text.min(1),
+      // Above the list: the screen-reader name of a selected tag's ✕ chip ({name} = the tag) and the link that
+      // removes every selected tag (shown with two or more)
+      removeLabel: text.min(1),
+      clearLabel: text.min(1),
       countOne: text,
       countMany: text,
       noMatch: text,
+      // Above the list when the address names a category or tag that does not exist (an old link after a rename);
+      // it is dropped and the rest is shown ({name} = what was asked for)
+      unknownCategory: text.min(1),
+      unknownTag: text.min(1),
       pagesLabel: text,
       pageLabel: text,
       prevLabel: text.min(1),

@@ -2,8 +2,8 @@
 // Post list (/posts/): every post, filtered in the browser by one category, any number of tags (a post must have all
 // of them) and a page number, all kept in the address (/posts/?category=security/ctf&tag=python&tag=docker&page=2).
 // Nothing else is built for categories, tags or pages: the page holds all posts and the script below shows the
-// matching ones, list.perPage at a time. The category tree and the tags sit in a sidebar (on narrow screens behind a
-// button). Without JavaScript the sidebar stays hidden and every post is listed.
+// matching ones, list.perPage at a time. The category tree and the tags sit in a sidebar (on narrow screens a box
+// that a small button on the right of the Categories title folds). Without JavaScript the sidebar stays hidden and every post is listed.
 // Title, description, intro, the category tree and the list text are in screens/posts.md
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
@@ -22,23 +22,30 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
   <div class="posts-page">
     {posts.length > 0 && (
       <aside class="sidebar" id="sidebar" hidden>
-        <button type="button" class="sidebar-toggle" aria-expanded="true" aria-controls="sidebar-body">{list.filtersLabel}</button>
-        <div class="sidebar-body open" id="sidebar-body">
+        <div class="sidebar-body open">
           <nav aria-labelledby="categories-title">
-            <h2 class="sidebar-title" id="categories-title">{list.categoriesTitle}</h2>
-            <ul class="cat-tree"></ul>
+            <div class="sidebar-head">
+              <h2 class="sidebar-title" id="categories-title">{list.categoriesTitle}</h2>
+              <span class="sidebar-title folded-title" aria-hidden="true">{list.filtersLabel}</span>
+              <button type="button" class="sidebar-toggle" aria-expanded="true" aria-controls="sidebar-tree sidebar-tags" aria-label={list.filtersLabel}></button>
+            </div>
+            <ul class="cat-tree" id="sidebar-tree"></ul>
           </nav>
-          <h2 class="sidebar-title">{list.tagsTitle}</h2>
-          <ul class="tag-cloud"></ul>
+          <div class="sidebar-tags" id="sidebar-tags">
+            <h2 class="sidebar-title">{list.tagsTitle}</h2>
+            <ul class="tag-cloud"></ul>
+          </div>
         </div>
       </aside>
     )}
     <div class="posts-main">
       <h1 data-title={head.title}>{head.title}</h1>
       {Body && <div class="page-intro"><Body /></div>}
+      {posts.length > 0 && <p class="filter-notice" role="status" hidden></p>}
       {posts.length > 0 && (
         <div class="selection" hidden>
           <span class="result-count" aria-live="polite"></span>
+          <span class="chips"></span>
         </div>
       )}
       <PostList posts={posts} />
@@ -51,8 +58,8 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
 
 <script>
   type Category = { key: string; name: string; children?: Category[] };
-  type Text = Record<'allLabel' | 'expandLabel' | 'moreTags' | 'lessTags' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel', string>;
-  type Config = { categories: Category[]; tagPrefix: string; siteTitle: string; list: Text & { perPage: number } };
+  type Text = Record<'allLabel' | 'expandLabel' | 'unknownCategory' | 'unknownTag' | 'moreTags' | 'lessTags' | 'removeLabel' | 'clearLabel' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel', string>;
+  type Config = { categories: Category[]; tagPrefix: string; siteTitle: string; list: Text & { perPage: number; tagLinesNarrow: number; tagLinesWide: number } };
   type State = { category: string; tags: string[]; page: number };
 
   const sidebar = document.getElementById('sidebar');
@@ -69,7 +76,7 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
     const toggle = sidebar.querySelector<HTMLButtonElement>('.sidebar-toggle')!;
     const body = sidebar.querySelector<HTMLElement>('.sidebar-body')!;
     const tree = sidebar.querySelector('.cat-tree')!;
-    const tagList = sidebar.querySelector('.tag-cloud')!;
+    const tagList = sidebar.querySelector<HTMLElement>('.tag-cloud')!;
     // Every tag, most used overall first (ties by name): the fixed order of the tag list
     const tagTotals = new Map<string, number>();
     for (const i of items) for (const t of i.tags) tagTotals.set(t, (tagTotals.get(t) ?? 0) + 1);
@@ -78,7 +85,9 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
     const intro = document.querySelector<HTMLElement>('.posts-main .page-intro');
     const selection = document.querySelector<HTMLElement>('.selection')!;
     const count = selection.querySelector('.result-count')!;
+    const chips = selection.querySelector('.chips')!;
     const noMatch = document.querySelector<HTMLElement>('.no-match')!;
+    const notice = document.querySelector<HTMLElement>('.filter-notice')!;
     const pager = document.querySelector<HTMLElement>('.pagination')!;
     const baseTitle = document.title;
 
@@ -113,7 +122,25 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       const qs = q.toString().replace(/%2F/g, '/');
       return `${location.pathname}${qs ? `?${qs}` : ''}`;
     };
-    const link = (label: string, to: string, current = false, n?: number) => {
+    // Writes the state actually shown back into the address (replacing, not adding, a history entry): an unknown
+    // category or tag is dropped and the page number is the one shown. Other parameters are kept
+    const tidyAddress = (s: State) => {
+      const q = new URLSearchParams(location.search);
+      if (s.category) q.set('category', s.category);
+      else q.delete('category');
+      q.delete('tag');
+      for (const t of s.tags) q.append('tag', t);
+      if (s.page > 1) q.set('page', String(s.page));
+      else q.delete('page');
+      const qs = q.toString().replace(/%2F/g, '/');
+      const url = `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`;
+      if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(history.state, '', url);
+    };
+
+    // Counts in the sidebar: the number of posts, or while a filter changes it, "now / total" (link shows the total
+    // dimmer), so the number never means something else without saying so
+    const countText = (now: number, total: number, filtered: boolean) => (filtered ? `${now} / ${total}` : String(total));
+    const link = (label: string, to: string, current = false, n?: number | string) => {
       const a = document.createElement('a');
       a.href = to;
       a.textContent = label;
@@ -121,7 +148,14 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       if (n !== undefined) {
         const span = document.createElement('span');
         span.className = 'n';
-        span.textContent = String(n);
+        const [now, total] = String(n).split(' / ');
+        span.textContent = now;
+        if (total) {
+          const all = document.createElement('span');
+          all.className = 'total';
+          all.textContent = ` / ${total}`;
+          span.append(all);
+        }
         a.append(' ', span);
       }
       return a;
@@ -135,16 +169,67 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       for (let i = 1; i <= parts.length; i++) open.add(parts.slice(0, i).join('/'));
     };
 
-    // Whether the tags that would leave no posts are shown (the "more" button)
+    // Whether all tags are shown (the "more" button)
     let tagsOpen = false;
+
+    // Folded, the tag list keeps only the lines it may use (list.tagLinesNarrow above the list, list.tagLinesWide in
+    // the wide sidebar, see global.css), the "more" button included: tags are hidden from the end until the button
+    // fits. Selected tags are never hidden. Lines can only be counted once the list is laid out, so this runs after
+    // each render and again when the width changes or the narrow sidebar is opened
+    const wide = window.matchMedia('(min-width: 1280px)');
+    const fitTags = () => {
+      const lis = [...tagList.children] as HTMLLIElement[];
+      const more = lis.at(-1);
+      const btn = more?.querySelector<HTMLButtonElement>('.more-tags');
+      if (!more || !btn) return;
+      const tags = lis.slice(0, -1);
+      for (const li of lis) li.hidden = false;
+      if (tagsOpen || !tagList.offsetParent) return; // open, or not on screen (folded narrow sidebar)
+      // Measure with the button's folded text at its widest (the count can only be smaller), so writing the real
+      // count afterwards cannot push the button onto another line
+      btn.textContent = fill(text.moreTags, { count: tags.length });
+      const limit = wide.matches ? text.tagLinesWide : text.tagLinesNarrow;
+      const lineOf = () => {
+        const tops = [...new Set(lis.filter((li) => !li.hidden).map((li) => li.offsetTop))].sort((a, b) => a - b);
+        return (li: HTMLLIElement) => tops.indexOf(li.offsetTop);
+      };
+      let line = lineOf();
+      for (const li of tags) if (line(li) >= limit && !('selected' in li.dataset)) li.hidden = true;
+      line = lineOf();
+      for (let i = tags.length - 1; i >= 0 && line(more) >= limit; i--) {
+        if (tags[i].hidden || 'selected' in tags[i].dataset) continue;
+        tags[i].hidden = true;
+        line = lineOf();
+      }
+      const folded = tags.filter((li) => li.hidden).length;
+      more.hidden = folded === 0;
+      btn.textContent = fill(text.moreTags, { count: folded });
+    };
 
     // keepFolds: a fold button was used, so the visitor's folding stays as it is
     const render = (keepFolds = false) => {
       const s = read();
+      // A category or tag that does not exist (an old link, after a rename) is dropped and named in a notice, so the
+      // visitor sees why the link shows something else. The notice goes with the next change, as the address no
+      // longer holds the unknown value
+      const notes: string[] = [];
+      if (s.category && !names.has(s.category)) {
+        notes.push(fill(text.unknownCategory, { name: s.category }));
+        s.category = '';
+      }
+      const unknownTags = s.tags.filter((t) => !tagTotals.has(t));
+      if (unknownTags.length) {
+        notes.push(fill(text.unknownTag, { name: unknownTags.map((t) => `${tagPrefix}${t}`).join(' ') }));
+        s.tags = s.tags.filter((t) => tagTotals.has(t));
+      }
+      notice.textContent = notes.join(' ');
+      notice.hidden = !notes.length;
       if (!keepFolds) openPath(s.category);
       const byTags = items.filter((i) => hasTags(i.tags, s.tags)); // counted in the category tree
       const shown = byTags.filter((i) => inCategory(i.category, s.category));
       const countIn = (p: string) => byTags.filter((i) => inCategory(i.category, p)).length;
+      const totalIn = (p: string) => items.filter((i) => inCategory(i.category, p)).length;
+      const anyPicked = Boolean(s.category || s.tags.length);
 
       // Category tree: a fixed map, so every category is shown, dimmed with 0 when no post matches; counts include
       // subcategories
@@ -169,7 +254,7 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
             });
             li.append(btn);
           }
-          const a = link(c.name, href({ category: p, tags: s.tags, page: 1 }), p === s.category, n);
+          const a = link(c.name, href({ category: p, tags: s.tags, page: 1 }), p === s.category, countText(n, totalIn(p), s.tags.length > 0));
           if (!n) a.classList.add('empty');
           li.append(a);
           if (kids && open.has(p)) li.append(kids);
@@ -180,36 +265,36 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       // "All posts" is the root of the tree, with the top categories under it
       const root = document.createElement('li');
       root.className = 'root';
-      root.append(link(text.allLabel, href({ category: '', tags: s.tags, page: 1 }), !s.category, byTags.length));
+      root.append(link(text.allLabel, href({ category: '', tags: s.tags, page: 1 }), !s.category, countText(byTags.length, items.length, s.tags.length > 0)));
       const top = branch(config.categories, '');
       if (top) root.append(top);
       tree.replaceChildren(root);
 
-      // Tags, most used overall first. A tag's count is what picking it would leave. Tags that leave posts (and the
-      // selected ones, marked; picking them again removes them) come first; the rest, dimmed with 0, are folded
-      // behind a "more" button, which stays open or closed while filtering
+      // Tags, most used overall first. While something is selected a tag's count is "left if picked / all". Tags that
+      // leave posts (and the selected ones, marked; picking them again removes them) come first, the rest dimmed. fitTags folds
+      // what does not fit in the allowed lines behind a "more" button, which stays open or closed while filtering
       const tagCounts = new Map<string, number>();
       for (const i of shown) for (const t of i.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
-      const tagOrder = [...allTags, ...s.tags.filter((t) => !allTags.includes(t))];
+      const tagOrder = allTags;
       const useful = (t: string) => tagCounts.has(t) || s.tags.includes(t);
       const tagItem = (t: string) => {
         const n = tagCounts.get(t) ?? 0;
         const on = s.tags.includes(t);
         const tags = on ? s.tags.filter((x) => x !== t) : [...s.tags, t];
-        const a = link(`${tagPrefix}${t}`, href({ category: s.category, tags, page: 1 }), on, n);
+        const a = link(`${tagPrefix}${t}`, href({ category: s.category, tags, page: 1 }), on, countText(n, tagTotals.get(t) ?? 0, anyPicked));
         a.className = n ? 'tag' : 'tag empty';
         const li = document.createElement('li');
+        if (on) li.dataset.selected = '';
         li.append(a);
         return li;
       };
-      const rest = tagOrder.filter((t) => !useful(t));
-      const tagItems = tagOrder.filter(useful).map(tagItem);
-      if (rest.length) {
-        if (tagsOpen) tagItems.push(...rest.map(tagItem));
+      const ordered = [...tagOrder.filter(useful), ...tagOrder.filter((t) => !useful(t))];
+      const tagItems = ordered.map(tagItem);
+      {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'more-tags';
-        btn.textContent = tagsOpen ? text.lessTags : fill(text.moreTags, { count: rest.length });
+        btn.textContent = text.lessTags; // fitTags writes the count when folded
         btn.setAttribute('aria-expanded', String(tagsOpen));
         btn.addEventListener('click', () => {
           tagsOpen = !tagsOpen;
@@ -220,21 +305,40 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
         tagItems.push(li);
       }
       tagList.replaceChildren(...tagItems);
+      fitTags();
 
-      // Above the list: the selected category as the heading, and the number of matching posts (all posts when
-      // nothing is selected; the selected tags are marked in the sidebar, where picking one again removes it)
+      // Above the list: the selected category as the heading; a chip per selected tag (✕ removes it) and, with two
+      // or more, a link that removes them all (the category stays); the number of matching posts (all posts when
+      // nothing is selected)
       const catNames = s.category ? (names.get(s.category) ?? [s.category]) : [];
       heading.textContent = catNames.length ? catNames.join(' › ') : (heading.dataset.title ?? '');
       const filtered = Boolean(s.category || s.tags.length);
       if (intro) intro.hidden = filtered;
       selection.hidden = false; // hidden until the script fills it in
+      const chipLinks = s.tags.map((t) => {
+        const a = document.createElement('a');
+        a.className = 'tag chip';
+        a.href = href({ category: s.category, tags: s.tags.filter((x) => x !== t), page: 1 });
+        a.textContent = `${tagPrefix}${t} ✕`;
+        a.setAttribute('aria-label', fill(text.removeLabel, { name: `${tagPrefix}${t}` }));
+        return a;
+      });
+      if (s.tags.length > 1) {
+        const clear = link(text.clearLabel, href({ category: s.category, tags: [], page: 1 }));
+        clear.className = 'clear-tags';
+        chipLinks.push(clear);
+      }
+      chips.replaceChildren(...chipLinks);
       count.textContent = fill(shown.length === 1 ? text.countOne : text.countMany, { count: shown.length });
       const label = [catNames.join(' › '), s.tags.map((t) => `${tagPrefix}${t}`).join(' ')].filter(Boolean).join(' · ');
-      document.title = filtered ? `${label} | ${config.siteTitle}` : baseTitle;
+      // Filtered tab titles start with this screen's title, so a category named like another page (About) is not
+      // mistaken for it: "Posts › About | site"
+      document.title = filtered ? `${heading.dataset.title} › ${label} | ${config.siteTitle}` : baseTitle;
 
       // This page of the matching posts
       const pages = Math.max(1, Math.ceil(shown.length / text.perPage));
       const page = Math.min(s.page, pages);
+      tidyAddress({ ...s, page });
       const visible = new Set(shown.slice((page - 1) * text.perPage, page * text.perPage));
       for (const i of items) i.li.hidden = !visible.has(i);
       noMatch.hidden = shown.length > 0;
@@ -269,7 +373,15 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       const isOpen = toggle.getAttribute('aria-expanded') === 'true';
       toggle.setAttribute('aria-expanded', String(!isOpen));
       body.classList.toggle('open', !isOpen);
+      fitTags();
     });
+    // Lines hold a different number of tags at another width
+    let fitting = 0;
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(fitting);
+      fitting = requestAnimationFrame(fitTags);
+    });
+    document.fonts?.ready.then(fitTags);
 
     // Links to this page (categories, tags, page numbers, tag links in the list) change the list without a reload
     document.addEventListener('click', (e) => {
@@ -285,7 +397,7 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       if (pageChanged) window.scrollTo({ top: 0 });
     });
     window.addEventListener('popstate', () => render());
+    sidebar.hidden = false; // before the first render, so fitTags can measure the tag lines
     render();
-    sidebar.hidden = false;
   }
 </script>

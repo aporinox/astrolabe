@@ -32,7 +32,7 @@ tagPrefix: '#'                 # Symbol before every tag name (post list, post p
 #   key       part of the path (lowercase letters, digits, -). Changing it changes the path in every post
 #   name      shown to visitors
 #   children  subcategories (optional). A category with subcategories shows all their posts
-# Categories with no posts are shown too, with 0. npm run new puts the first last-level one into a new post (guides/writing).
+# Categories with no posts are shown too, dimmed. With tags picked, counts read "matching / all". npm run new puts the first last-level one into a new post (guides/writing).
 # Any depth works; this example goes three levels deep (Guides > Features > Privacy).
 categories:
   - key: guides
@@ -55,16 +55,23 @@ categories:
 # Sidebar, selected filters and page numbers on /posts/. {name}, {count} and {page} are filled in
 list:
   perPage: 5                   # Posts per page (small here so the example shows page numbers)
-  filtersLabel: Categories and tags  # Narrow screens: the button that folds the sidebar (open at first)
+  filtersLabel: Categories and tags  # Narrow screens: the title of the folded sidebar, and the screen-reader name of the small ▴ button on the right of the Categories title that folds it (open at first)
   categoriesTitle: Categories  # Heading of the category tree in the sidebar
   allLabel: All posts          # First item of the category tree: every post
   expandLabel: 'Subcategories of {name}'  # Read by screen readers on the ▸ that folds a category open
   tagsTitle: Tags              # Heading of the tag list in the sidebar
-  moreTags: 'More tags ({count})'  # Button under the tags that folds out the ones that would leave no posts
+  tagLinesNarrow: 3            # Lines of tags shown at first above the list (narrower screens), the button included
+  tagLinesWide: 3              # The same in the sidebar on screens 1280px and wider (kept small here so the
+                               # few example tags still fold; a real site with many tags might use 10)
+  moreTags: 'More tags ({count})'  # Button under the tags that folds out the rest ({count} = how many)
   lessTags: Fewer tags         # The same button once they are shown
+  removeLabel: 'Remove {name}' # Read by screen readers on a selected tag's ✕ chip above the list ({name} = the tag)
+  clearLabel: Clear tags       # Link after the chips that removes every selected tag (shown with two or more)
   countOne: '{count} post'     # Number of matching posts (all posts when nothing is selected), above the list
   countMany: '{count} posts'
   noMatch: No posts match these filters.  # When the filters match nothing
+  unknownCategory: 'There is no category "{name}" (it may have been renamed), so posts of every category are shown.'  # Above the list when a link names a category that does not exist
+  unknownTag: 'There is no tag {name} (it may have been renamed), so it was left out.'  # The same for tags ({name} = the tags, with tagPrefix)
   pagesLabel: Pages            # Name of the page numbers, read by screen readers
   pageLabel: 'Page {page}'     # Each page number, read by screen readers
   prevLabel: ← Previous        # Link to the previous page

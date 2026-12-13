@@ -27,6 +27,7 @@ npm install
 npm run dev                      # http://localhost:4321 (drafts are visible, search does not work)
 npm run build                    # Astro build, strip HTML comments, encrypt protected posts, build the search index
 npm run preview                  # serve the build (search works here)
+npm run check                    # type-check the code (the build does not check types)
 npm run new -- "Post title"      # create the next numbered post folder as a draft, with the first language tag and last-level category
 npm run share -- 7               # create a key for protected post 7 and print its share link (--key, --new, --list)
 npm run og                       # regenerate the default og image from site.yml
@@ -75,7 +76,7 @@ src/utils.ts              post list, post addresses, covers, language tags, cate
 src/protected-crypto.mjs  protected posts: key derivation and encryption (the same code runs in the browser)
 src/protected-node.mjs    protected posts: Node helpers for the build, share and velog scripts
 src/layouts/              base, page and post layouts
-src/components/           head, header, footer, post list, category sidebar on post pages, table of contents, comments,
+src/components/           head, header, footer, post list, table of contents, comments,
                           protected-post lock and mark
 src/pages/                routes
 src/styles/               the theme (global.css)
