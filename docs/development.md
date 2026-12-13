@@ -56,10 +56,9 @@ When a schema gains, renames or drops a field, change `example/` in the same cha
 ### Testing with the example content
 
 The example posts are also the test set: check a change with `npm run dev:example` at desktop and mobile width, in
-light and dark. When a feature is added, add or change example posts and settings so it can be seen there. They
-cover a long description and none, posts with and without a cover, English and Korean posts, a protected post, a
-draft, and several categories with a subcategory and shared tags. Protected posts are unlocked in dev; check the
-lock screen with `npm run build:example` and `npm run preview:example`.
+light and dark. When a feature is added, add or change example posts and settings so it can be seen there. Each
+example post says in a comment at the top of its front matter which case it covers. Protected posts are unlocked in
+dev; check the lock screen with `npm run build:example` and `npm run preview:example`.
 
 Only what needs a real deploy (link previews, the velog sync) is checked with a few throwaway posts in the real
 content folder, deleted afterwards on the site and on velog.

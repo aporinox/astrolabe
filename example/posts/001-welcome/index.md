@@ -3,7 +3,7 @@
 # cover.png in this folder is the thumbnail: post list, top of the post, link previews.
 # category is a path from categories in screens/posts.md (required).
 title: Welcome to the example site
-description: A first post with a cover image and a long description. The description shows in the post list, in search results and in link previews, and it can run over several lines without breaking the layout.
+description: A first post with a cover image and a long description. The description shows in the post list, in search results and in link previews, and it can run over several lines without breaking the layout
 pubDate: 2026-01-05
 updatedDate: 2026-01-20         # Optional. Shown as "Updated" next to the date
 category: notes

@@ -1,8 +1,10 @@
 ---
+# A protected post (visibility: protected): the title, date, tags and description stay public, the body and its
+# image are locked. It sits three categories deep (Guides > Features > Privacy).
 title: A protected post
-description: The title, date, tags, description and cover stay public. Only the body needs the key.
+description: The title, date, tags, description and cover stay public. Only the body needs the key
 pubDate: 2026-03-01
-category: guides/features
+category: guides/features/privacy
 tags: ['lang-english', 'astrolabe']
 # Protected post: open it with /posts/5/#k=example-key-open-me (after npm run build:example and npm run preview:example)
 visibility: protected

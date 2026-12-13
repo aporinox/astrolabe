@@ -1,6 +1,8 @@
 ---
+# No cover and several headings: the list shows no thumbnail, and the post gets a table of contents.
+# The body shows code blocks, tables, images next to the post and a shared image.
 title: A tour of Markdown features
-description: Code blocks, tables, images and a table of contents.
+description: Code blocks, tables, images and a table of contents
 pubDate: 2026-02-10
 category: guides/writing
 tags: ['lang-english', 'markdown', 'astro']

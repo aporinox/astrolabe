@@ -32,6 +32,7 @@ tagPrefix: '#'                 # Symbol before every tag name (post list, post p
 #   name      shown to visitors
 #   children  subcategories (optional). A category shows the posts of its subcategories too
 # Categories with no posts are not shown. npm run new puts the first one into a new post.
+# Any depth works; this example goes three levels deep (Guides > Features > Privacy).
 categories:
   - key: guides
     name: Guides
@@ -40,12 +41,17 @@ categories:
         name: Writing
       - key: features
         name: Features
+        children:
+          - key: privacy
+            name: Privacy
   - key: notes
     name: Notes
+  - key: projects             # No posts yet, so it is hidden in the sidebar
+    name: Projects
 
 # Sidebar, selected filters and page numbers on /posts/. {name}, {count} and {page} are filled in
 list:
-  perPage: 10                  # Posts per page
+  perPage: 5                   # Posts per page (small here so the example shows page numbers)
   filtersLabel: Categories and tags  # Narrow screens: the button that folds the sidebar (open at first)
   categoriesTitle: Categories  # Heading of the category tree in the sidebar
   allLabel: All posts          # First item of the category tree: every post
