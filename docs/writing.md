@@ -117,6 +117,9 @@ key. A lock mark is shown before the title.
      on the lock screen.
    - The `#k=...` part is removed from the address bar right away. The post stays open in that tab (reloading,
      going back and forth), and is locked again once the tab is closed, so no unlock is left on a shared device.
+     One exception: reopening a closed tab (Ctrl+Shift+T, or a browser that restores its last session) brings back
+     the open post, since browsers restore the tab's storage with it. On a shared device, read it in a private
+     window and close the window afterwards.
 3. The link works from the next deploy on.
 
 | Command | What it does |
