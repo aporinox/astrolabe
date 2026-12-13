@@ -95,6 +95,20 @@ script and workflow output, the README and the guides.
 - A post or screen without `description` uses `site.yml` `description` (search results, link previews). The 404
   screen keeps its own text. The home intro is also the site description unless `screens/home.md` has body text.
 - RSS title is the site name alone.
+- Categories and tags filter **one** post list, `/posts/`, in the browser (`?category=a/b`, `?tag=x&tag=y`,
+  `?page=N`; the page holds every post). No page per category, tag or page number, so no reserved names and no URL
+  encoding problems (`C#`). There is no `/tags/` screen. Every post has exactly one `category` (a path in
+  `categories` of `screens/posts.md`; missing or unknown fails the build); a tag that repeats its category only
+  warns. Category counts include subcategories; empty categories are hidden. One category and any number of tags,
+  all required (AND); a picked tag is marked in the sidebar and picking it again removes it (no ✕ chips).
+  Accepted: filtered addresses share the link preview of `/posts/` and are not indexed on their own. velog gets no
+  categories.
+  - The filters sit in a sidebar like Naver blog's: "All posts" is the root of the category tree, top categories
+    folded except the selected one and its ancestors; tags always shown. On screens 1280px and wider it sits in the
+    left margin outside the 760px column (the list keeps its usual width and position); narrower, it sits above the
+    list, open at first, folded by a button.
+  - Post pages show the same category tree (no tags), with the post's category marked, only on screens 1280px and
+    wider; it is outside the article, so it is not indexed or locked.
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
 - giscus comments live in the Discussions of the **comments repository**, the public repository set in
   `settings/comments.yml`. Which repository that is, is the site owner's choice and is recorded in the private content
@@ -111,7 +125,7 @@ script and workflow output, the README and the guides.
   to GitHub can download a public repo's artifacts (the whole site). The token (`GITHUBIO_ACTIONS_WRITE_TOKEN`) gets
   Actions write only, never Contents, so a leak cannot change the Build and deploy workflow.
 - Protected posts (`visibility: protected` + `key`) are "a normal post whose body is locked". Public: title, date,
-  tags, description, cover, link preview, tag pages, search (title/tags/description), RSS without the body. Locked: the
+  tags, description, cover, link preview, the `/posts/` filters, search (title/tags/description), RSS without the body. Locked: the
   table of contents and the body. `noindex`, out of the sitemap, no comments (giscus stores them publicly). There is
   no owner key and no "private" level; velog private posts cover "only me", and protected posts go to velog as
   private so the owner can read them without the key.
@@ -160,7 +174,8 @@ When a change affects how posts look (list, previews, velog), test with throwawa
    (also cover + long description, cover + no description), an English post, unusual tags (e.g. `ctf`),
    and a protected post when the change touches protected posts.
    Each needs exactly one language tag, a key of `langTags` in `screens/posts.md` (the example content uses
-   `lang-korean` / `lang-english`).
+   `lang-korean` / `lang-english`), and a `category` from `categories` there. Spread them over several categories
+   (and a subcategory) when the change touches the post list.
    Titles and descriptions do not end in a period (periods inside are fine): Pagefind adds periods of its own in
    search excerpts, and a sample's closing period is hard to tell apart from those.
 2. Check the site with `npm run dev`: post list and post page, desktop and mobile width, light and dark.

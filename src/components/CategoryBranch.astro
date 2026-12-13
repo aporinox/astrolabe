@@ -1,0 +1,37 @@
+---
+// One level of the category tree on post pages (CategorySidebar.astro), built at build time. Categories with no
+// posts are left out; the current post's category and its ancestors are open, the others folded (▸ opens them).
+import type { Category } from '../page-config';
+import { fill } from '../site';
+interface Props { list: Category[]; parent: string; counts: Map<string, number>; current: string; expandLabel: string }
+const { list, parent, counts, current, expandLabel } = Astro.props;
+const at = (key: string) => (parent ? `${parent}/${key}` : key);
+const isOpen = (p: string) => current === p || current.startsWith(`${p}/`);
+const visible = list.filter((c) => counts.get(at(c.key)));
+---
+
+{visible.length > 0 && (
+  <ul>
+    {visible.map((c) => {
+      const p = at(c.key);
+      const kids = (c.children ?? []).some((k) => counts.get(`${p}/${k.key}`));
+      return (
+        <li>
+          {kids && (
+            <button type="button" class="fold" aria-expanded={String(isOpen(p))} aria-label={expandLabel ? fill(expandLabel, { name: c.name }) : undefined}>
+              {isOpen(p) ? '▾' : '▸'}
+            </button>
+          )}
+          <a href={`/posts/?category=${p}`} aria-current={p === current ? 'true' : undefined}>
+            {c.name} <span class="n">{counts.get(p)}</span>
+          </a>
+          {kids && (
+            <div hidden={!isOpen(p)}>
+              <Astro.self list={c.children ?? []} parent={p} counts={counts} current={current} expandLabel={expandLabel} />
+            </div>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+)}

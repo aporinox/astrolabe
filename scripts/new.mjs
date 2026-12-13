@@ -3,16 +3,22 @@
 // e.g. 003-building-this-site/index.md → site address /posts/3/, velog address /@<id>/building-this-site
 // Put images in the same folder and write ![alt](./photo.png).
 // The tags start with the first language tag in langTags of screens/posts.md; change it for another language.
+// The category starts as the first one in categories of screens/posts.md; change it to the post's category.
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { POSTS_DIR, listPostFiles, toUrlSlug } from '../src/post-files.mjs';
 import { content, shown } from '../src/content-dir.mjs';
 
-// Default language tag: the first entry of langTags in the front matter of screens/posts.md
-const screen = readFileSync(content('screens', 'posts.md'), 'utf8');
-const langTag = Object.keys(parse(screen.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '')?.langTags ?? {})[0];
+// Default language tag and category: the first entries of langTags and categories in screens/posts.md
+const screen = parse(readFileSync(content('screens', 'posts.md'), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '') ?? {};
+const langTag = Object.keys(screen.langTags ?? {})[0];
 if (!langTag) {
   console.error('screens/posts.md has no langTags. Add at least one post language tag.');
+  process.exit(1);
+}
+const category = screen.categories?.[0]?.key;
+if (!category) {
+  console.error('screens/posts.md has no categories. Add at least one category.');
   process.exit(1);
 }
 
@@ -31,7 +37,7 @@ mkdirSync(`${POSTS_DIR}/${name}`);
 const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
 writeFileSync(
   file,
-  `---\ntitle: '${title.replace(/'/g, "''")}'\ndescription: ''\npubDate: ${today}\ntags: ['${langTag}']\ndraft: true\n---\n\n`,
+  `---\ntitle: '${title.replace(/'/g, "''")}'\ndescription: ''\npubDate: ${today}\ncategory: ${category}\ntags: ['${langTag}']\ndraft: true\n---\n\n`,
 );
 console.log(`Created: ${shown(file)}`);
 console.log(`  Site address: /posts/${number}/   velog address: /@<id>/${memo || number}`);

@@ -4,6 +4,7 @@
 # showCover: false hides cover.png only at the top of the post (the list and link previews still use it).
 title: 한국어 예시 글
 pubDate: 2026-03-02
+category: guides/writing
 tags: ['lang-korean', 'markdown']
 showCover: false
 ---

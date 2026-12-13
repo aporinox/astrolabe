@@ -1,5 +1,7 @@
 ---
 # Post list (/posts/) and post pages (/posts/<number>/).
+# /posts/ lists every post and filters them by a category and any number of tags, all of which a post must have
+# (/posts/?category=guides/writing&tag=astro&tag=markdown&page=2). The categories and tags are in a sidebar.
 # Text below the closing --- is shown under the list title. (Empty = nothing)
 # ── Shared by every screen (empty = default) ──
 # title       Heading at the top, and tab title ("title | site name")
@@ -21,6 +23,41 @@ empty: No posts yet.           # Shown when there are no posts (also in the home
 langTags:
   lang-korean: ko-KR
   lang-english: en-US
+
+tagPrefix: '#'                 # Symbol before every tag name (post list, post page, tag filter)
+
+# Categories, in the order shown in the sidebar of /posts/. Every post needs one: category: guides/writing in its front matter
+# (a path of keys from the top; a post can also sit in a top category). A missing or unknown category fails the build.
+#   key       part of the path (lowercase letters, digits, -). Changing it changes the path in every post
+#   name      shown to visitors
+#   children  subcategories (optional). A category shows the posts of its subcategories too
+# Categories with no posts are not shown. npm run new puts the first one into a new post.
+categories:
+  - key: guides
+    name: Guides
+    children:
+      - key: writing
+        name: Writing
+      - key: features
+        name: Features
+  - key: notes
+    name: Notes
+
+# Sidebar, selected filters and page numbers on /posts/. {name}, {count} and {page} are filled in
+list:
+  perPage: 10                  # Posts per page
+  filtersLabel: Categories and tags  # Narrow screens: the button that folds the sidebar (open at first)
+  categoriesTitle: Categories  # Heading of the category tree in the sidebar
+  allLabel: All posts          # First item of the category tree: every post
+  expandLabel: 'Subcategories of {name}'  # Read by screen readers on the ▸ that folds a category open
+  tagsTitle: Tags              # Heading of the tag list in the sidebar
+  countOne: '{count} post'     # Number of matching posts, above the list when something is selected
+  countMany: '{count} posts'
+  noMatch: No posts match these filters.  # When the filters match nothing
+  pagesLabel: Pages            # Name of the page numbers, read by screen readers
+  pageLabel: 'Page {page}'     # Each page number, read by screen readers
+  prevLabel: ← Previous        # Link to the previous page
+  nextLabel: Next →            # Link to the next page
 
 # Post page (/posts/<number>/)
 post:

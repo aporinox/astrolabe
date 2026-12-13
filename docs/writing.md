@@ -10,7 +10,7 @@ Run every command from the code folder (`astrolabe`). The content folder is the 
 ## Writing a post
 
 1. Run `npm run new -- "Post title"`. It creates the next numbered folder, e.g. `posts/003-post-title/index.md`, as a
-   draft with the first language tag.
+   draft with the first language tag and the first category.
    - You can also make the folder by hand. The folder name is `<number>-<memo>` and the post is the `index.md` inside.
      Duplicate numbers fail the build.
    - A post is always a folder, even without images. A bare `posts/003-memo.md` fails the build.
@@ -23,6 +23,7 @@ title: 'Building this site'
 description: 'One line shown under the title, in the post list, search results and link previews'
 pubDate: 2026-12-05
 updatedDate: 2026-12-06   # When you changed it (optional)
+category: dev/astro       # Required: a path in categories of screens/posts.md (see Categories and tags)
 tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in screens/posts.md), in any position
 draft: true               # true: not on the deployed site (visible only in npm run dev)
 rss: true                 # false: left out of the RSS feed
@@ -49,6 +50,27 @@ For `posts/003-building-this-site/`:
 
 velog addresses keep only letters, digits, Hangul, Japanese and CJK characters, `-` and `.`; other symbols are
 dropped.
+
+### Categories and tags
+
+Every post sits in **one category** and can have any number of **tags**. Both filter the post list on `/posts/`,
+from a sidebar left of the list (on screens narrower than 1280px, above it, open at first and folded by a button). Posts show the
+category tree too, with their own category marked, on screens 1280px and wider.
+
+- **Category**: where the post lives. The categories are a tree you set in `categories` of `screens/posts.md`, in
+  the order they are shown. A post writes the path of keys from the top, `category: security/ctf`, and can sit in a
+  top category too (`category: security`). A missing category, or a path that is not in the tree, fails the build.
+  A category shows the posts of its subcategories too, and the count next to it includes them.
+- **Tags**: what cuts across categories, such as tools, languages or the kind of post (`python`, `docker`, `til`).
+  Do not repeat the category as a tag: a `security/ctf` post tagged `ctf` adds nothing, and the build prints a
+  warning for it.
+
+Visitors pick one category and any number of tags; the list shows the posts in that category that have **all**
+the picked tags. The tag list shows only tags of the posts shown, with how many posts each would leave. The list is
+filtered in the browser, and the address keeps the choice so it can be shared or bookmarked:
+`/posts/?category=security/ctf`, `/posts/?tag=python&tag=docker`, both together, and `&page=2` for later pages.
+Tag links on posts open `/posts/?tag=<tag>`. There are no separate category or tag pages, so these addresses have no
+link previews of their own (a shared link shows the preview of `/posts/`).
 
 ### Images
 
@@ -82,7 +104,7 @@ elsewhere).
 ### Protected posts
 
 A protected post is a normal post whose **body is locked**. The title, date, tags, description and cover stay public
-(post list, tag pages, search, link previews); the body, with its table of contents and images, opens only with the
+(post list and its filters, search, link previews); the body, with its table of contents and images, opens only with the
 key. A lock mark is shown before the title.
 
 1. Add `visibility: protected` to the front matter.
@@ -130,8 +152,8 @@ Good to know:
 - [ ] **description**: shown as is under the post title (see `post.showDescription`), in the post list, search
   results and link previews.
 - [ ] **Language tag**: exactly one (none or two fails the build). `npm run new` adds the first one in `langTags`.
-- [ ] **Tags**: a tag becomes an address (`/tags/<name>/`). `Astro` and `astro` are different tags, so keep one
-      spelling.
+- [ ] **Category**: `npm run new` puts in the first category; change it to the post's own.
+- [ ] **Tags**: `Astro` and `astro` are different tags, so keep one spelling. Do not repeat the category as a tag.
 - [ ] **Images and screenshots**: no email addresses, tokens, address bars, other tabs or notifications in them.
 - [ ] **Code blocks**: no API keys, tokens, passwords or real server addresses. The copy button copies them as is.
 - [ ] **Protected posts**: a `key:` is set (`npm run share -- <number>`), and the description and `cover.png` give
@@ -164,6 +186,12 @@ by one.
 The velog sync finds a post on velog by its memo (the velog address). A new memo creates a **second post** on velog.
 If you must rename the folder, keep the old address with `velogSlug: 'old-memo'` in front matter.
 
+### Changing categories
+
+Category keys are part of the filter addresses (`/posts/?category=security/ctf`). Renaming or moving a key breaks
+links that were shared with the old path (they show "no posts match"), and every post in it must get the new path.
+The display `name` can change freely.
+
 ### Changing a post
 
 - Put the date in `updatedDate`; it is shown above the post.
@@ -187,13 +215,13 @@ Deleting the folder and deploying removes the post from the site. Not removed au
 ## Pages
 
 Pages are standalone pages such as About or CV. Unlike posts they have no number or date, and they are not in the
-post list, tag pages, search, the RSS feed or velog, and have no comments.
+post list, search, the RSS feed or velog, have no category or tags, and have no comments.
 
 1. Make a folder in `pages/` with an `index.md`: `pages/now/index.md` becomes `/now/`. The folder name is the
    address.
    - Other files in the folder are more pages: `pages/now/ko.md` becomes `/now/ko/`.
    - Files directly in `pages/` (not in a folder) are ignored.
-   - A folder cannot use a name that is already an address or a screen (`posts`, `tags`, `search`, `rss.xml`, ...);
+   - A folder cannot use a name that is already an address or a screen (`posts`, `search`, `rss.xml`, ...);
      the build fails and names the file.
 2. Fill in the front matter and write the body in Markdown below it.
 

@@ -26,6 +26,9 @@ const posts = defineCollection({
     description: z.string().default(''),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    // The post's category: a path of keys in categories of screens/posts.md, e.g. security/ctf (required; a path
+    // that is not in the tree fails the build, checked in getPosts in src/utils.ts)
+    category: z.string().min(1),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     // false: left out of the RSS feed

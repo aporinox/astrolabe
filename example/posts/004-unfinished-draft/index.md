@@ -4,6 +4,7 @@
 title: An unfinished draft
 description: Only visible in the dev server.
 pubDate: 2026-04-01
+category: notes
 tags: ['lang-english', 'astro']
 draft: true
 ---

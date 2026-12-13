@@ -13,6 +13,9 @@ become public.
 - Posts written in Markdown, one folder per post, numbered URLs (`/posts/3/`)
 - Thumbnails from a `cover.png` in the post folder, used in the post list, at the top of the post, and in link
   previews (Open Graph)
+- Categories as a tree of any depth (one per post) and free tags, in a sidebar that filters one post list in the
+  browser (`/posts/?category=security/ctf&tag=python&tag=docker`, all picked tags required), with post counts and
+  page numbers
 - Language tags per post (named in the content, e.g. `lang-korean` / `lang-english`) that set the page language for
   search engines and screen readers
 - Pages in several languages with a language switch and `hreflang` links (e.g. `/about/` and `/about/ko/`)

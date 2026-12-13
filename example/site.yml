@@ -1,7 +1,7 @@
 # Example content for Astrolabe. Copy this folder to start your own content folder.
 #
 # Values used on every page live here.
-#   - Text for one built-in screen    → screens/<screen>.md (home, posts, tags, search, 404)
+#   - Text for one built-in screen    → screens/<screen>.md (home, posts, search, 404)
 #   - Pages such as About or CV       → pages/<folder>/index.md (other languages: pages/<folder>/<lang>.md)
 #   - Features that are not a screen  → settings/<feature>.yml (RSS, robots, comments, analytics, velog, search engines)
 # The "Basics" below can be overridden by a field of the same name in a page or settings file.
@@ -36,8 +36,6 @@ header:
   menu:
     - label: Posts
       href: /posts/
-    - label: Tags
-      href: /tags/
     - label: About
       href: /about/
   # Buttons on the right. Label = name read by screen readers (not shown), Title = tooltip on hover ('' = none)

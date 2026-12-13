@@ -138,6 +138,57 @@ h1, h2, h3 { line-height: 1.35; }
 .tag:hover { color: var(--accent); text-decoration: none; }
 .tag-cloud { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .tag span { opacity: 0.6; margin-left: 4px; }
+/* Posts hidden by the /posts/ filters or on another page (the thumbnail grid would otherwise override hidden) */
+.post-list li[hidden] { display: none; }
+
+/* /posts/: the list stays in the usual centered column; the sidebar (category tree and tags) sits in the left margin
+   on wide screens (1280px and up), mirroring the table of contents on the right of posts. Narrower screens fold it
+   behind a button above the list. Post pages show the same category tree (no tags) on wide screens only
+   (.post-sidebar, CategorySidebar.astro) */
+.sidebar { font-size: 0.94rem; }
+.sidebar-title { margin: 0 0 6px; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.sidebar .tag-cloud { gap: 6px; margin: 0; }
+.sidebar nav + .sidebar-title { margin-top: 24px; }
+.cat-tree, .cat-tree ul { list-style: none; margin: 0; padding: 0; }
+.cat-tree li { position: relative; padding-left: 18px; line-height: 1.5; margin: 3px 0; }
+.cat-tree > li.root { padding-left: 0; }
+.cat-tree > li.root > a { color: var(--text); font-weight: 600; }
+.cat-tree > li.root > ul { margin-top: 4px; padding-left: 6px; }
+.cat-tree li ul { margin-top: 3px; }
+.cat-tree a { color: var(--muted); }
+.cat-tree a:hover { color: var(--accent); text-decoration: none; }
+.cat-tree a[aria-current], .cat-tree > li.root > a[aria-current] { color: var(--accent); font-weight: 600; }
+.cat-tree .n, .tag .n { font-size: 0.8em; opacity: 0.7; }
+.cat-tree .fold { position: absolute; left: 0; top: 0; width: 16px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8em; line-height: 1.9; cursor: pointer; }
+.cat-tree .fold:hover { color: var(--accent); }
+.tag[aria-current] { color: var(--accent); border-color: var(--accent); }
+.selection { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 8px; }
+.result-count { margin-left: auto; font-size: 0.88rem; color: var(--muted); }
+@media (min-width: 1280px) {
+  .sidebar {
+    position: fixed; top: 96px; right: calc(50% + var(--maxw) / 2 + 16px); width: 220px;
+    max-height: calc(100vh - 140px); overflow-y: auto; padding-right: 18px; border-right: 1px solid var(--border);
+  }
+  .sidebar-toggle { display: none; }
+}
+@media (max-width: 1279px) {
+  .post-sidebar { display: none; }
+  .posts-page { display: flex; flex-direction: column; }
+  .posts-main { display: contents; }
+  .posts-main h1 { order: -2; }
+  .posts-main .page-intro { order: -1; }
+  .sidebar { margin-bottom: 8px; }
+  .sidebar-toggle { font: inherit; font-size: 0.9rem; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 999px; padding: 3px 14px; cursor: pointer; }
+  .sidebar-toggle::after { content: ' ▾'; }
+  .sidebar-toggle[aria-expanded='true']::after { content: ' ▴'; }
+  .sidebar-body { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); }
+  .sidebar-body:not(.open) { display: none; }
+}
+.pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 28px 0 0; }
+.pagination a, .pagination .gap { min-width: 36px; padding: 4px 10px; text-align: center; border-radius: var(--radius); color: var(--muted); }
+.pagination a { border: 1px solid var(--border); }
+.pagination a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+.pagination a[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 
 .post header h1 { font-size: 2rem; margin-bottom: 4px; }
 .post-description { margin: 6px 0 0; font-size: 1.05rem; color: var(--muted); }

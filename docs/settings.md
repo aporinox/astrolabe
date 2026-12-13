@@ -21,9 +21,9 @@ posts/                   posts, one folder per post
   001-<memo>/photo.png   an image used by that post
 screens/                 built-in screens, one file each (front matter = settings and text, body = text below the title)
   home.md                /            big title, intro (empty = site description), recent posts
-  posts.md               /posts/      list title, description, empty-list text, language tags, post page text
+  posts.md               /posts/      list title, description, empty-list text, language tags, tag prefix,
+                                      categories, filter and page-number text, post page text
                                       (table of contents, previous/next, updated date, protected-post lock screen)
-  tags.md                /tags/       tag list title and description, tag prefix, per-tag page title
   search.md              /search/     title, description, preview notice, search box text (empty = default)
   404.md                 unknown addresses
 settings/                features that are not screens, one file each
@@ -78,6 +78,9 @@ A missing or wrong value fails the build with **the file and the field name**.
 | PC/mobile view | button at the bottom (phones only) | `view` in `site.yml` |
 | Search | magnifier → `/search/` | `screens/search.md`. Searches the title, description, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui`; `excerptSeparator` is the mark between the description, date and tags, and body in the text under each result. No tag filter and no clear button |
 | Table of contents | above the post (fixed on the right on wide screens) | `post.tocTitle`, `post.tocMin` (0 = off) in `screens/posts.md` |
+| Categories | tree under "All posts" in the sidebar of `/posts/`, left of the list on screens 1280px and wider (on narrower ones above the list, open at first and folded by a button), with post counts. Post pages show the same tree, without tags, left of the post on screens 1280px and wider only, with the post's category marked | `categories` in `screens/posts.md` (a tree, in the order shown; every post needs one, see [writing.md](writing.md#categories-and-tags)). Text in `list`: `filtersLabel` (the button), `categoriesTitle`, `allLabel`, `expandLabel` (the ▸ that folds a category open) |
+| Tag filter | under the categories in the sidebar, tag links on posts | `list.tagsTitle`; the symbol before tags in `tagPrefix` of `screens/posts.md`. Any number of tags, combined with the category; a post must have all of them |
+| Post list filters and pages | `/posts/?category=…&tag=…&tag=…&page=…` | Filtered in the browser, no page per category or tag. `list.perPage` posts per page; the selected category becomes the heading, selected tags are marked in the sidebar (picking one again removes it); result count, no-match text and page numbers in `list` of `screens/posts.md` |
 | Previous/next post | below the post | `post.prevLabel`, `post.nextLabel` in `screens/posts.md` |
 | Post description | under the post title | `post.showDescription` in `screens/posts.md`: `all`, `protected` (protected posts only) or `none`. Search finds the description either way |
 | Protected posts | mark before the title, lock screen in place of the body | `visibility: protected` and `key` per post (`npm run share`). Mark and lock screen text in `protected` of `screens/posts.md` (`mark`, `message`, `placeholder`, `button`, `working`, `error`) |

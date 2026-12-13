@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { site } from './site';
 import { listPostFiles } from './post-files.mjs';
-import { getPage } from './page-config';
+import { getPage, categoryPaths } from './page-config';
 
 // Newest first (on the same date, the higher number first)
 export async function getPosts() {
@@ -15,8 +15,39 @@ export async function getPosts() {
     const list = bad.map((p) => `  - /posts/${p.id}/ (${p.data.title}) tags: [${p.data.tags.join(', ')}]`).join('\n');
     throw new Error(`These posts have no language tag (${names.join(' / ')}) or more than one. Put exactly one in tags:\n${list}`);
   }
+  // Category check: every post's category is a path in categories of screens/posts.md
+  const known = await getCategories();
+  const lost = posts.filter((p) => !known.has(p.data.category));
+  if (lost.length) {
+    const list = lost.map((p) => `  - /posts/${p.id}/ (${p.data.title}) category: ${p.data.category}`).join('\n');
+    throw new Error(`These posts have a category that is not in categories of screens/posts.md:\n${list}\nCategories: ${[...known.keys()].join(', ')}`);
+  }
+  warnTagsRepeatingCategory(posts, known);
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || Number(b.id) - Number(a.id));
 }
+
+// Category path → the names along it (security/ctf → ['Security', 'CTF']), in tree order
+export async function getCategories() {
+  const { categories } = (await getPage('posts')).data;
+  return new Map(categoryPaths(categories).map((c) => [c.path, c.names]));
+}
+
+// A tag that only repeats the post's category (security/ctf + tag ctf) adds nothing: tags are for what cuts across
+// categories. Only a warning, printed once per build. Compared like velog tags (case, spaces, - and _ ignored)
+let warned = false;
+function warnTagsRepeatingCategory(posts: CollectionEntry<'posts'>[], known: Map<string, string[]>) {
+  if (warned) return;
+  warned = true;
+  const key = (t: string) => t.toLowerCase().replace(/[\s_-]+/g, '');
+  for (const p of posts) {
+    const words = new Set([...p.data.category.split('/'), ...(known.get(p.data.category) ?? [])].map(key));
+    const same = p.data.tags.filter((t) => words.has(key(t)));
+    if (same.length) console.warn(`[categories] /posts/${p.id}/: tag ${same.join(', ')} repeats its category ${p.data.category}. Tags are for what cuts across categories.`);
+  }
+}
+
+// The /posts/ list filtered by a tag (tag links on every screen)
+export const tagUrl = (tag: string) => `/posts/?tag=${encodeURIComponent(tag)}`;
 
 export const postUrl = (id: string) => `/posts/${id}/`;
 

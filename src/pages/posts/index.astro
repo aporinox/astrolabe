@@ -1,16 +1,265 @@
 ---
-// Post list (/posts/). Title, description and intro are in screens/posts.md
+// Post list (/posts/): every post, filtered in the browser by one category, any number of tags (a post must have all
+// of them) and a page number, all kept in the address (/posts/?category=security/ctf&tag=python&tag=docker&page=2).
+// Nothing else is built for categories, tags or pages: the page holds all posts and the script below shows the
+// matching ones, list.perPage at a time. The category tree and the tags sit in a sidebar (on narrow screens behind a
+// button). Without JavaScript the sidebar stays hidden and every post is listed.
+// Title, description, intro, the category tree and the list text are in screens/posts.md
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
 import { getPage, headProps } from '../../page-config';
 import { getPosts } from '../../utils';
+import { site } from '../../site';
 const posts = await getPosts();
 const { data, Body } = await getPage('posts');
 const head = headProps(data);
+const { list } = data;
+// What the script needs; < is escaped so no value can close the script element
+const config = JSON.stringify({ categories: data.categories, list, tagPrefix: data.tagPrefix, siteTitle: site.title }).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout {...head}>
-  <h1>{head.title}</h1>
-  {Body && <div class="page-intro"><Body /></div>}
-  <PostList posts={posts} />
+  <div class="posts-page">
+    {posts.length > 0 && (
+      <aside class="sidebar" id="sidebar" hidden>
+        <button type="button" class="sidebar-toggle" aria-expanded="true" aria-controls="sidebar-body">{list.filtersLabel}</button>
+        <div class="sidebar-body open" id="sidebar-body">
+          <nav aria-labelledby="categories-title">
+            <h2 class="sidebar-title" id="categories-title">{list.categoriesTitle}</h2>
+            <ul class="cat-tree"></ul>
+          </nav>
+          <h2 class="sidebar-title">{list.tagsTitle}</h2>
+          <ul class="tag-cloud"></ul>
+        </div>
+      </aside>
+    )}
+    <div class="posts-main">
+      <h1 data-title={head.title}>{head.title}</h1>
+      {Body && <div class="page-intro"><Body /></div>}
+      {posts.length > 0 && (
+        <div class="selection" hidden>
+          <span class="result-count" aria-live="polite"></span>
+        </div>
+      )}
+      <PostList posts={posts} />
+      {posts.length > 0 && <p class="empty no-match" hidden>{list.noMatch}</p>}
+      {posts.length > 0 && <nav class="pagination" aria-label={list.pagesLabel || undefined} hidden></nav>}
+    </div>
+  </div>
+  <script type="application/json" id="posts-config" set:html={config} />
 </BaseLayout>
+
+<script>
+  type Category = { key: string; name: string; children?: Category[] };
+  type Text = Record<'allLabel' | 'expandLabel' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel', string>;
+  type Config = { categories: Category[]; tagPrefix: string; siteTitle: string; list: Text & { perPage: number } };
+  type State = { category: string; tags: string[]; page: number };
+
+  const sidebar = document.getElementById('sidebar');
+  const configEl = document.getElementById('posts-config');
+  if (sidebar && configEl) {
+    const config: Config = JSON.parse(configEl.textContent ?? '{}');
+    const { list: text, tagPrefix } = config;
+    const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+    const items = [...document.querySelectorAll<HTMLLIElement>('.post-list > li')].map((li) => ({
+      li,
+      category: li.dataset.category ?? '',
+      tags: JSON.parse(li.dataset.tags ?? '[]') as string[],
+    }));
+    const toggle = sidebar.querySelector<HTMLButtonElement>('.sidebar-toggle')!;
+    const body = sidebar.querySelector<HTMLElement>('.sidebar-body')!;
+    const tree = sidebar.querySelector('.cat-tree')!;
+    const tagList = sidebar.querySelector('.tag-cloud')!;
+    const heading = document.querySelector<HTMLElement>('.posts-main h1')!;
+    const intro = document.querySelector<HTMLElement>('.posts-main .page-intro');
+    const selection = document.querySelector<HTMLElement>('.selection')!;
+    const count = selection.querySelector('.result-count')!;
+    const noMatch = document.querySelector<HTMLElement>('.no-match')!;
+    const pager = document.querySelector<HTMLElement>('.pagination')!;
+    const baseTitle = document.title;
+
+    // Category path → names along it
+    const names = new Map<string, string[]>();
+    const walk = (list: Category[], path: string, trail: string[]) => {
+      for (const c of list) {
+        const p = path ? `${path}/${c.key}` : c.key;
+        names.set(p, [...trail, c.name]);
+        walk(c.children ?? [], p, [...trail, c.name]);
+      }
+    };
+    walk(config.categories, '', []);
+
+    const inCategory = (postCat: string, cat: string) => !cat || postCat === cat || postCat.startsWith(`${cat}/`);
+    const hasTags = (postTags: string[], tags: string[]) => tags.every((t) => postTags.includes(t));
+
+    const read = (): State => {
+      const q = new URLSearchParams(location.search);
+      return {
+        category: q.get('category') ?? '',
+        tags: [...new Set(q.getAll('tag').filter(Boolean))],
+        page: Math.max(1, Number.parseInt(q.get('page') ?? '1', 10) || 1),
+      };
+    };
+    // The address for a state; page 1 and empty filters are left out
+    const href = (s: State) => {
+      const q = new URLSearchParams();
+      if (s.category) q.set('category', s.category);
+      for (const t of s.tags) q.append('tag', t);
+      if (s.page > 1) q.set('page', String(s.page));
+      const qs = q.toString().replace(/%2F/g, '/');
+      return `${location.pathname}${qs ? `?${qs}` : ''}`;
+    };
+    const link = (label: string, to: string, current = false, n?: number) => {
+      const a = document.createElement('a');
+      a.href = to;
+      a.textContent = label;
+      if (current) a.setAttribute('aria-current', 'true');
+      if (n !== undefined) {
+        const span = document.createElement('span');
+        span.className = 'n';
+        span.textContent = String(n);
+        a.append(' ', span);
+      }
+      return a;
+    };
+
+    // Open categories in the tree: the ancestors of the selected one and the selected one itself, plus any the
+    // visitor folded open
+    const open = new Set<string>();
+    const openPath = (cat: string) => {
+      const parts = cat.split('/').filter(Boolean);
+      for (let i = 1; i <= parts.length; i++) open.add(parts.slice(0, i).join('/'));
+    };
+
+    // keepFolds: a fold button was used, so the visitor's folding stays as it is
+    const render = (keepFolds = false) => {
+      const s = read();
+      if (!keepFolds) openPath(s.category);
+      const byTags = items.filter((i) => hasTags(i.tags, s.tags)); // counted in the category tree
+      const shown = byTags.filter((i) => inCategory(i.category, s.category));
+      const countIn = (p: string) => byTags.filter((i) => inCategory(i.category, p)).length;
+
+      // Category tree. Counts include subcategories; categories with no matching post are hidden unless selected
+      const branch = (list: Category[], parent: string): HTMLUListElement | null => {
+        const ul = document.createElement('ul');
+        for (const c of list) {
+          const p = parent ? `${parent}/${c.key}` : c.key;
+          const n = countIn(p);
+          if (!n && p !== s.category) continue;
+          const li = document.createElement('li');
+          const kids = c.children?.length ? branch(c.children, p) : null;
+          if (kids) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'fold';
+            btn.textContent = open.has(p) ? '▾' : '▸';
+            btn.setAttribute('aria-expanded', String(open.has(p)));
+            if (text.expandLabel) btn.setAttribute('aria-label', fill(text.expandLabel, { name: c.name }));
+            btn.addEventListener('click', () => {
+              if (open.has(p)) open.delete(p);
+              else open.add(p);
+              render(true);
+            });
+            li.append(btn);
+          }
+          li.append(link(c.name, href({ category: p, tags: s.tags, page: 1 }), p === s.category, n));
+          if (kids && open.has(p)) li.append(kids);
+          ul.append(li);
+        }
+        return ul.children.length ? ul : null;
+      };
+      // "All posts" is the root of the tree, with the top categories under it
+      const root = document.createElement('li');
+      root.className = 'root';
+      root.append(link(text.allLabel, href({ category: '', tags: s.tags, page: 1 }), !s.category, byTags.length));
+      const top = branch(config.categories, '');
+      if (top) root.append(top);
+      tree.replaceChildren(root);
+
+      // Tags of the posts shown now (with every selected tag), most used first. A tag's count is what picking it
+      // would leave; selected ones are marked and picking them again removes them
+      const tagCounts = new Map<string, number>();
+      for (const i of shown) for (const t of i.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+      for (const t of s.tags) if (!tagCounts.has(t)) tagCounts.set(t, 0);
+      tagList.replaceChildren(
+        ...[...tagCounts]
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([t, n]) => {
+            const on = s.tags.includes(t);
+            const tags = on ? s.tags.filter((x) => x !== t) : [...s.tags, t];
+            const a = link(`${tagPrefix}${t}`, href({ category: s.category, tags, page: 1 }), on, n);
+            a.className = 'tag';
+            const li = document.createElement('li');
+            li.append(a);
+            return li;
+          }),
+      );
+
+      // Above the list: the selected category as the heading and the number of matching posts (the selected tags
+      // are marked in the sidebar, where picking one again removes it)
+      const catNames = s.category ? (names.get(s.category) ?? [s.category]) : [];
+      heading.textContent = catNames.length ? catNames.join(' › ') : (heading.dataset.title ?? '');
+      const filtered = Boolean(s.category || s.tags.length);
+      if (intro) intro.hidden = filtered;
+      selection.hidden = !filtered;
+      count.textContent = filtered ? fill(shown.length === 1 ? text.countOne : text.countMany, { count: shown.length }) : '';
+      const label = [catNames.join(' › '), s.tags.map((t) => `${tagPrefix}${t}`).join(' ')].filter(Boolean).join(' · ');
+      document.title = filtered ? `${label} | ${config.siteTitle}` : baseTitle;
+
+      // This page of the matching posts
+      const pages = Math.max(1, Math.ceil(shown.length / text.perPage));
+      const page = Math.min(s.page, pages);
+      const visible = new Set(shown.slice((page - 1) * text.perPage, page * text.perPage));
+      for (const i of items) i.li.hidden = !visible.has(i);
+      noMatch.hidden = shown.length > 0;
+
+      // Page numbers: first, last and the two around the current one; … for the gaps
+      pager.replaceChildren();
+      pager.hidden = pages < 2;
+      if (pages > 1) {
+        const to = (p: number) => href({ ...s, page: p });
+        if (page > 1) pager.append(link(text.prevLabel, to(page - 1)));
+        let last = 0;
+        for (let p = 1; p <= pages; p++) {
+          if (p !== 1 && p !== pages && Math.abs(p - page) > 1) continue;
+          if (p - last > 1) {
+            const gap = document.createElement('span');
+            gap.className = 'gap';
+            gap.textContent = '…';
+            pager.append(gap);
+          }
+          const a = link(String(p), to(p));
+          if (text.pageLabel) a.setAttribute('aria-label', fill(text.pageLabel, { page: p }));
+          if (p === page) a.setAttribute('aria-current', 'page');
+          pager.append(a);
+          last = p;
+        }
+        if (page < pages) pager.append(link(text.nextLabel, to(page + 1)));
+      }
+    };
+
+    // Narrow screens: the button folds the sidebar open and closed (wide screens always show it, see global.css)
+    toggle.addEventListener('click', () => {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!isOpen));
+      body.classList.toggle('open', !isOpen);
+    });
+
+    // Links to this page (categories, tags, page numbers, tag links in the list) change the list without a reload
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest?.('a');
+      if (!a || a.target || a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash) return;
+      e.preventDefault();
+      const pageChanged = url.searchParams.get('page') !== new URLSearchParams(location.search).get('page');
+      history.pushState(null, '', url.pathname + url.search);
+      render();
+      if (pageChanged) window.scrollTo({ top: 0 });
+    });
+    window.addEventListener('popstate', () => render());
+    render();
+    sidebar.hidden = false;
+  }
+</script>

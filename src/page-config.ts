@@ -21,6 +21,37 @@ export const pageBase = z.object({
   languages: z.array(z.object({ label: text, href: text, lang: text.default('') })).default([]),
 });
 
+// Category tree (categories in screens/posts.md), in the order shown. key is the part of the path a post writes in
+// category (security/ctf) and the /posts/ filter uses (?category=security/ctf); name is what visitors see.
+// Any depth works; children is optional.
+export type Category = { key: string; name: string; children?: Category[] };
+const category: z.ZodType<Category> = z.lazy(() =>
+  z.object({
+    key: z.string().regex(/^[a-z0-9-]+$/, 'use only lowercase letters, digits and - (it is part of the category path)'),
+    name: text.min(1),
+    children: z.array(category).optional(),
+  }),
+);
+
+// Every category path in tree order (security, security/ctf, ...) with the names along it
+export function categoryPaths(list: Category[], parent: { path: string; names: string[] } = { path: '', names: [] }) {
+  const out: { path: string; names: string[] }[] = [];
+  for (const c of list) {
+    const node = { path: parent.path ? `${parent.path}/${c.key}` : c.key, names: [...parent.names, c.name] };
+    out.push(node, ...categoryPaths(c.children ?? [], node));
+  }
+  return out;
+}
+
+const categories = z
+  .array(category)
+  .min(1, 'add at least one category (every post needs one)')
+  .superRefine((list, ctx) => {
+    const paths = categoryPaths(list).map((c) => c.path);
+    const twice = [...new Set(paths.filter((p, i) => paths.indexOf(p) !== i))];
+    if (twice.length) ctx.addIssue({ code: 'custom', message: `the same key twice under one parent: ${twice.join(', ')}` });
+  });
+
 // Extra fields per screen
 export const pageSchemas = {
   home: pageBase.extend({
@@ -29,6 +60,25 @@ export const pageSchemas = {
   posts: pageBase.extend({
     empty: text,
     langTags: z.record(z.string(), z.string()).refine((r) => Object.keys(r).length > 0, 'add at least one language tag'),
+    // Symbol before every tag name (post list, post page, tag filter)
+    tagPrefix: text,
+    categories,
+    // The sidebar, selected filters, result count and page numbers on /posts/ ({name}, {count}, {page} are filled in)
+    list: z.object({
+      perPage: z.number().int().min(1),
+      filtersLabel: text.min(1),
+      categoriesTitle: text.min(1),
+      allLabel: text.min(1),
+      expandLabel: text,
+      tagsTitle: text.min(1),
+      countOne: text,
+      countMany: text,
+      noMatch: text,
+      pagesLabel: text,
+      pageLabel: text,
+      prevLabel: text.min(1),
+      nextLabel: text.min(1),
+    }),
     post: z.object({
       updatedLabel: text,
       tocTitle: text,
@@ -47,11 +97,6 @@ export const pageSchemas = {
       working: text,
       error: text,
     }),
-  }),
-  tags: pageBase.extend({
-    empty: text,
-    prefix: text,
-    tagPage: z.object({ title: text, description: text, backLabel: text }),
   }),
   search: pageBase.extend({
     devNotice: text,

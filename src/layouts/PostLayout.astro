@@ -7,14 +7,15 @@ import Toc from '../components/Toc.astro';
 import Comments from '../components/Comments.astro';
 import ProtectedLock from '../components/ProtectedLock.astro';
 import LockMark from '../components/LockMark.astro';
-import { formatDate, postUrl, langOf } from '../utils';
+import CategorySidebar from '../components/CategorySidebar.astro';
+import { formatDate, postUrl, tagUrl, langOf } from '../utils';
 import { getPage } from '../page-config';
 
 type Link = { id: string; title: string; lang: string; protected: boolean };
 // cover: this post's thumbnail (ogImage or the cover image in its folder, coverOf in src/utils.ts)
 type Props = CollectionEntry<'posts'>['data'] & { id: string; cover?: ImageMetadata | string; headings: MarkdownHeading[]; prev?: Link; next?: Link };
-const { title, description, pubDate, updatedDate, tags, comments, cover, showCover, headings, prev, next, visibility } = Astro.props;
-const { post: labels, langTags, protected: protectedText } = (await getPage('posts')).data; // screens/posts.md
+const { title, description, pubDate, updatedDate, category, tags, comments, cover, showCover, headings, prev, next, visibility } = Astro.props;
+const { post: labels, langTags, tagPrefix: prefix, protected: protectedText } = (await getPage('posts')).data; // screens/posts.md
 // Protected posts: only the TOC and body are locked, and only in the deployed build (scripts/protect.mjs encrypts
 // what is between the two markers); npm run dev shows them as is
 const isProtected = visibility === 'protected';
@@ -25,7 +26,6 @@ const { mark } = protectedText; // mark before a protected post's title
 const showDescription = !!description && (labels.showDescription === 'all' || (labels.showDescription === 'protected' && isProtected));
 const indexDescription = !!description && !showDescription;
 const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in site.yml)
-const { prefix } = (await getPage('tags')).data; // screens/tags.md
 // Search excerpts: Pagefind joins blocks with a period unless a block already ends in punctuation, so the description
 // and the date and tags line end in the separator from screens/search.md, hidden on the page and from screen readers
 const { excerptSeparator: sep } = (await getPage('search')).data;
@@ -38,6 +38,8 @@ const og =
 ---
 
 <BaseLayout title={title} description={description} ogImage={og} type="article" pubDate={pubDate} updatedDate={updatedDate} tags={tags} lang={lang} noindex={isProtected}>
+  {/* Category tree in the left margin on wide screens; outside the article, so it is not indexed or locked */}
+  <CategorySidebar category={category} />
   <article class="post" data-pagefind-body>
     {/* Search: the result title, also searched. The h1 is left out of the index, so the excerpt under each result does
         not repeat the title and starts with the description */}
@@ -51,7 +53,7 @@ const og =
       <div class="meta">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
-        {tags.map((t) => <Fragment>{' '}<a class="tag" href={`/tags/${t}/`}>{prefix}{t}</a></Fragment>)}
+        {tags.map((t) => <Fragment>{' '}<a class="tag" href={tagUrl(t)}>{prefix}{t}</a></Fragment>)}
         {/* Also on a locked post, where nothing follows in the index: without it Pagefind ends the excerpt in a period */}
         {sep && <span hidden> {sep}</span>}
       </div>
