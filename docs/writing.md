@@ -53,9 +53,9 @@ dropped.
 
 ### Categories and tags
 
-Every post sits in **one category** and can have any number of **tags**. Both filter the post list on `/posts/`,
-from a sidebar left of the list (on screens narrower than 1280px, above it, open at first and folded by a button). Posts show the
-category tree too, with their own category marked, on screens 1280px and wider.
+Every post sits in **one category** and can have any number of **tags**. Both filter the post list on `/posts/`
+from a sidebar: left of the list on screens 1280px and wider, above it on narrower ones (open at first, folded by a
+button). On screens 1280px and wider, posts show the category tree too, with their own category marked.
 
 - **Category**: where the post lives. The categories are a tree you set in `categories` of `screens/posts.md`, in
   the order they are shown. A post writes the path of keys from the top, `category: security/ctf`, and can sit in a

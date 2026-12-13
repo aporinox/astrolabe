@@ -54,12 +54,13 @@ file explains its fields in comments.
 
 ## Guides
 
-- [Writing posts and pages](docs/writing.md): post folders, front matter, images and thumbnails, protected posts, a checklist
-  before publishing, what never to change afterwards, and adding pages (About, CV, other languages)
+- [Writing posts and pages](docs/writing.md): post folders, front matter, categories and tags, images and
+  thumbnails, protected posts, a checklist before publishing, what never to change afterwards, and adding pages
+  (About, CV, other languages)
 - [Settings](docs/settings.md): the content folder, which file holds what, overrides, site features
 - [Setup and publishing](docs/publishing.md): the three repositories, keys and secrets, comments and analytics, the
   publishing routine, renewing keys and tokens
-- [Development](docs/development.md): commands, the example content, code layout, build steps
+- [Development](docs/development.md): commands, the example content and testing with it, code layout, build steps
 
 ## Built with
 

@@ -1,7 +1,7 @@
 # Development
 
-Working on the code: running the site, the scripts, and where things are in this repository. Writing posts and pages is in
-[writing.md](writing.md), every setting file in [settings.md](settings.md), setup and publishing in
+Working on the code: running the site, the scripts, and where things are in this repository. Writing posts and
+pages is in [writing.md](writing.md), every setting file in [settings.md](settings.md), setup and publishing in
 [publishing.md](publishing.md).
 
 Requires Node.js 22.23.4 or later (the minimum for Astro). Run every command in the code folder (`astrolabe`).
@@ -33,8 +33,8 @@ npm run og                       # regenerate the default og image from site.yml
 npm run velog -- --dry-run       # show what the velog sync would change
 ```
 
-All of them read the content folder (see [Content folder location](#content-folder-location)). After changing the content
-schema (`src/content.config.ts`), restart `npm run dev`; it keeps stale data.
+All of them read the content folder (see [Content folder location](#content-folder-location)). After changing the
+content schema (`src/content.config.ts`), restart `npm run dev`; it keeps stale data.
 
 ## Example content
 
@@ -52,6 +52,17 @@ example: they fail if the content folder is missing, so a wrong path can never p
 
 When a schema gains, renames or drops a field, change `example/` in the same change and check that
 `npm run build:example` passes.
+
+### Testing with the example content
+
+The example posts are also the test set: check a change with `npm run dev:example` at desktop and mobile width, in
+light and dark. When a feature is added, add or change example posts and settings so it can be seen there. They
+cover a long description and none, posts with and without a cover, English and Korean posts, a protected post, a
+draft, and several categories with a subcategory and shared tags. Protected posts are unlocked in dev; check the
+lock screen with `npm run build:example` and `npm run preview:example`.
+
+Only what needs a real deploy (link previews, the velog sync) is checked with a few throwaway posts in the real
+content folder, deleted afterwards on the site and on velog.
 
 ## Code layout
 

@@ -79,8 +79,8 @@ repository is public, so its commit messages must never mention posts or persona
 
 Comments are stored in the Discussions of a **public** repository you choose, called the **comments repository**
 here (`repo` in `settings/comments.yml`). It can be the github.io repository or one made only for comments; the
-comments live and die with it. Visitors comment with their GitHub account. Each post gets one discussion, named
-after its address (`/posts/1/`), created on the first comment.
+comments live and die with it. Visitors comment with their GitHub account. Each post gets one discussion, titled
+after its address (`posts/1/` for `/posts/1/`), created on the first comment.
 
 1. Comments repository → Settings → General → Features → tick **Discussions**.
 2. https://github.com/apps/giscus → Install → **Only select repositories** → the comments repository only.
