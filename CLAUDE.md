@@ -1,7 +1,14 @@
 # Development guidelines
 
-Rules for working on Astrolabe. Read this before making changes, and add new project rules here
-(keep each rule short, with the reason). Personal and owner-specific rules live in the private content repository:
+Rules for working on Astrolabe. Re-read this file and the one imported below before every task, not from memory of
+an earlier read (they change during sessions). Add new project rules here (keep each rule short, with the reason).
+Anything personal or not meant to be public (working rules with the owner, plans, history, local setup) lives in the
+private content repository: its `CLAUDE.md`, imported here, and `HISTORY.md` (background of past decisions, read when
+needed). Each rule is kept in one of the two files, never both. Claude's own notes also go there, not in Claude's
+memory folder.
+
+`docs/` and the READMEs are written for people. Work from the two `CLAUDE.md` files, and open `docs/` when the work
+needs it (how to run, build or deploy).
 
 @../astrolabe-content/CLAUDE.md
 
@@ -13,7 +20,7 @@ Rules for working on Astrolabe. Read this before making changes, and add new pro
   through it: the `@content` alias for imports and `import.meta.glob`, `contentUrl()` for Astro loaders (file URLs,
   so Windows paths are not read as URL schemes), `content()` in Node scripts. Never hardcode a content path.
 - Nothing personal goes into this repository: no post text, no About/CV text, no personal details, not even in
-  commit messages. The commit history was filtered to remove all content before it was made public.
+  commit messages.
 
 ## Example content (`example/`)
 
@@ -21,6 +28,8 @@ Rules for working on Astrolabe. Read this before making changes, and add new pro
   `build:example`, `preview:example`, `og:example` via `scripts/example.mjs`).
 - Keep it in step with the code: when a schema gains, renames or drops a field, or a new content file is needed, change
   `example/` in the same change and check that `npm run build:example` passes.
+- When a feature is finished, make `example/` show it well enough to check it (see "Testing a feature with the
+  example content" below).
 - Never fall back to `example/` when the real content folder is missing; a wrong deploy path would publish the example.
 - Nothing personal and nothing copied from the private content repository goes in. The example text and its comments
   are in English, like the rest of this repository (see Language below).
@@ -44,11 +53,11 @@ The site must be editable without touching code.
 
 - `docs/writing.md`, `docs/settings.md`, `docs/publishing.md` and `docs/development.md` are the guides for anyone
   running Astrolabe. They are the main copy: a change to how posts, settings, deploys, commands or the code layout
-  work updates them in the same change.
+  work updates them in the same change. When a large feature is finished, check that the guides, the README and the
+  content repository's `README.md` all describe it.
 - The README only introduces the project: what it is, the features, how to try the example, links to the guides.
   Details go in the guides, never in both.
-- The content repository's `README.md` and `OPERATIONS.md` (Korean) keep only what is specific to this site (its
-  language tags, local folders, its own routine) and link to the guides, so the same text is not kept twice.
+- Never type tokens or secrets anywhere; whoever runs the site sets GitHub Secrets themselves.
 - Nothing personal in the guides: no real keys, tags, analytics codes or local paths; use made-up examples.
 
 ## Language
@@ -58,7 +67,7 @@ script and workflow output, the README and the guides.
 
 - Korean stays where it is the subject, not the language: an example of Korean output (`ko-KR` dates), a Korean
   label in a settings example, character ranges for Hangul, Korean sample content in `example/`.
-- The private content folder stays Korean (its field comments, `README.md`, `OPERATIONS.md`).
+- The private content folder stays Korean (its field comments, `README.md`).
 
 ## Naming
 
@@ -166,21 +175,25 @@ velog has no official API; `scripts/velog.mjs` calls the GraphQL the web editor 
 - Deleting a post on the site does not delete it on velog; that is done by hand.
 - The velog thumbnail is read from the deployed page's `og:image`, so the sync must run after deploy.
 
-## Testing a feature with sample posts
+## Testing a feature with the example content
 
-When a change affects how posts look (list, previews, velog), test with throwaway posts in the content folder:
+When a change affects how posts look or work (list, filters, post page, protected posts), test it with the example
+content, not with throwaway posts in the real content folder:
 
-1. Make about 5–8 sample posts that cover the cases: long description, no description, with and without `cover.png`
-   (also cover + long description, cover + no description), an English post, unusual tags (e.g. `ctf`),
-   and a protected post when the change touches protected posts.
-   Each needs exactly one language tag, a key of `langTags` in `screens/posts.md` (the example content uses
-   `lang-korean` / `lang-english`), and a `category` from `categories` there. Spread them over several categories
-   (and a subcategory) when the change touches the post list.
+1. Make the posts in `example/posts/` cover the cases, adding or changing posts as needed (as many as the feature
+   needs): long description, no description, with and without `cover.png` (also cover + long description, cover + no
+   description), an English post, unusual tags (e.g. `ctf`), a protected post when the change touches protected
+   posts, and several categories (with a subcategory) when it touches the post list.
+   Each needs exactly one language tag, a key of `langTags` in `screens/posts.md` (`lang-korean` / `lang-english`),
+   and a `category` from `categories` there.
    Titles and descriptions do not end in a period (periods inside are fine): Pagefind adds periods of its own in
-   search excerpts, and a sample's closing period is hard to tell apart from those.
-2. Check the site with `npm run dev`: post list and post page, desktop and mobile width, light and dark.
+   search excerpts, and a closing period is hard to tell apart from those.
+   These posts stay: they are part of the example.
+2. Check the site with `npm run dev:example`: post list and post page, desktop and mobile width, light and dark.
    After changing the content schema (`src/content.config.ts`), restart the dev server; it keeps stale data.
-   Protected posts are unlocked in dev; check the lock screen with `npm run build` and `npm run preview`.
-3. If needed, commit and run "Publish" (it syncs velog once), run "Sync to velog" once more to check it is idempotent,
-   then check link previews and velog.
-4. Delete the sample posts afterwards (`posts/` should hold only real posts), and delete them on velog too.
+   Protected posts are unlocked in dev; check the lock screen with `npm run build:example` and
+   `npm run preview:example`.
+3. Only what needs a real deploy (link previews, the velog sync) needs the real content folder: add a few throwaway
+   posts there, commit and run "Publish" (it syncs velog once), run "Sync to velog" once more to check it is
+   idempotent, then check link previews and velog. Afterwards delete those posts (`posts/` holds only real posts)
+   and delete them on velog too.
