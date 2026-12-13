@@ -4,8 +4,9 @@ Rules for working on Astrolabe. Re-read this file and the one imported below bef
 an earlier read (they change during sessions). Add new project rules here (keep each rule short, with the reason).
 Anything personal or not meant to be public (working rules with the owner, plans, history, local setup) lives in the
 private content repository: its `CLAUDE.md`, imported here, and `HISTORY.md` (background of past decisions, read when
-needed). Each rule is kept in one of the two files, never both. Claude's own notes also go there, not in Claude's
-memory folder.
+needed). Each rule is kept in one of the two files, never both. These files hold only what the project keeps using;
+notes that change all the time (where work stands, what is uncommitted) go in Claude's memory, not in a file to
+commit.
 
 `docs/` and the READMEs are written for people. Work from the two `CLAUDE.md` files, and open `docs/` when the work
 needs it (how to run, build or deploy).
