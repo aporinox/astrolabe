@@ -1,7 +1,7 @@
 // Reads and validates the page settings: pages/<folder>/page.yml holds a page's settings and short text (labels,
 // buttons, messages); the .md files next to it hold only the body (no front matter).
 // The fields shared by every page (title, description, tabTitle, ogImage) use the site.yml value when ''.
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { z } from 'astro/zod';
 import { load, site } from './site';
 
@@ -204,7 +204,8 @@ const hrefOf = (folder: string, file: string) => `/${`${folder}/${file.replace(/
 export async function getPage<N extends Name | (string & {})>(name: N) {
   const folder = name.split('/')[0];
   const settings = await settingsOf(folder);
-  const entry = await getEntry('pages', name);
+  // Looked up in the list, not with getEntry, which warns when a built-in page has no body
+  const entry = (await getCollection('pages')).find((p) => p.id === name);
   if (!entry && !(folder in BUILT_IN)) throw new Error(`The body of page /${name}/ is missing.`);
   const file = entry ? fileOf(entry) : 'index.md';
   let page;
