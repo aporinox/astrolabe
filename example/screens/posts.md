@@ -32,7 +32,7 @@ tagPrefix: '#'                 # Symbol before every tag name (post list, post p
 #   key       part of the path (lowercase letters, digits, -). Changing it changes the path in every post
 #   name      shown to visitors
 #   children  subcategories (optional). A category with subcategories shows all their posts
-# Categories with no posts are not shown. npm run new puts the first last-level one into a new post (guides/writing).
+# Categories with no posts are shown too, with 0. npm run new puts the first last-level one into a new post (guides/writing).
 # Any depth works; this example goes three levels deep (Guides > Features > Privacy).
 categories:
   - key: guides
@@ -49,7 +49,7 @@ categories:
             name: Search
   - key: notes
     name: Notes
-  - key: projects             # No posts yet, so it is hidden in the sidebar
+  - key: projects             # No posts yet, so it shows 0 in the sidebar
     name: Projects
 
 # Sidebar, selected filters and page numbers on /posts/. {name}, {count} and {page} are filled in
@@ -60,7 +60,9 @@ list:
   allLabel: All posts          # First item of the category tree: every post
   expandLabel: 'Subcategories of {name}'  # Read by screen readers on the ▸ that folds a category open
   tagsTitle: Tags              # Heading of the tag list in the sidebar
-  countOne: '{count} post'     # Number of matching posts, above the list when something is selected
+  moreTags: 'More tags ({count})'  # Button under the tags that folds out the ones that would leave no posts
+  lessTags: Fewer tags         # The same button once they are shown
+  countOne: '{count} post'     # Number of matching posts (all posts when nothing is selected), above the list
   countMany: '{count} posts'
   noMatch: No posts match these filters.  # When the filters match nothing
   pagesLabel: Pages            # Name of the page numbers, read by screen readers

@@ -72,6 +72,9 @@ export const pageSchemas = {
       allLabel: text.min(1),
       expandLabel: text,
       tagsTitle: text.min(1),
+      // The button that folds out the tags that would leave no posts ({count} = how many), and folds them back
+      moreTags: text.min(1),
+      lessTags: text.min(1),
       countOne: text,
       countMany: text,
       noMatch: text,

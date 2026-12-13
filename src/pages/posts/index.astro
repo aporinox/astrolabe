@@ -51,7 +51,7 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
 
 <script>
   type Category = { key: string; name: string; children?: Category[] };
-  type Text = Record<'allLabel' | 'expandLabel' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel', string>;
+  type Text = Record<'allLabel' | 'expandLabel' | 'moreTags' | 'lessTags' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel', string>;
   type Config = { categories: Category[]; tagPrefix: string; siteTitle: string; list: Text & { perPage: number } };
   type State = { category: string; tags: string[]; page: number };
 
@@ -70,6 +70,10 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
     const body = sidebar.querySelector<HTMLElement>('.sidebar-body')!;
     const tree = sidebar.querySelector('.cat-tree')!;
     const tagList = sidebar.querySelector('.tag-cloud')!;
+    // Every tag, most used overall first (ties by name): the fixed order of the tag list
+    const tagTotals = new Map<string, number>();
+    for (const i of items) for (const t of i.tags) tagTotals.set(t, (tagTotals.get(t) ?? 0) + 1);
+    const allTags = [...tagTotals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
     const heading = document.querySelector<HTMLElement>('.posts-main h1')!;
     const intro = document.querySelector<HTMLElement>('.posts-main .page-intro');
     const selection = document.querySelector<HTMLElement>('.selection')!;
@@ -131,6 +135,9 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       for (let i = 1; i <= parts.length; i++) open.add(parts.slice(0, i).join('/'));
     };
 
+    // Whether the tags that would leave no posts are shown (the "more" button)
+    let tagsOpen = false;
+
     // keepFolds: a fold button was used, so the visitor's folding stays as it is
     const render = (keepFolds = false) => {
       const s = read();
@@ -139,13 +146,13 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       const shown = byTags.filter((i) => inCategory(i.category, s.category));
       const countIn = (p: string) => byTags.filter((i) => inCategory(i.category, p)).length;
 
-      // Category tree. Counts include subcategories; categories with no matching post are hidden unless selected
+      // Category tree: a fixed map, so every category is shown, dimmed with 0 when no post matches; counts include
+      // subcategories
       const branch = (list: Category[], parent: string): HTMLUListElement | null => {
         const ul = document.createElement('ul');
         for (const c of list) {
           const p = parent ? `${parent}/${c.key}` : c.key;
           const n = countIn(p);
-          if (!n && p !== s.category) continue;
           const li = document.createElement('li');
           const kids = c.children?.length ? branch(c.children, p) : null;
           if (kids) {
@@ -162,7 +169,9 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
             });
             li.append(btn);
           }
-          li.append(link(c.name, href({ category: p, tags: s.tags, page: 1 }), p === s.category, n));
+          const a = link(c.name, href({ category: p, tags: s.tags, page: 1 }), p === s.category, n);
+          if (!n) a.classList.add('empty');
+          li.append(a);
           if (kids && open.has(p)) li.append(kids);
           ul.append(li);
         }
@@ -176,33 +185,50 @@ const config = JSON.stringify({ categories: data.categories, list, tagPrefix: da
       if (top) root.append(top);
       tree.replaceChildren(root);
 
-      // Tags of the posts shown now (with every selected tag), most used first. A tag's count is what picking it
-      // would leave; selected ones are marked and picking them again removes them
+      // Tags, most used overall first. A tag's count is what picking it would leave. Tags that leave posts (and the
+      // selected ones, marked; picking them again removes them) come first; the rest, dimmed with 0, are folded
+      // behind a "more" button, which stays open or closed while filtering
       const tagCounts = new Map<string, number>();
       for (const i of shown) for (const t of i.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
-      for (const t of s.tags) if (!tagCounts.has(t)) tagCounts.set(t, 0);
-      tagList.replaceChildren(
-        ...[...tagCounts]
-          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-          .map(([t, n]) => {
-            const on = s.tags.includes(t);
-            const tags = on ? s.tags.filter((x) => x !== t) : [...s.tags, t];
-            const a = link(`${tagPrefix}${t}`, href({ category: s.category, tags, page: 1 }), on, n);
-            a.className = 'tag';
-            const li = document.createElement('li');
-            li.append(a);
-            return li;
-          }),
-      );
+      const tagOrder = [...allTags, ...s.tags.filter((t) => !allTags.includes(t))];
+      const useful = (t: string) => tagCounts.has(t) || s.tags.includes(t);
+      const tagItem = (t: string) => {
+        const n = tagCounts.get(t) ?? 0;
+        const on = s.tags.includes(t);
+        const tags = on ? s.tags.filter((x) => x !== t) : [...s.tags, t];
+        const a = link(`${tagPrefix}${t}`, href({ category: s.category, tags, page: 1 }), on, n);
+        a.className = n ? 'tag' : 'tag empty';
+        const li = document.createElement('li');
+        li.append(a);
+        return li;
+      };
+      const rest = tagOrder.filter((t) => !useful(t));
+      const tagItems = tagOrder.filter(useful).map(tagItem);
+      if (rest.length) {
+        if (tagsOpen) tagItems.push(...rest.map(tagItem));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'more-tags';
+        btn.textContent = tagsOpen ? text.lessTags : fill(text.moreTags, { count: rest.length });
+        btn.setAttribute('aria-expanded', String(tagsOpen));
+        btn.addEventListener('click', () => {
+          tagsOpen = !tagsOpen;
+          render(true);
+        });
+        const li = document.createElement('li');
+        li.append(btn);
+        tagItems.push(li);
+      }
+      tagList.replaceChildren(...tagItems);
 
-      // Above the list: the selected category as the heading and the number of matching posts (the selected tags
-      // are marked in the sidebar, where picking one again removes it)
+      // Above the list: the selected category as the heading, and the number of matching posts (all posts when
+      // nothing is selected; the selected tags are marked in the sidebar, where picking one again removes it)
       const catNames = s.category ? (names.get(s.category) ?? [s.category]) : [];
       heading.textContent = catNames.length ? catNames.join(' › ') : (heading.dataset.title ?? '');
       const filtered = Boolean(s.category || s.tags.length);
       if (intro) intro.hidden = filtered;
-      selection.hidden = !filtered;
-      count.textContent = filtered ? fill(shown.length === 1 ? text.countOne : text.countMany, { count: shown.length }) : '';
+      selection.hidden = false; // hidden until the script fills it in
+      count.textContent = fill(shown.length === 1 ? text.countOne : text.countMany, { count: shown.length });
       const label = [catNames.join(' › '), s.tags.map((t) => `${tagPrefix}${t}`).join(' ')].filter(Boolean).join(' · ');
       document.title = filtered ? `${label} | ${config.siteTitle}` : baseTitle;
 

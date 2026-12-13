@@ -110,8 +110,11 @@ script and workflow output, the README and the guides.
   encoding problems (`C#`). There is no `/tags/` screen. Every post has exactly one `category` (a path in
   `categories` of `screens/posts.md`; missing or unknown fails the build), and only in the last level, like Naver
   blog: a category with subcategories holds no posts of its own and fails the build; a tag that repeats its category only
-  warns. Category counts include subcategories; empty categories are hidden. One category and any number of tags,
-  all required (AND); a picked tag is marked in the sidebar and picking it again removes it (no ✕ chips).
+  warns. Category counts include subcategories; categories are a fixed map, so every one is shown, dimmed with 0
+  when it has no post (matching the picked tags), like Naver blog. Tags: most used overall first; those that leave posts
+  (and the picked ones) come first, the rest are folded behind a "more" button (`moreTags`/`lessTags`) and dimmed
+  with 0 when shown. The post count shows above the list always, all posts when nothing is picked. One category and
+  any number of tags, all required (AND); a picked tag is marked in the sidebar and picking it again removes it (no ✕ chips).
   Accepted: filtered addresses share the link preview of `/posts/` and are not indexed on their own. velog gets no
   categories.
   - The filters sit in a sidebar like Naver blog's: "All posts" is the root of the category tree, top categories

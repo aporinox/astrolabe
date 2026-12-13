@@ -159,6 +159,9 @@ h1, h2, h3 { line-height: 1.35; }
 .cat-tree a:hover { color: var(--accent); text-decoration: none; }
 .cat-tree a[aria-current], .cat-tree > li.root > a[aria-current] { color: var(--accent); font-weight: 600; }
 .cat-tree .n, .tag .n { font-size: 0.8em; opacity: 0.7; }
+.cat-tree a.empty:not([aria-current]), .tag.empty:not([aria-current]) { opacity: 0.55; } /* no (matching) posts */
+.more-tags { padding: 2px 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.more-tags:hover { color: var(--accent); }
 .cat-tree .fold { position: absolute; left: 0; top: 0; width: 16px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8em; line-height: 1.9; cursor: pointer; }
 .cat-tree .fold:hover { color: var(--accent); }
 .tag[aria-current] { color: var(--accent); border-color: var(--accent); }
