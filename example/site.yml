@@ -1,9 +1,10 @@
 # Example content for Astrolabe. Copy this folder to start your own content folder.
 #
 # Values used on every page live here.
-#   - Text for one built-in screen    → screens/<screen>.md (home, posts, search, 404)
-#   - Pages such as About or CV       → pages/<folder>/index.md (other languages: pages/<folder>/<lang>.md)
-#   - Features that are not a screen  → settings/<feature>.yml (RSS, robots, comments, analytics, velog, search engines)
+#   - Settings and text for one page  → pages/<folder>/page.yml, its body in pages/<folder>/index.md
+#                                       (built-in pages: home, posts, search, 404; others such as About or CV
+#                                       become /<folder>/, other languages pages/<folder>/<lang>.md)
+#   - Features that are not a page    → settings/<feature>.yml (RSS, robots, comments, analytics, velog, search engines)
 # The "Basics" below can be overridden by a field of the same name in a page or settings file.
 # Where that field is '' (empty), the value here is used.
 #
@@ -13,10 +14,10 @@
 # ── Basics ───────────────────────────────────────────────
 url: https://example.com              # Site address (used for links in previews, RSS, sitemap)
 title: Astrolabe Example              # Site name (next to the logo, and after page titles in the browser tab)
-description: An example site that shows what Astrolabe can do.  # Default description for posts and screens without one (search results, link previews), RSS description, home intro
+description: An example site that shows what Astrolabe can do.  # Default description for posts and pages without one (search results, link previews), RSS description, home intro
 author: Example Author                # Author name (structured data for search engines)
 authorUrl: https://example.com/about/ # Link for the author
-locale: en-US                         # UI language and date format (e.g. en-US, ko-KR). A post's language comes from its language tag (langTags in screens/posts.md)
+locale: en-US                         # UI language and date format (e.g. en-US, ko-KR). A post's language comes from its language tag (langTags in pages/posts/page.yml)
 
 # Paths of files in static/. Update these if you rename the files.
 favicon: /favicon.svg                 # Browser tab icon and header logo

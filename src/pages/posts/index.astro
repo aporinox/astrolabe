@@ -4,7 +4,7 @@
 // Nothing else is built for categories, tags or pages: the page holds all posts and the script below shows the
 // matching ones, list.perPage at a time. The category tree and the tags sit in a sidebar (on narrow screens a box
 // that a small button on the right of the Categories title folds). Without JavaScript the sidebar stays hidden and every post is listed.
-// Title, description, intro, the category tree and the list text are in screens/posts.md
+// Title, description, the category tree and the list text are in pages/posts/page.yml (the intro in index.md)
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
 import { getPage, headProps } from '../../page-config';

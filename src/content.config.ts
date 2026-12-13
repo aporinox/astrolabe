@@ -26,7 +26,7 @@ const posts = defineCollection({
     description: z.string().default(''),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    // The post's category: a path of keys in categories of screens/posts.md, e.g. security/ctf (required; a path
+    // The post's category: a path of keys in categories of pages/posts/page.yml, e.g. security/ctf (required; a path
     // that is not in the tree fails the build, checked in getPosts in src/utils.ts)
     category: z.string().min(1),
     tags: z.array(z.string()).default([]),
@@ -54,23 +54,19 @@ const posts = defineCollection({
   }),
 });
 
-// Screen settings: screens/<name>.md (home, posts, tags, search, 404), the settings and text of that screen.
-const screens = defineCollection({
-  loader: glob({ base: contentUrl('screens'), pattern: '*.{md,mdx}' }),
-  schema: z.looseObject({}),
-});
-
-// Pages: pages/<folder>/index.md → /<folder>/, pages/<folder>/<name>.md → /<folder>/<name>/
-//   e.g. about/index.md → /about/, about/ko.md → /about/ko/
-// One folder per page, like posts. Files directly in pages/ do not become pages.
-// Fields are checked in src/page-config.ts.
+// Page bodies: pages/<folder>/index.md → /<folder>/, pages/<folder>/<name>.md → /<folder>/<name>/
+//   e.g. about/index.md → /about/, about/ko.md → /about/ko/. Built-in pages (home, posts, search, 404) have only an
+//   optional index.md. One folder per page, like posts; files directly in pages/ are not read.
+// The settings are in pages/<folder>/page.yml (read and checked in src/page-config.ts), so a body has no front matter.
 const pages = defineCollection({
   loader: glob({
     base: contentUrl('pages'),
     pattern: '*/**/*.{md,mdx}',
     generateId: ({ entry }) => entry.replace(/\.mdx?$/, '').replace(/\/index$/, ''),
   }),
-  schema: z.looseObject({}),
+  schema: z.looseObject({}).refine((d) => Object.keys(d).length === 0, {
+    message: 'a page body has no front matter: move these values to page.yml in the same folder',
+  }),
 });
 
-export const collections = { posts, screens, pages };
+export const collections = { posts, pages };

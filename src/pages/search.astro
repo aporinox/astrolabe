@@ -2,13 +2,13 @@
 // Site search (Pagefind). npm run build creates the index in dist/pagefind/.
 // Only posts are searched (the article with data-pagefind-body: title, description, tags, body); protected bodies are
 // encrypted and left out. No filter panel (posts set no data-pagefind-filter) and no clear button (hidden in
-// global.css). Title, description and notice are in screens/search.md
+// global.css). Title and description are in pages/search/page.yml, the notice in index.md
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPage, headProps } from '../page-config';
 const dev = import.meta.env.DEV;
 const { data, Body } = await getPage('search');
 const head = headProps(data);
-// Search box text (ui in screens/search.md). Empty entries are left out, so Pagefind's defaults show
+// Search box text (ui in pages/search/page.yml). Empty entries are left out, so Pagefind's defaults show
 const u = data.ui;
 const translations = Object.fromEntries(
   [

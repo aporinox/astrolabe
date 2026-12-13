@@ -17,4 +17,4 @@ Real titles are often longer than samples. This post is here so a layout change 
 
 ## A second heading
 
-Two headings are enough for a table of contents (`tocMin` in `screens/posts.md`).
+Two headings are enough for a table of contents (`tocMin` in `pages/posts/page.yml`).

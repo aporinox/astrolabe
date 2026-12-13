@@ -12,21 +12,24 @@ in [development.md](development.md#content-folder-location)). Inside it:
 ```
 site.yml                 shared by every page: address, site name, description, locale, icon, preview image,
                          header (menu, buttons), footer (text, links), PC/mobile button, language switch, code copy
-pages/                   pages, one folder per page
-  <folder>/index.md      /<folder>/ (add it to header.menu in site.yml to show it in the menu)
+pages/                   every page, one folder each: page.yml = settings and short text (labels, buttons,
+                         messages), .md files = the body only (no front matter)
+  home/                  /            big title, recent posts; index.md = intro (none = site description)
+  posts/                 /posts/      list title, description, empty-list text, language tags, tag prefix,
+                                      categories, filter and page-number text, post page text
+                                      (table of contents, previous/next, updated date, protected-post lock screen);
+                                      index.md = text under the list title (the posts themselves are in posts/)
+  search/                /search/     title, description, preview notice, search box text (empty = default);
+                                      index.md = text under the title
+  404/                   unknown addresses; index.md = the text shown
+  <folder>/page.yml      any other folder is a page of its own, /<folder>/ (e.g. about/, cv/; add it to
+  <folder>/index.md      header.menu in site.yml to show it in the menu)
   <folder>/<file>.md     /<folder>/<file>/ (e.g. about/ko.md → /about/ko/, another language version)
 posts/                   posts, one folder per post
   001-<memo>/index.md    a post (the number is the address: /posts/1/)
   001-<memo>/cover.png   thumbnail (link preview, post list, top of the post, velog)
   001-<memo>/photo.png   an image used by that post
-screens/                 built-in screens, one file each (front matter = settings and text, body = text below the title)
-  home.md                /            big title, intro (empty = site description), recent posts
-  posts.md               /posts/      list title, description, empty-list text, language tags, tag prefix,
-                                      categories, filter and page-number text, post page text
-                                      (table of contents, previous/next, updated date, protected-post lock screen)
-  search.md              /search/     title, description, preview notice, search box text (empty = default)
-  404.md                 unknown addresses
-settings/                features that are not screens, one file each
+settings/                features that are not pages, one file each
   rss.yml                /rss.xml     feed name, description, post count, full content
   robots.yml             /robots.txt  blocked addresses, sitemap line
   comments.yml           giscus values, comment language, comment box position
@@ -45,14 +48,14 @@ How to add posts and pages, and the rules for their folders, are in [writing.md]
 | What | Where |
 |---|---|
 | Values shared by every page | `site.yml` |
-| Title and text of one screen | front matter of `screens/<screen>.md` |
-| Pages such as About or CV | `pages/<folder>/index.md` (other languages: `pages/<folder>/<lang>.md`) |
-| Features that are not screens (feed, robots, outside services) | `settings/<feature>.yml` |
+| Settings and short text of one page (built-in or not) | `pages/<folder>/page.yml` |
+| The body of a page (About, CV, the home intro, ...) | `pages/<folder>/index.md` (other languages: `pages/<folder>/<lang>.md`) |
+| Features that are not pages (feed, robots, outside services) | `settings/<feature>.yml` |
 
 **Language**: UI text and dates follow `locale` in `site.yml`. A post's language comes from its **language tag**
-(`langTags` in `screens/posts.md`): every post needs exactly one (otherwise the build fails), and it sets the language
+(`langTags` in `pages/posts/page.yml`): every post needs exactly one (otherwise the build fails), and it sets the language
 search engines and screen readers are told. Language tags go to velog like other tags. A page can be written in
-several languages: link the versions with `languages` in front matter, and give each its `lang`; the `lang` values
+several languages: list the versions with `languages` in its `page.yml`, each with its `lang`; the `lang` values
 tell search engines the pages are translations of each other (hreflang).
 
 **Overrides**: the basic values in `site.yml` can be overridden by a field of the same name in other files. `''`
@@ -60,7 +63,7 @@ tell search engines the pages are translations of each other (hreflang).
 
 | File | Fields that can override |
 |---|---|
-| `screens/*.md`, `pages/*/*.md` | `title` (screen title), `description`, `tabTitle` (the whole tab title), `ogImage`, `lang` (body language) |
+| `pages/*/page.yml` | `title` (page title), `description`, `tabTitle` (the whole tab title), `ogImage`; for one file of a page, `files` (e.g. a Korean title for `ko.md`) |
 | a post (`posts/*/index.md`) | `ogImage` (a thumbnail other than the post folder's `cover.png`) |
 | `settings/rss.yml` | `url`, `title`, `description`, `locale` |
 | `settings/robots.yml` | `url` (sitemap address) |
@@ -76,14 +79,14 @@ A missing or wrong value fails the build with **the file and the field name**.
 | Light/dark theme | sun/moon switch, top right | Follows the device first, then remembers the choice. Button names in `header` of `site.yml` (`themeLabel` = read by screen readers, `themeTitle` = tooltip on hover, empty = none) |
 | Header bar | top of every page | Hides when scrolling down, shows when scrolling up. Menu in `header.menu` of `site.yml` |
 | PC/mobile view | button at the bottom (phones only) | `view` in `site.yml` |
-| Search | magnifier → `/search/` | `screens/search.md`. Searches the title, description, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui`; `excerptSeparator` is the mark between the description, date and tags, and body in the text under each result. No tag filter and no clear button |
-| Table of contents | above the post in a box folded by a small button on the right of its title, open at first (fixed on the right on wide screens) | `post.tocTitle`, `post.tocMin` (0 = off) in `screens/posts.md` |
-| Categories | tree under "All posts" in the sidebar of `/posts/`, left of the list on screens 1280px and wider, 220px to 280px wide as the margin allows (on narrower ones in a box above the list, open at first, folded by a small button at the right end of the Categories title row), with post counts (every category is shown; while tags are selected the count reads `matching / all`, and a category with no matching posts is dimmed). Every post also shows its category path above its title (`Posts › Study › Algorithms`, starting with the `/posts/` title; each level a link). The RSS feed lists the category path and the tags of each post | `categories` in `screens/posts.md` (a tree, in the order shown; every post needs one from the last level, see [writing.md](writing.md#categories-and-tags)). Text in `list`: `filtersLabel` (the title of the folded box and the screen-reader name of that button), `unknownCategory` (a notice above the list when a link names a category that does not exist, for example after a rename; posts of every category are shown), `categoriesTitle`, `allLabel`, `expandLabel` (the ▸ that folds a category open) |
-| Tag filter | under the categories in the sidebar, tag links on posts | `list.tagsTitle`; while something is selected a tag's count reads `posts left if picked / all its posts`, dimmed when nothing would be left; `list.tagLinesNarrow` lines of tags show at first above the list (`list.tagLinesWide` in the wide sidebar) and `list.moreTags` / `list.lessTags` name the button that folds out the rest. Selected tags also show as ✕ chips above the list (`list.removeLabel`, read by screen readers), with a link that removes them all when two or more are selected (`list.clearLabel`); the symbol before tags in `tagPrefix` of `screens/posts.md`. Any number of tags, combined with the category; a post must have all of them. Most used first, tags that leave posts before the others (dimmed); picked tags always show. A tag that does not exist is left out with a notice (`list.unknownTag`) |
-| Post list filters and pages | `/posts/?category=…&tag=…&tag=…&page=…` | Filtered in the browser, no page per category or tag. `list.perPage` posts per page; the selected category becomes the heading and the tab title starts with the screen title (`Posts › Study · #python | site name`, so a category named like another page is not mistaken for it), selected tags are marked in the sidebar (picking one again removes it); the number of posts (all of them when nothing is selected), no-match text and page numbers in `list` of `screens/posts.md` |
-| Previous/next post | below the post | `post.prevLabel`, `post.nextLabel` in `screens/posts.md` |
-| Post description | under the post title | `post.showDescription` in `screens/posts.md`: `all`, `protected` (protected posts only) or `none`. Search finds the description either way |
-| Protected posts | mark before the title, lock screen in place of the body | `visibility: protected` and `key` per post (`npm run share`). Mark and lock screen text in `protected` of `screens/posts.md` (`mark`, `message`, `placeholder`, `button`, `working`, `error`) |
+| Search | magnifier → `/search/` | `pages/search/page.yml`. Searches the title, description, tags and body of posts (protected posts without the body); pages such as About are not included. Search box text in `ui`; `excerptSeparator` is the mark between the description, date and tags, and body in the text under each result. No tag filter and no clear button |
+| Table of contents | above the post in a box folded by a small button on the right of its title, open at first (fixed on the right on wide screens) | `post.tocTitle`, `post.tocMin` (0 = off) in `pages/posts/page.yml` |
+| Categories | tree under "All posts" in the sidebar of `/posts/`, left of the list on screens 1280px and wider, 220px to 280px wide as the margin allows (on narrower ones in a box above the list, open at first, folded by a small button at the right end of the Categories title row), with post counts (every category is shown; while tags are selected the count reads `matching / all`, and a category with no matching posts is dimmed). Every post also shows its category path above its title (`Posts › Study › Algorithms`, starting with the `/posts/` title; each level a link). The RSS feed lists the category path and the tags of each post | `categories` in `pages/posts/page.yml` (a tree, in the order shown; every post needs one from the last level, see [writing.md](writing.md#categories-and-tags)). Text in `list`: `filtersLabel` (the title of the folded box and the screen-reader name of that button), `unknownCategory` (a notice above the list when a link names a category that does not exist, for example after a rename; posts of every category are shown), `categoriesTitle`, `allLabel`, `expandLabel` (the ▸ that folds a category open) |
+| Tag filter | under the categories in the sidebar, tag links on posts | `list.tagsTitle`; while something is selected a tag's count reads `posts left if picked / all its posts`, dimmed when nothing would be left; `list.tagLinesNarrow` lines of tags show at first above the list (`list.tagLinesWide` in the wide sidebar) and `list.moreTags` / `list.lessTags` name the button that folds out the rest. Selected tags also show as ✕ chips above the list (`list.removeLabel`, read by screen readers), with a link that removes them all when two or more are selected (`list.clearLabel`); the symbol before tags in `tagPrefix` of `pages/posts/page.yml`. Any number of tags, combined with the category; a post must have all of them. Most used first, tags that leave posts before the others (dimmed); picked tags always show. A tag that does not exist is left out with a notice (`list.unknownTag`) |
+| Post list filters and pages | `/posts/?category=…&tag=…&tag=…&page=…` | Filtered in the browser, no page per category or tag. `list.perPage` posts per page; the selected category becomes the heading and the tab title starts with the screen title (`Posts › Study · #python | site name`, so a category named like another page is not mistaken for it), selected tags are marked in the sidebar (picking one again removes it); the number of posts (all of them when nothing is selected), no-match text and page numbers in `list` of `pages/posts/page.yml` |
+| Previous/next post | below the post | `post.prevLabel`, `post.nextLabel` in `pages/posts/page.yml` |
+| Post description | under the post title | `post.showDescription` in `pages/posts/page.yml`: `all`, `protected` (protected posts only) or `none`. Search finds the description either way |
+| Protected posts | mark before the title, lock screen in place of the body | `visibility: protected` and `key` per post (`npm run share`). Mark and lock screen text in `protected` of `pages/posts/page.yml` (`mark`, `message`, `placeholder`, `button`, `working`, `error`) |
 | Code copy button | top right of code blocks | `codeCopy` in `site.yml` |
 | Comments | below the post | `settings/comments.yml` (setup in [publishing.md](publishing.md#comments-giscus-one-time-setup)). Per post: `comments: false` |
 | Analytics | not visible | `settings/analytics.yml` (see [publishing.md](publishing.md#analytics)) |

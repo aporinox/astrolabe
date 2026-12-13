@@ -7,7 +7,7 @@ import { getPage, categoryPaths } from './page-config';
 export async function getPosts() {
   listPostFiles(); // checks the naming rules and duplicate numbers (throws here)
   const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
-  // Language tag check: every post has exactly one of the langTags in screens/posts.md
+  // Language tag check: every post has exactly one of the langTags in pages/posts/page.yml
   const { langTags } = (await getPage('posts')).data;
   const names = Object.keys(langTags);
   const bad = posts.filter((p) => p.data.tags.filter((t) => names.includes(t)).length !== 1);
@@ -15,7 +15,7 @@ export async function getPosts() {
     const list = bad.map((p) => `  - /posts/${p.id}/ (${p.data.title}) tags: [${p.data.tags.join(', ')}]`).join('\n');
     throw new Error(`These posts have no language tag (${names.join(' / ')}) or more than one. Put exactly one in tags:\n${list}`);
   }
-  // Category check: every post's category is a path in categories of screens/posts.md with no subcategories
+  // Category check: every post's category is a path in categories of pages/posts/page.yml with no subcategories
   // (posts go only in the last level; a category with subcategories shows their posts)
   const known = await getCategories();
   const leaves = await getLeafCategories();
@@ -24,7 +24,7 @@ export async function getPosts() {
     const list = lost
       .map((p) => `  - /posts/${p.id}/ (${p.data.title}) category: ${p.data.category}${known.has(p.data.category) ? ' (has subcategories)' : ''}`)
       .join('\n');
-    throw new Error(`These posts need a category from categories of screens/posts.md that has no subcategories:\n${list}\nCategories posts can use: ${[...leaves].join(', ')}`);
+    throw new Error(`These posts need a category from categories of pages/posts/page.yml that has no subcategories:\n${list}\nCategories posts can use: ${[...leaves].join(', ')}`);
   }
   warnTagsRepeatingCategory(posts, known);
   warnSimilarTags(posts);
@@ -98,7 +98,7 @@ export function coverOf(post: CollectionEntry<'posts'>): ImageMetadata | string 
   return Object.entries(covers).find(([path]) => path.includes(`/posts/${folder}/cover.`))?.[1].default;
 }
 
-// A post's language code, from its tag that is in langTags of screens/posts.md (lang-korean → ko-KR)
+// A post's language code, from its tag that is in langTags of pages/posts/page.yml (lang-korean → ko-KR)
 export const langOf = (langTags: Record<string, string>, tags: string[]) =>
   langTags[tags.find((t) => t in langTags) ?? ''] ?? '';
 

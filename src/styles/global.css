@@ -331,7 +331,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .back-link a:hover { color: var(--accent); }
 .page-intro { color: var(--muted); margin: -8px 0 16px; }
 
-/* Language switch links (languages in a page's front matter) */
+/* Language switch links (languages in a page's page.yml) */
 .lang-switch { display: flex; gap: 6px; justify-content: flex-end; margin: 0; font-size: 0.88rem; line-height: 1.2; color: var(--muted); }
 /* Like the category line above a post title: the links and the gap under them take the space a page title has
    above it, so About or CV with language links starts its title where every other screen does */
@@ -340,7 +340,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .lang-switch a { color: var(--muted); }
 .lang-switch [aria-current] { color: var(--text); font-weight: 600; }
 
-/* CV look (layout: cv in a page's front matter)
+/* CV look (layout: cv in a page's page.yml)
    The table header row is hidden; left column = period or item, right column = content */
 .cv h1 { margin-bottom: 4px; }
 .cv h1 + p { color: var(--muted); margin-top: 0; }

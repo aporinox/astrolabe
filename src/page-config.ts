@@ -1,27 +1,39 @@
-// Reads and validates the front matter of screen settings (screens/<screen>.md) and pages (pages/about/index.md etc.).
-// The fields shared by every screen (title, description, tabTitle, ogImage) use the site.yml value when ''.
-import { getEntry, render } from 'astro:content';
+// Reads and validates the page settings: pages/<folder>/page.yml holds a page's settings and short text (labels,
+// buttons, messages); the .md files next to it hold only the body (no front matter).
+// The fields shared by every page (title, description, tabTitle, ogImage) use the site.yml value when ''.
+import { getCollection, getEntry, render } from 'astro:content';
 import { z } from 'astro/zod';
-import { site } from './site';
+import { load, site } from './site';
 
 const text = z.string();
 
-// Override fields shared by every screen
-export const pageBase = z.object({
+// Fields shared by every page, built-in or not
+const shared = {
   title: text.default(''),
   description: text.default(''),
   tabTitle: text.default(''),
   ogImage: text.default(''),
-  // Body layout: default, or cv (a CV: the left table column is the period, the right one the details)
-  layout: z.enum(['default', 'cv']).default('default'),
-  // Language of this screen's body (e.g. ko-KR). '' uses locale in site.yml
-  lang: text.default(''),
-  // Language switch links (above the title). e.g. [{ label: English, href: /about/, lang: en }, { label: 한국어, href: /about/ko/, lang: ko }]
-  // With lang set, search engines are told the pages are translations of each other (hreflang). The first is x-default
-  languages: z.array(z.object({ label: text, href: text, lang: text.default('') })).default([]),
-});
+};
+const layout = z.enum(['default', 'cv']);
 
-// Category tree (categories in screens/posts.md), in the order shown. key is the part of the path a post writes in
+// Built-in pages (home, posts, search, 404): screens the code builds. Only index.md (optional) is read as their body.
+const screenBase = z.object(shared).strict();
+
+// Other pages: pages/<folder>/index.md → /<folder>/, pages/<folder>/<name>.md → /<folder>/<name>/
+export const pageBase = z
+  .object({
+    ...shared,
+    // Body layout: default, or cv (a CV: the left table column is the period, the right one the details)
+    layout: layout.default('default'),
+    // Language versions, in this order above the title. file is a .md file in the folder; lang is its language
+    // (e.g. ko-KR), for its body and for search engines (hreflang; the first is x-default)
+    languages: z.array(z.object({ file: text.regex(/\.mdx?$/, 'a .md file in this folder'), label: text.min(1), lang: text.min(1) }).strict()).default([]),
+    // Values for one file of the folder that differ from the ones above (e.g. a Korean title for ko.md)
+    files: z.record(text, z.object({ ...shared, layout }).partial().strict()).default({}),
+  })
+  .strict();
+
+// Category tree (categories in pages/posts/page.yml), in the order shown. key is the part of the path a post writes in
 // category (security/ctf) and the /posts/ filter uses (?category=security/ctf); name is what visitors see.
 // Any depth works; children is optional.
 export type Category = { key: string; name: string; children?: Category[] };
@@ -53,12 +65,12 @@ const categories = z
     if (twice.length) ctx.addIssue({ code: 'custom', message: `the same key twice under one parent: ${twice.join(', ')}` });
   });
 
-// Extra fields per screen
+// Extra fields per built-in page
 export const pageSchemas = {
-  home: pageBase.extend({
+  home: screenBase.extend({
     recent: z.object({ title: text, count: z.number().int().min(0), moreLabel: text, moreHref: text }),
   }),
-  posts: pageBase.extend({
+  posts: screenBase.extend({
     empty: text,
     langTags: z.record(z.string(), z.string()).refine((r) => Object.keys(r).length > 0, 'add at least one language tag'),
     // Symbol before every tag name (post list, post page, tag filter)
@@ -114,7 +126,7 @@ export const pageSchemas = {
       error: text,
     }),
   }),
-  search: pageBase.extend({
+  search: screenBase.extend({
     devNotice: text,
     // Mark between the description, the date and tags, and the body in search excerpts. '' = Pagefind's period
     excerptSeparator: text,
@@ -133,34 +145,90 @@ export const pageSchemas = {
 
 type Name = keyof typeof pageSchemas;
 
-// Names of the screen settings in screens/. These are read from screens, never from pages.
-export const SCREENS: string[] = [...Object.keys(pageSchemas), '404'];
+// Built-in pages: their folder names in pages/ and their addresses
+export const BUILT_IN: Record<string, string> = { home: '/', posts: '/posts/', search: '/search/', '404': '/404/' };
 
-// Reads screens/<name>.md for a screen name, otherwise the page (pages/<name>/index.md etc.), and returns its
-// settings and body. A missing file or field fails the build.
+// pages/<folder>/page.yml of every folder, as text (@content = the content folder, src/content-dir.mjs)
+const settingsFiles = import.meta.glob<string>('@content/pages/*/page.yml', { query: '?raw', import: 'default', eager: true });
+const settingsText: Record<string, string> = Object.fromEntries(
+  Object.entries(settingsFiles).map(([path, raw]) => [path.match(/pages\/([^/]+)\/page\.yml$/)![1], raw]),
+);
+
+// A body file's path inside its folder: about/ko → ko.md (from the file itself, so .mdx works too)
+const fileOf = (entry: { id: string; filePath?: string }) => {
+  const folder = entry.id.split('/')[0];
+  return (entry.filePath ?? '').replace(/\\/g, '/').split(`pages/${folder}/`).pop()!;
+};
+const bodyFiles = async (folder: string) => (await getCollection('pages')).filter((p) => p.id.split('/')[0] === folder);
+
+type Settings = z.infer<typeof pageBase>;
+const checked = new Map<string, Settings | z.infer<typeof screenBase>>();
+
+// Reads and checks pages/<folder>/page.yml and the body files next to it, once per folder
+async function settingsOf(folder: string) {
+  if (checked.has(folder)) return checked.get(folder)!;
+  const file = `pages/${folder}/page.yml`;
+  const raw = settingsText[folder];
+  if (raw === undefined) {
+    throw new Error(`${file} is missing (in the content folder). It holds the settings and text of ${BUILT_IN[folder] ?? `/${folder}/`}.`);
+  }
+  const builtIn = folder in BUILT_IN;
+  const schema = (pageSchemas as Record<string, z.ZodType>)[folder] ?? (builtIn ? screenBase : pageBase);
+  const data = load(file, raw, schema) as Settings;
+  const files = (await bodyFiles(folder)).map(fileOf);
+  if (builtIn) {
+    const extra = files.filter((f) => f !== 'index.md' && f !== 'index.mdx');
+    if (extra.length) throw new Error(`pages/${folder}/: a built-in page has only index.md as its body. Remove or rename: ${extra.join(', ')}`);
+  } else {
+    if (!files.some((f) => /^index\.mdx?$/.test(f))) throw new Error(`pages/${folder}/ needs an index.md (the body of /${folder}/).`);
+    const unknown = [...data.languages.map((l) => l.file), ...Object.keys(data.files)].filter((f) => !files.includes(f));
+    if (unknown.length) throw new Error(`${file}: no such file in pages/${folder}/: ${[...new Set(unknown)].join(', ')}`);
+  }
+  checked.set(folder, data);
+  return data;
+}
+
+// The pages other than the built-in ones, for the [...page] route. A folder that also has a page.yml but no body
+// fails in settingsOf.
+export async function otherPages() {
+  const folders = new Set([...Object.keys(settingsText), ...(await getCollection('pages')).map((p) => p.id.split('/')[0])]);
+  for (const folder of folders) if (!(folder in BUILT_IN)) await settingsOf(folder);
+  return (await getCollection('pages')).filter((p) => !(p.id.split('/')[0] in BUILT_IN));
+}
+
+// The address of a body file: about + ko.md → /about/ko/, about + index.md → /about/
+const hrefOf = (folder: string, file: string) => `/${`${folder}/${file.replace(/\.mdx?$/, '')}`.replace(/\/index$/, '')}/`;
+
+// Reads a page by its address without slashes (home, posts, about, about/ko) and returns its settings and body.
+// A missing file or field fails the build.
 export async function getPage<N extends Name | (string & {})>(name: N) {
-  const isScreen = SCREENS.includes(name);
-  const entry = isScreen ? await getEntry('screens', name) : await getEntry('pages', name);
-  if (!entry) {
-    throw new Error(isScreen ? `screens/${name}.md is missing (in the content folder). It holds this screen's settings and text.` : `The file of page /${name}/ is missing.`);
+  const folder = name.split('/')[0];
+  const settings = await settingsOf(folder);
+  const entry = await getEntry('pages', name);
+  if (!entry && !(folder in BUILT_IN)) throw new Error(`The body of page /${name}/ is missing.`);
+  const file = entry ? fileOf(entry) : 'index.md';
+  let page;
+  if (!(folder in BUILT_IN)) {
+    const { languages, files, ...rest } = settings as Settings;
+    page = {
+      ...rest,
+      ...files[file],
+      lang: languages.find((l) => l.file === file)?.lang ?? '',
+      languages: languages.map((l) => ({ label: l.label, href: hrefOf(folder, l.file), lang: l.lang })),
+    };
+  } else {
+    page = { ...settings, lang: '' };
   }
-  const file = entry.filePath ?? name;
-  const schema = (isScreen && (pageSchemas as Record<string, z.ZodType>)[name]) || pageBase;
-  const result = schema.safeParse(entry.data);
-  if (!result.success) {
-    const issues = result.error.issues.map((i) => `  - ${i.path.join('.') || '(whole file)'}: ${i.message}`).join('\n');
-    throw new Error(`${file}: front matter values are wrong or missing:\n${issues}`);
-  }
-  type Data = N extends Name ? z.infer<(typeof pageSchemas)[N]> : z.infer<typeof pageBase>;
-  const data = result.data as Data;
-  // A body with only memos (<!-- -->) counts as no intro text
-  const hasBody = Boolean(entry.body?.replace(/<!--[\s\S]*?-->/g, '').trim());
-  const Body = hasBody ? (await render(entry)).Content : null;
+  type Data = (N extends Name ? z.infer<(typeof pageSchemas)[N]> : Omit<Settings, 'languages' | 'files'> & { languages: { label: string; href: string; lang: string }[] }) & { lang: string };
+  const data = page as Data;
+  // A body with only memos (<!-- -->) counts as no body
+  const hasBody = Boolean(entry?.body?.replace(/<!--[\s\S]*?-->/g, '').trim());
+  const Body = entry && hasBody ? (await render(entry)).Content : null;
   return { entry, data, Body };
 }
 
 // Values for BaseLayout (BaseHead): screen title, description, tab title, preview image (empty → site.yml)
-export const headProps = (d: z.infer<typeof pageBase>, fallbackTitle = site.title) => ({
+export const headProps = (d: z.infer<typeof screenBase> & { lang: string }, fallbackTitle = site.title) => ({
   title: d.title || fallbackTitle,
   description: d.description || site.description,
   tabTitle: d.tabTitle,

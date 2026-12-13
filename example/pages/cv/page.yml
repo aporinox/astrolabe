@@ -1,0 +1,10 @@
+# CV (/cv/). Not in the menu; linked from About. The body is in index.md.
+# layout: cv turns each Markdown table into period/details rows:
+#   the left column is the period or label, the right column the details, and the header row is hidden.
+#   *Text in asterisks* is shown dimmed instead of italic (for roles and places).
+# For the other fields, see pages/about/page.yml.
+title: CV
+description: ''
+tabTitle: ''
+ogImage: ''
+layout: cv

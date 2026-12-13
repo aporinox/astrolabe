@@ -1,17 +1,3 @@
----
-# CV (/cv/). Not in the menu; linked from About. The body is below the closing ---.
-# layout: cv turns each Markdown table into period/details rows:
-#   the left column is the period or label, the right column the details, and the header row is hidden.
-#   *Text in asterisks* is shown dimmed instead of italic (for roles and places).
-# For the other fields, see the top of pages/about/index.md.
-
-title: CV
-description: ''
-tabTitle: ''
-ogImage: ''
-layout: cv
----
-
 Example Author · Software developer
 
 ## Experience

@@ -23,8 +23,8 @@ title: 'Building this site'
 description: 'One line shown under the title, in the post list, search results and link previews'
 pubDate: 2026-12-05
 updatedDate: 2026-12-06   # When you changed it (optional)
-category: dev/astro       # Required: a last-level path in categories of screens/posts.md (see Categories and tags)
-tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in screens/posts.md), in any position
+category: dev/astro       # Required: a last-level path in categories of pages/posts/page.yml (see Categories and tags)
+tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in pages/posts/page.yml), in any position
 draft: true               # true: not on the deployed site (visible only in npm run dev)
 rss: true                 # false: left out of the RSS feed
 velog: true               # false: not synced to velog; private: synced as a private velog post
@@ -59,7 +59,7 @@ button on the right of the Categories title). A link to a category or tag that n
 The build warns about tags that differ only in case, spaces, `-` or `_`
 (`ctf` / `CTF`): they are two tags on the site but one on velog, so pick one spelling.
 
-- **Category**: where the post lives. The categories are a tree you set in `categories` of `screens/posts.md`, in
+- **Category**: where the post lives. The categories are a tree you set in `categories` of `pages/posts/page.yml`, in
   the order they are shown. A post writes the path of keys from the top, `category: security/ctf`. Posts go only in
   the last level, a category with no subcategories, like a Naver blog: if Security has subcategories,
   `category: security` fails the build (a top category with none, such as `category: notes`, is fine). A missing
@@ -221,47 +221,49 @@ Deleting the folder and deploying removes the post from the site. Not removed au
 Pages are standalone pages such as About or CV. Unlike posts they have no number or date, and they are not in the
 post list, search, the RSS feed or velog, have no category or tags, and have no comments.
 
-1. Make a folder in `pages/` with an `index.md`: `pages/now/index.md` becomes `/now/`. The folder name is the
-   address.
-   - Other files in the folder are more pages: `pages/now/ko.md` becomes `/now/ko/`.
+1. Make a folder in `pages/` with a `page.yml` and an `index.md`: `pages/now/` becomes `/now/`. The folder name is
+   the address.
+   - Other `.md` files in the folder are more pages: `pages/now/ko.md` becomes `/now/ko/`. They share the folder's
+     `page.yml`.
    - Files directly in `pages/` (not in a folder) are ignored.
-   - A folder cannot use a name that is already an address or a screen (`posts`, `search`, `rss.xml`, ...);
-     the build fails and names the file.
-2. Fill in the front matter and write the body in Markdown below it.
+   - `home`, `posts`, `search` and `404` are the built-in pages (`/`, `/posts/`, `/search/`, unknown addresses), and
+     a folder cannot use a name the site already uses as an address (`_astro`, `pagefind`, `rss.xml`, ...); the
+     build fails and names the file.
+2. Put the settings in `page.yml`, and write the body in Markdown in `index.md`, with no front matter (the build
+   fails if it has one).
 
-```markdown
----
+```yaml
+# pages/now/page.yml
 title: Now                 # heading at the top, and the tab title ("title | site name")
 description: ''            # search results and link previews ('' = description in site.yml)
 tabTitle: ''               # the whole tab title ('' = "title | site name")
 ogImage: ''                # link preview image, a path in static/ ('' = ogImage in site.yml)
 layout: default            # default, or cv (see below)
-lang: ''                   # language of the body, e.g. ko-KR ('' = locale in site.yml)
-languages: []              # links to other language versions (see below)
----
-
-Body...
 ```
 
 3. A page is not in the menu by itself. Add it to `header.menu` in `site.yml`, or link to it from another page.
 
-**Other languages**: put each version in the same folder (`index.md` and `ko.md`), give each its `lang`, and list
-all versions in `languages` in every version, in the same order. The list is shown as links above the title, and
-search engines are told the pages are translations of each other; the first one is the default.
+**Other languages**: put each version in the same folder (`index.md` and `ko.md`) and list them in `languages` in
+`page.yml`, each with the language of its body. The list is shown as links above the title, and search engines are
+told the pages are translations of each other; the first one is the default. A value that differs for one file
+(a title in Korean) goes in `files`.
 
 ```yaml
 languages:
-  - label: English
-    href: /about/
-    lang: en
-  - label: 한국어
-    href: /about/ko/
-    lang: ko
+  - file: index.md         # /about/
+    label: English
+    lang: en-US
+  - file: ko.md            # /about/ko/
+    label: 한국어
+    lang: ko-KR
+files:
+  ko.md:
+    title: 소개
 ```
 
 **CV layout**: `layout: cv` shows each Markdown table as rows of period (left) and details (right), with the header
-row hidden. `*Text in asterisks*` is dimmed instead of italic, for roles and places. See `pages/cv/index.md` in
-[`example/`](../example/pages/cv/index.md).
+row hidden. `*Text in asterisks*` is dimmed instead of italic, for roles and places. See `pages/cv/` in
+[`example/`](../example/pages/cv/page.yml).
 
 ## Comments
 

@@ -1,9 +1,8 @@
----
-# Post list (/posts/) and post pages (/posts/<number>/).
+# Post list (/posts/) and post pages (/posts/<number>/), a built-in page. The posts themselves are in posts/.
 # /posts/ lists every post and filters them by a category and any number of tags, all of which a post must have
 # (/posts/?category=guides/writing&tag=astro&tag=markdown&page=2). The categories and tags are in a sidebar.
-# Text below the closing --- is shown under the list title. (Empty = nothing)
-# ── Shared by every screen (empty = default) ──
+# Text in index.md next to this file is shown under the list title. (No file = nothing)
+# ── Shared by every page (empty = default) ──
 # title       Heading at the top, and tab title ("title | site name")
 # description Search results and link previews. '' uses description in site.yml
 # tabTitle    Sets the whole tab title. '' follows the rule above
@@ -94,6 +93,3 @@ protected:
   button: Open                 # Button after typing the key
   working: Opening…            # Button text while the key is checked (takes about a second)
   error: That key does not open this post.  # Shown when the key is wrong
----
-
-Sample posts that show the features of Astrolabe.

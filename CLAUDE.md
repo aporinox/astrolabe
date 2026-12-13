@@ -42,9 +42,9 @@ The site must be editable without touching code.
 - Any text a visitor can see or hear (labels, headings, button text, aria-labels, empty-state messages, placeholders,
   separators that are really words) goes in the content folder, never hardcoded in `src/` or `scripts/`.
   - Shared across pages → `site.yml`
-  - One screen only → front matter of `screens/<screen>.md`
-  - Pages → `pages/<folder>/index.md`, other language versions `pages/<folder>/<lang>.md`
-  - Non-screen features (RSS, robots, comments, analytics, velog, search engines) → `settings/<feature>.yml`
+  - One page only (built-in or not) → `pages/<folder>/page.yml`, labels and buttons included; the body text in
+    `pages/<folder>/index.md`, other language versions `pages/<folder>/<lang>.md`
+  - Non-page features (RSS, robots, comments, analytics, velog, search engines) → `settings/<feature>.yml`
 - Code keeps no default text. Add the field to the Zod schema (`src/site.ts` or `src/page-config.ts`) so a missing
   value fails the build with the file and field name.
 - Every new field gets a short comment in the content file explaining where it shows up (in Korean in the private
@@ -98,18 +98,25 @@ script and workflow output, the README and the guides.
   the post list, the top of the post body and the velog thumbnail. `showCover: false` hides it only at the top of the
   post. `ogImage` in front matter overrides the cover. Two cover files fail the build. Covers are matched by post
   folder name (`coverOf` in `src/utils.ts`).
-- Pages are one folder per page under `pages/`, like posts. `index.md` is the folder's URL; any other file is
-  `/<folder>/<file>/`. Language versions are linked only through `languages` and `lang` in front matter.
+- Every page, the built-in ones (`home`, `posts`, `search`, `404`) included, is one folder under `pages/`, so a new
+  page is added the same way as any other. `page.yml` holds its settings and short text (labels, buttons, messages);
+  the `.md` files hold only the body, with no front matter (it fails the build), because settings in a `.md` file
+  are hard to read in an editor. Posts keep their front matter: it is short, written with the body, and read by
+  `npm run new`, the velog sync and the protected-post scripts. The list settings stay in `pages/posts/`, not in
+  `posts/`, so every page lives in one place and `posts/` holds only posts (the owner compared both).
+  For other pages `index.md` is the folder's URL and any other file is `/<folder>/<file>/`; built-in pages have only
+  an optional `index.md`. Language versions are linked only through `languages` in `page.yml` (each with its file
+  and `lang`); values that differ for one file go in `files`.
 - Link titles are `<title> | <site name>`. A filtered `/posts/` tab is `Posts › <category> · #tag | <site name>`, so a
   category named like a page (About) is not mistaken for it. The home page title is the site name alone. Long titles may be cut off in
   previews; that is accepted.
-- A post or screen without `description` uses `site.yml` `description` (search results, link previews). The 404
-  screen keeps its own text. The home intro is also the site description unless `screens/home.md` has body text.
+- A post or page without `description` uses `site.yml` `description` (search results, link previews). The 404
+  screen keeps its own text. The home intro is also the site description unless `pages/home/index.md` has body text.
 - RSS title is the site name alone.
 - Categories and tags filter **one** post list, `/posts/`, in the browser (`?category=a/b`, `?tag=x&tag=y`,
   `?page=N`; the page holds every post). No page per category, tag or page number, so no reserved names and no URL
   encoding problems (`C#`). There is no `/tags/` screen. Every post has exactly one `category` (a path in
-  `categories` of `screens/posts.md`; missing or unknown fails the build), and only in the last level, like Naver
+  `categories` of `pages/posts/page.yml`; missing or unknown fails the build), and only in the last level, like Naver
   blog: a category with subcategories holds no posts of its own and fails the build; a tag that repeats its category only
   warns. Category counts include subcategories; categories are a fixed map, so every one is shown, dimmed when it
   has no post (matching the picked tags), like Naver blog. Sidebar counts show `matching / all` while a filter changes
@@ -210,7 +217,7 @@ content, not with throwaway posts in the real content folder:
    needs): long description, no description, with and without `cover.png` (also cover + long description, cover + no
    description), an English post, unusual tags (e.g. `ctf`), a protected post when the change touches protected
    posts, and several categories (with a subcategory) when it touches the post list.
-   Each needs exactly one language tag, a key of `langTags` in `screens/posts.md` (`lang-korean` / `lang-english`),
+   Each needs exactly one language tag, a key of `langTags` in `pages/posts/page.yml` (`lang-korean` / `lang-english`),
    and a last-level `category` from `categories` there.
    Titles and descriptions do not end in a period (periods inside are fine): Pagefind adds periods of its own in
    search excerpts, and a closing period is hard to tell apart from those.

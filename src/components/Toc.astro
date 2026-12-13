@@ -6,7 +6,7 @@
 import type { MarkdownHeading } from 'astro';
 import { getPage } from '../page-config';
 interface Props { headings: MarkdownHeading[] }
-const { tocTitle, tocMin } = (await getPage('posts')).data.post; // screens/posts.md
+const { tocTitle, tocMin } = (await getPage('posts')).data.post; // pages/posts/page.yml
 const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
 const show = tocMin > 0 && items.length >= tocMin;
 ---

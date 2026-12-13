@@ -6,7 +6,7 @@ import { formatDate, postUrl, tagUrl, langOf, coverOf } from '../utils';
 import LockMark from './LockMark.astro';
 interface Props { posts: CollectionEntry<'posts'>[] }
 const { posts } = Astro.props;
-const { empty, langTags, tagPrefix, protected: protectedText } = (await getPage('posts')).data; // screens/posts.md
+const { empty, langTags, tagPrefix, protected: protectedText } = (await getPage('posts')).data; // pages/posts/page.yml
 ---
 
 {posts.length === 0 && empty && <p class="empty">{empty}</p>}

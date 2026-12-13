@@ -1,4 +1,4 @@
-// Where the content folder is (posts, pages, screen settings, site settings).
+// Where the content folder is (posts, pages and their settings, site settings).
 // The site (Astro config), new posts, the og image and the velog sync all use this file.
 //
 //   Default: the sibling folder ../astrolabe-content

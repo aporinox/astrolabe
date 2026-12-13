@@ -1,5 +1,4 @@
----
-# Screen for addresses that do not exist. The body is below the closing ---.
+# Page for addresses that do not exist (built-in page). The text shown is in index.md.
 # title       Heading at the top, and tab title ("title | site name")
 # description Search results and link previews. '' uses description in site.yml
 # tabTitle    Sets the whole tab title. '' follows the rule above
@@ -9,6 +8,3 @@ title: '404'
 description: Page not found
 tabTitle: ''
 ogImage: ''
----
-
-There is nothing at this address. [Back to home](/)

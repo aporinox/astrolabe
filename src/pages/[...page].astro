@@ -1,14 +1,13 @@
 ---
-// Pages: pages/<folder>/index.md → /<folder>/, pages/<folder>/<name>.md → /<folder>/<name>/
-//   (e.g. about/index.md → /about/, about/ko.md → /about/ko/)
-import { getCollection } from 'astro:content';
+// Pages other than the built-in ones: pages/<folder>/index.md → /<folder>/, pages/<folder>/<name>.md →
+//   /<folder>/<name>/ (e.g. about/index.md → /about/, about/ko.md → /about/ko/). Settings: pages/<folder>/page.yml
 import PageLayout from '../layouts/PageLayout.astro';
-import { getPage, headProps, SCREENS } from '../page-config';
+import { getPage, headProps, otherPages } from '../page-config';
 
 export async function getStaticPaths() {
-  // These names are existing addresses or screen names, so a page folder cannot use them.
-  const RESERVED = [...SCREENS, '_astro', 'pagefind', 'rss.xml', 'robots.txt', 'sitemap-index.xml', 'sitemap-0.xml'];
-  const pages = await getCollection('pages');
+  // These names are addresses the site already uses, so a page folder cannot use them.
+  const RESERVED = ['_astro', 'pagefind', 'rss.xml', 'robots.txt', 'sitemap-index.xml', 'sitemap-0.xml'];
+  const pages = await otherPages();
   const clash = pages.find((p) => RESERVED.includes(p.id.split('/')[0]));
   if (clash) throw new Error(`${clash.filePath}: '${clash.id.split('/')[0]}' is already taken. Rename the folder.`);
   return pages.map((p) => ({ params: { page: p.id } }));

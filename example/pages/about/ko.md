@@ -1,23 +1,3 @@
----
-# Korean version of About (/about/ko/). The English version is pages/about/index.md.
-# See the top of pages/about/index.md for the fields. The text does not have to be a word-for-word translation.
-# lang sets the language of this page's body. '' uses locale in site.yml
-
-title: 소개
-description: ''
-tabTitle: ''
-ogImage: ''
-layout: default
-lang: ko-KR
-languages:
-  - label: English
-    href: /about/
-    lang: en
-  - label: 한국어
-    href: /about/ko/
-    lang: ko
----
-
 Astro로 만든 개인 웹사이트, [Astrolabe](https://github.com/aporinox/astrolabe)의 예시 사이트입니다.
 글쓴이와 글, 이 페이지의 내용은 모두 지어낸 것입니다.
 
