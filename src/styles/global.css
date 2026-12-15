@@ -112,30 +112,37 @@ h1, h2, h3 { line-height: 1.35; }
 .more { text-align: right; }
 
 .post-list { list-style: none; padding: 0; margin: 0; }
-.post-list li { padding: 18px 0; border-bottom: 1px solid var(--border); }
-.post-list h3 { margin: 0 0 4px; color: var(--text); font-size: 1.2rem; }
+.post-list .post-item { padding: 18px 0; border-bottom: 1px solid var(--border); }
+.post-list h3 { margin: 4px 0; color: var(--text); font-size: 1.2rem; }
 .post-list p { margin: 0; color: var(--muted); }
 .post-list a:hover { text-decoration: none; }
 .post-list a:hover h3 { color: var(--accent); }
 /* Thumbnail (posts with a cover or ogImage only): right of the text, in the 1.91:1 ratio of link previews.
-   Wide screens center it on the title-to-tags height; narrow screens put it beside the title and give the date and
-   tags row the full width */
+   Wide screens center it on the height of the whole text; narrow screens put it beside the title and give the other
+   rows the full width */
 .post-list li.has-thumb {
-  display: grid; grid-template-columns: minmax(0, 1fr) 180px; grid-template-rows: auto 1fr; column-gap: 20px;
-  grid-template-areas: 'text thumb' 'meta thumb';
+  display: grid; grid-template-columns: minmax(0, 1fr) 180px; grid-template-rows: auto auto 1fr; column-gap: 20px;
+  grid-template-areas: 'category thumb' 'text thumb' 'tags thumb';
 }
 .post-list .post-link { grid-area: text; display: block; }
-.post-list .has-thumb .meta { grid-area: meta; align-self: start; }
+.post-list .has-thumb .post-category { grid-area: category; }
+.post-list .has-thumb .post-tags { grid-area: tags; align-self: start; }
 .post-list .thumb { grid-area: thumb; display: block; align-self: center; }
 .post-list .thumb img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); transition: opacity 0.15s; }
 .post-list .thumb:hover img { opacity: 0.85; }
 @media (max-width: 560px) {
-  .post-list li.has-thumb { grid-template-columns: minmax(0, 1fr) 104px; grid-template-rows: auto; column-gap: 14px; grid-template-areas: 'text thumb' 'meta meta'; }
-  .post-list .thumb { align-self: start; margin-top: 4px; }
+  .post-list li.has-thumb { grid-template-columns: minmax(0, 1fr) 104px; grid-template-rows: auto; column-gap: 14px; grid-template-areas: 'category category' 'text thumb' 'tags tags'; }
+  .post-list .thumb { align-self: start; margin-top: 8px; }
 }
 .meta { margin-top: 8px; font-size: 0.88rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .tag { font-size: 0.85rem; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 1px 10px; color: var(--muted); }
 .tag:hover { color: var(--accent); text-decoration: none; }
+/* In a post's tags: one the post is listed for (picked; found by the search has a <mark>, see .search-results), and the button for the folded ones */
+.tag.hit { color: var(--accent); border-color: var(--accent); }
+.tag-more { font-family: inherit; line-height: inherit; cursor: pointer; }
+.post-list .post-tags { gap: 6px; }
+.post-list .post-dates { margin-right: 4px; }
+@media (max-width: 560px) { .post-list .post-dates { flex-basis: 100%; } } /* a line of its own: few tags would fit beside it */
 .tag-cloud { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .tag span { opacity: 0.6; margin-left: 4px; }
 /* Posts hidden by the /posts/ filters or on another page (the thumbnail grid would otherwise override hidden) */

@@ -49,7 +49,7 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
           <span class="chips"></span>
         </div>
       )}
-      <PostList posts={posts} />
+      <PostList posts={posts} empty={data.empty} />
       {posts.length > 0 && <p class="empty no-match" hidden>{list.noMatch}</p>}
       {posts.length > 0 && <nav class="pagination" aria-label={list.pagesLabel || undefined} hidden></nav>}
     </div>
@@ -58,6 +58,8 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
 </BaseLayout>
 
 <script>
+  import { fitTagRows, markTags } from '../../tag-rows';
+
   type Category = { key: string; name: string; children?: Category[] };
   type Text = Record<'allLabel' | 'expandLabel' | 'unknownCategory' | 'unknownTag' | 'moreTags' | 'lessTags' | 'removeLabel' | 'clearLabel' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel', string>;
   type Config = { categories: Category[]; tagPrefix: string; siteTitle: string; list: Text & { perPage: number; tagLinesNarrow: number; tagLinesWide: number } };
@@ -341,7 +343,11 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
       const page = Math.min(s.page, pages);
       tidyAddress({ ...s, page });
       const visible = new Set(shown.slice((page - 1) * text.perPage, page * text.perPage));
-      for (const i of items) i.li.hidden = !visible.has(i);
+      for (const i of items) {
+        i.li.hidden = !visible.has(i);
+        markTags(i.li, (t) => s.tags.includes(t)); // the picked tags, which a post with many tags then never folds
+      }
+      fitTagRows();
       noMatch.hidden = shown.length > 0;
 
       // Page numbers: first, last and the two around the current one; … for the gaps

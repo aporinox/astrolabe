@@ -51,6 +51,9 @@ export const postSettings = load(
       categories,
       // Before the updated date
       updatedLabel: text,
+      // One post in a list (home, /posts/, search): lines of tags before the rest fold behind a "+N" button, and that
+      // button's name for screen readers and on hover ({count} = how many)
+      listItem: z.object({ tagLines: z.number().int().min(1), moreTags: text.min(1) }).strict(),
       // The post page. showDescription: under the title of every post, protected posts only, or none (an empty
       // description never shows)
       page: z

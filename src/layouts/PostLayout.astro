@@ -7,7 +7,7 @@ import Toc from '../components/Toc.astro';
 import Comments from '../components/Comments.astro';
 import ProtectedLock from '../components/ProtectedLock.astro';
 import LockMark from '../components/LockMark.astro';
-import { formatDate, postUrl, tagUrl, categoryUrl, langOf, getCategories } from '../utils';
+import { formatDate, postUrl, tagUrl, categoryLinks, langOf } from '../utils';
 import { getPage, headProps } from '../page-config';
 import { postSettings } from '../post-settings';
 
@@ -28,11 +28,7 @@ const showDescription = !!description && (labels.showDescription === 'all' || (l
 const indexDescription = !!description && !showDescription;
 // The post's category path above the title, starting with the post list (Posts › Study › Algorithms), so a
 // one-level category still reads as a place on the site; each level links to that category on /posts/
-const catNames = (await getCategories()).get(category) ?? [];
-const catLinks = [
-  { name: postsTitle, href: '/posts/' },
-  ...catNames.map((name, i) => ({ name, href: categoryUrl(category.split('/').slice(0, i + 1).join('/')) })),
-];
+const catLinks = [{ name: postsTitle, href: '/posts/' }, ...(await categoryLinks(category))];
 const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in common/site.yml)
 // Search excerpts: Pagefind joins blocks with a period unless a block already ends in punctuation, so the description
 // and the date and tags line end in the separator from pages/search/page.yml, hidden on the page and from screen readers
@@ -58,11 +54,10 @@ const og =
         {catLinks.map((c, i) => <Fragment>{i > 0 && <span class="sep" aria-hidden="true"> › </span>}<a href={c.href}>{c.name}</a></Fragment>)}
       </p>
       <h1 lang={lang} data-pagefind-ignore>{isProtected && <LockMark mark={mark} />}{title}</h1>
-      {showDescription && <p class="post-description" lang={lang}>{description}{sep && <span hidden> {sep}</span>}</p>}
-      {/* The spaces between the items keep the date and tags apart in search excerpts (the build removes the line
-          breaks between tags); the flex layout ignores them, so nothing changes on screen */}
-      {/* Under the title and description: the dates, then the tags (as on velog) */}
-      <div class="meta post-dates">
+      {showDescription && <p class="post-description" lang={lang} data-pagefind-weight="3">{description}{sep && <span hidden> {sep}</span>}</p>}
+      {/* Under the title and description: the dates, then the tags (as on velog). The lists use the same order
+          (src/components/PostItem.astro) */}
+      <div class="meta post-dates" data-pagefind-ignore>
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         {updatedDate && <span> · {updatedLabel} {formatDate(updatedDate)}</span>}
       </div>

@@ -148,11 +148,18 @@ script and workflow output, the README and the guides.
   - A category or tag in the address that does not exist (an old link after a rename) is dropped with a notice
     above the list (`unknownCategory`, `unknownTag`), and the address is rewritten to what is shown (also an
     out-of-range page number), keeping other parameters. The owner chose a notice over an empty list.
-  - Each original keeps its own pattern (the owner's choice): the post header puts the category path above the
+  - The post header puts the category path above the
     title in plain small links, as Naver blog does, then title, description, dates and tags, as velog does. The path
     starts with the `/posts/` heading (`Posts › Study › Algorithms`, each level a link, out of the search index), so
-    a one-level category still reads as a place, not a stray word. Post lists show no category (the selected one is
-    the list's heading, as on Naver blog).
+    a one-level category still reads as a place, not a stray word.
+  - Every list of posts (home, `/posts/`, search) uses one item, `src/components/PostItem.astro`, in the order of the
+    post header: category path (without `Posts`), title, description, dates with the updated date, tags. Dates and
+    tags share a line (more posts on a screen), except on a phone, where few tags would fit beside the dates. The owner
+    chose this over lists without a category, so a post looks the same everywhere. In search the text around the
+    match replaces the description, and there is no thumbnail.
+  - In a list a post's tags take at most `listItem.tagLines` lines, the rest folding behind a `+N` button; a tag picked on
+    `/posts/` or found by the search is marked and never folded, so it is clear why the post is listed
+    (`src/tag-rows.ts`). The post page shows every tag.
 - Every screen title (posts, Posts, About, CV, search, 404) starts at the same height and has one size. A small line
   above a title (a post's category path, the language links of About or CV) and the gap under it fill the space a
   title has above it anyway (`calc(0.67em - 0.88rem * 1.2)`); only a path that wraps pushes the title down.

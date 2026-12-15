@@ -1,44 +1,17 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
-import { getPage } from '../page-config';
-import { postSettings } from '../post-settings';
-import { formatDate, postUrl, tagUrl, langOf, coverOf } from '../utils';
-import LockMark from './LockMark.astro';
-interface Props { posts: CollectionEntry<'posts'>[] }
-const { posts } = Astro.props;
-const { empty } = (await getPage('posts')).data; // pages/posts/page.yml
-const { langTags, tagPrefix, protected: protectedText } = postSettings; // pages/posts/post.yml
+import PostItem from './PostItem.astro';
+// empty: shown when there are no posts, from the settings of the page the list is on ('' = nothing)
+interface Props { posts: CollectionEntry<'posts'>[]; empty: string }
+const { posts, empty } = Astro.props;
 ---
 
 {posts.length === 0 && empty && <p class="empty">{empty}</p>}
 <ul class="post-list">
-  {
-    posts.map((post) => {
-      // A thumbnail (cover image or ogImage) is shown on the right when there is one; otherwise text only
-      const thumb = coverOf(post);
-      return (
-        // data-category and data-tags are read by the filters on /posts/ (src/pages/posts/index.astro)
-        <li class={thumb ? 'has-thumb' : undefined} data-category={post.data.category} data-tags={JSON.stringify(post.data.tags)}>
-          <a class="post-link" href={postUrl(post.id)} lang={langOf(langTags, post.data.tags)}>
-            <h3>{post.data.visibility === 'protected' && <LockMark mark={protectedText.mark} />}{post.data.title}</h3>
-            <p>{post.data.description}</p>
-          </a>
-          <div class="meta">
-            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-            {post.data.tags.map((t) => <a class="tag" href={tagUrl(t)}>{tagPrefix}{t}</a>)}
-          </div>
-          {thumb && (
-            <a class="thumb" href={postUrl(post.id)} tabindex="-1" aria-hidden="true">
-              {typeof thumb === 'string' ? (
-                <img src={thumb} alt="" loading="lazy" decoding="async" />
-              ) : (
-                <Image src={thumb} alt="" width={Math.min(400, thumb.width)} loading="lazy" />
-              )}
-            </a>
-          )}
-        </li>
-      );
-    })
-  }
+  {posts.map((post) => <PostItem post={post} />)}
 </ul>
+
+<script>
+  import { fitTagRows } from '../tag-rows';
+  fitTagRows();
+</script>

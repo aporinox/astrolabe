@@ -37,6 +37,12 @@ export async function getCategories() {
   return new Map(categoryPaths(categories).map((c) => [c.path, c.names]));
 }
 
+// The levels of a category path, each a link to that category on /posts/
+export async function categoryLinks(path: string) {
+  const names = (await getCategories()).get(path) ?? [];
+  return names.map((name, i) => ({ name, href: categoryUrl(path.split('/').slice(0, i + 1).join('/')) }));
+}
+
 // Category paths a post can use: the ones with no subcategories, in tree order
 export async function getLeafCategories() {
   const { categories } = postSettings;

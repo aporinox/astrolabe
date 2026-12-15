@@ -23,7 +23,7 @@ const head = { ...headProps(data), title: site.title };
     recent.count > 0 && (
       <section>
         <h2 class="section-title">{recent.title}</h2>
-        <PostList posts={posts} />
+        <PostList posts={posts} empty={recent.empty} />
         {recent.moreLabel && (
           <p class="more">
             <a href={recent.moreHref}>{recent.moreLabel}</a>

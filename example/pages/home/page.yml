@@ -11,5 +11,6 @@ ogImage: ''                    # Link preview image. '' uses ogImage in common/s
 recent:
   title: Recent posts          # List heading
   count: 5                     # Number of posts shown (0 hides the list)
+  empty: No posts yet.         # Shown when there are no posts ('' = nothing)
   moreLabel: All posts →       # Link under the list ('' hides the link)
   moreHref: /posts/            # Where that link goes

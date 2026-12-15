@@ -14,7 +14,7 @@ description: ''
 tabTitle: ''
 ogImage: ''
 
-empty: No posts yet.           # Shown when there are no posts (also in the home recent list)
+empty: No posts yet.           # Shown when there are no posts
 
 # Sidebar, selected filters and page numbers on /posts/. {name}, {count} and {page} are filled in
 list:

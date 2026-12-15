@@ -41,6 +41,12 @@ categories:
 # Dates of a post (post page and lists)
 updatedLabel: Updated          # "· Updated <date>" next to the post date
 
+# One post in a list (the same on home, /posts/ and in search results)
+listItem:
+  tagLines: 2                  # Lines of tags under a post; the rest fold behind a +N button. Tags picked on /posts/ or found by
+                               # the search always show
+  moreTags: 'More tags ({count})'  # Name of that +N button (read by screen readers, shown on hover); {count} = how many are folded
+
 # Post page (/posts/<number>/)
 page:
   tocTitle: Contents           # Table of contents heading (pinned on the right on wide screens)

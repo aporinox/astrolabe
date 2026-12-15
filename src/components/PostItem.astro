@@ -1,0 +1,51 @@
+---
+// One post in a list: home, /posts/ and the search results. In the order of the header of the post page itself
+// (PostLayout.astro): category path, title, description, dates (with the updated date), tags; a cover on the right.
+// search: a search result, where the text around the match replaces the description, links to headings follow it
+// (both filled in by src/pages/search.astro) and there is no thumbnail
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { postSettings } from '../post-settings';
+import { categoryLinks, coverOf, formatDate, langOf, postUrl, tagUrl } from '../utils';
+import LockMark from './LockMark.astro';
+interface Props { post: CollectionEntry<'posts'>; search?: boolean }
+const { post, search = false } = Astro.props;
+const { title, description, pubDate, updatedDate, category, tags, visibility } = post.data;
+const { langTags, tagPrefix, updatedLabel, listItem, protected: protectedText } = postSettings; // pages/posts/post.yml
+const lang = langOf(langTags, tags);
+const links = await categoryLinks(category);
+// A thumbnail (cover image or ogImage) is shown on the right when there is one; otherwise text only
+const thumb = search ? undefined : coverOf(post);
+---
+
+{/* data-category and data-tags are read by the filters on /posts/ (src/pages/posts/index.astro) */}
+<li class:list={['post-item', { 'has-thumb': thumb }]} data-category={category} data-tags={JSON.stringify(tags)}>
+  <p class="post-category">
+    {links.map((c, i) => <Fragment>{i > 0 && <span class="sep" aria-hidden="true"> › </span>}<a href={c.href}>{c.name}</a></Fragment>)}
+  </p>
+  <a class="post-link" href={postUrl(post.id)} lang={lang}>
+    <h3>{visibility === 'protected' && <LockMark mark={protectedText.mark} />}{title}</h3>
+    {!search && description && <p>{description}</p>}
+  </a>
+  {search && <p class="excerpt" lang={lang} />}
+  {search && <ul class="search-headings" lang={lang} />}
+  {/* The dates and tags share a line, so more posts fit on a screen; on a phone the dates have their own line
+      (global.css). Many tags: what does not fit folds behind the button (src/tag-rows.ts) */}
+  <div class="meta post-tags" data-lines={listItem.tagLines} data-more={listItem.moreTags}>
+    <span class="post-dates">
+      <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      {updatedDate && <span> · {updatedLabel} {formatDate(updatedDate)}</span>}
+    </span>
+    {tags.map((t) => <a class="tag" href={tagUrl(t)} data-tag={t}>{tagPrefix}{t}</a>)}
+    <button type="button" class="tag tag-more" hidden></button>
+  </div>
+  {thumb && (
+    <a class="thumb" href={postUrl(post.id)} tabindex="-1" aria-hidden="true">
+      {typeof thumb === 'string' ? (
+        <img src={thumb} alt="" loading="lazy" decoding="async" />
+      ) : (
+        <Image src={thumb} alt="" width={Math.min(400, thumb.width)} loading="lazy" />
+      )}
+    </a>
+  )}
+</li>

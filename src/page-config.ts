@@ -36,7 +36,7 @@ export const pageBase = z
 // Extra fields per built-in page
 export const pageSchemas = {
   home: screenBase.extend({
-    recent: z.object({ title: text, count: z.number().int().min(0), moreLabel: text, moreHref: text }),
+    recent: z.object({ title: text, count: z.number().int().min(0), empty: text, moreLabel: text, moreHref: text }),
   }),
   posts: screenBase.extend({
     empty: text,

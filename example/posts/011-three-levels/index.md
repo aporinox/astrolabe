@@ -9,8 +9,8 @@ category: guides/features/privacy
 tags: ['lang-english', 'astro', 'astrolabe', 'markdown']
 ---
 
-The sidebar opens Guides and Features down to Privacy when this category is picked, and on a wide screen this post's
-own page marks Privacy in the same tree.
+The sidebar opens Guides and Features down to Privacy when this category is picked, and this post's own page shows the
+whole path above the title, each level a link to that category.
 
 ## Try two tags
 

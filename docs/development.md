@@ -74,10 +74,11 @@ src/page-config.ts        loads and validates pages (page.yml and the bodies nex
 src/content.config.ts     content collections (posts, page bodies)
 src/post-files.mjs        post folder naming rules, shared by the site and the scripts
 src/utils.ts              post list, post addresses, covers, language tags, categories, dates
+src/tag-rows.ts           folds long tag rows in post lists, keeping the picked or found tags visible
 src/protected-crypto.mjs  protected posts: key derivation and encryption (the same code runs in the browser)
 src/protected-node.mjs    protected posts: Node helpers for the build, share and velog scripts
 src/layouts/              base, page and post layouts
-src/components/           head, header, footer, post list, table of contents, comments,
+src/components/           head, header, footer, post list and its items, table of contents, comments,
                           protected-post lock and mark
 src/pages/                routes
 src/styles/               the theme (global.css)
