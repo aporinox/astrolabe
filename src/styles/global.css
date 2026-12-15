@@ -308,7 +308,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 
 /* Previous / next post */
 .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 48px 0 0; }
-.post-nav a { display: block; padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); line-height: 1.5; }
+.post-nav a { display: block; padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); line-height: 1.5; overflow-wrap: anywhere; } /* a long title without spaces wraps too, instead of widening the page */
 .post-nav a:hover { border-color: var(--accent); text-decoration: none; }
 .post-nav .label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 2px; }
 .post-nav .next { text-align: right; grid-column: 2; }
