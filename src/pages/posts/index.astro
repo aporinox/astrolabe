@@ -4,10 +4,11 @@
 // Nothing else is built for categories, tags or pages: the page holds all posts and the script below shows the
 // matching ones, list.perPage at a time. The category tree and the tags sit in a sidebar (on narrow screens a box
 // that a small button on the right of the Categories title folds). Without JavaScript the sidebar stays hidden and every post is listed.
-// Title, description, the category tree and the list text are in pages/posts/page.yml (the intro in index.md)
+// Title, description and the list text are in pages/posts/page.yml (the intro in index.md), the category tree in pages/posts/post.yml
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
 import { getPage, headProps } from '../../page-config';
+import { postSettings } from '../../post-settings';
 import { getPosts } from '../../utils';
 import { site } from '../../site';
 const posts = await getPosts();
@@ -15,7 +16,7 @@ const { data, Body } = await getPage('posts');
 const head = headProps(data);
 const { list } = data;
 // What the script needs; < is escaped so no value can close the script element
-const config = JSON.stringify({ categories: data.categories, list, tagPrefix: data.tagPrefix, siteTitle: site.title }).replace(/</g, '\\u003c');
+const config = JSON.stringify({ categories: postSettings.categories, list, tagPrefix: postSettings.tagPrefix, siteTitle: site.title }).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout {...head}>

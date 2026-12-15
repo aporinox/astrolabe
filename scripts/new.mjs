@@ -2,20 +2,20 @@
 // Creates posts/<number>-<title>/index.md. The number is the highest existing one + 1 (drafts included).
 // e.g. 003-building-this-site/index.md → site address /posts/3/, velog address /@<id>/building-this-site
 // Put images in the same folder and write ![alt](./photo.png).
-// The tags start with the first language tag in langTags of pages/posts/page.yml; change it for another language.
-// The category starts as the first one in categories of pages/posts/page.yml that has no subcategories (posts go only in
+// The tags start with the first language tag in langTags of pages/posts/post.yml; change it for another language.
+// The category starts as the first one in categories of pages/posts/post.yml that has no subcategories (posts go only in
 // the last level); change it to the post's category.
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { POSTS_DIR, listPostFiles, toUrlSlug } from '../src/post-files.mjs';
 import { content, shown } from '../src/content-dir.mjs';
 
-// Default language tag and category: the first entry of langTags, and the first category in pages/posts/page.yml
+// Default language tag and category: the first entry of langTags, and the first category in pages/posts/post.yml
 // followed down its first subcategories to the last level (tree → tree/example1)
-const screen = parse(readFileSync(content('pages', 'posts', 'page.yml'), 'utf8')) ?? {};
-const langTag = Object.keys(screen.langTags ?? {})[0];
+const settings = parse(readFileSync(content('pages/posts/post.yml'), 'utf8')) ?? {};
+const langTag = Object.keys(settings.langTags ?? {})[0];
 if (!langTag) {
-  console.error('pages/posts/page.yml has no langTags. Add at least one post language tag.');
+  console.error('pages/posts/post.yml has no langTags. Add at least one post language tag.');
   process.exit(1);
 }
 const firstLeaf = (list, parent = '') => {
@@ -24,9 +24,9 @@ const firstLeaf = (list, parent = '') => {
   const path = parent ? `${parent}/${c.key}` : c.key;
   return c.children?.length ? firstLeaf(c.children, path) : path;
 };
-const category = firstLeaf(screen.categories);
+const category = firstLeaf(settings.categories);
 if (!category) {
-  console.error('pages/posts/page.yml has no categories. Add at least one category.');
+  console.error('pages/posts/post.yml has no categories. Add at least one category.');
   process.exit(1);
 }
 

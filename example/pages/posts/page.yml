@@ -1,4 +1,5 @@
-# Post list (/posts/) and post pages (/posts/<number>/), a built-in page. The posts themselves are in posts/.
+# Post list (/posts/), a built-in page. Applies to this page only. What is shared by every post (categories, language tags,
+# post page text, protected posts) is in post.yml next to this file; the posts themselves are in posts/.
 # /posts/ lists every post and filters them by a category and any number of tags, all of which a post must have
 # (/posts/?category=guides/writing&tag=astro&tag=markdown&page=2). The categories and tags are in a sidebar.
 # Text in index.md next to this file is shown under the list title. (No file = nothing)
@@ -14,42 +15,6 @@ tabTitle: ''
 ogImage: ''
 
 empty: No posts yet.           # Shown when there are no posts (also in the home recent list)
-
-# Language tags: every post must have exactly one of these in its tags (none or two fails the build).
-# The tag sets the post's language (lang) for search engines and screen readers.
-# Left = tag name, right = language code. They are uploaded to velog like any other tag.
-# npm run new puts the first one into a new post.
-langTags:
-  lang-korean: ko-KR
-  lang-english: en-US
-
-tagPrefix: '#'                 # Symbol before every tag name (post list, post page, tag filter)
-
-# Categories, in the order shown in the sidebar of /posts/. Every post needs one: category: guides/writing in its front matter
-# (a path of keys from the top). Posts go only in the last level, a category with no subcategories (notes, guides/writing),
-# like a Naver blog. A missing or unknown category, or one with subcategories, fails the build.
-#   key       part of the path (lowercase letters, digits, -). Changing it changes the path in every post
-#   name      shown to visitors
-#   children  subcategories (optional). A category with subcategories shows all their posts
-# Categories with no posts are shown too, dimmed. With tags picked, counts read "matching / all". npm run new puts the first last-level one into a new post (guides/writing).
-# Any depth works; this example goes three levels deep (Guides > Features > Privacy).
-categories:
-  - key: guides
-    name: Guides
-    children:
-      - key: writing
-        name: Writing
-      - key: features
-        name: Features
-        children:
-          - key: privacy
-            name: Privacy
-          - key: search
-            name: Search
-  - key: notes
-    name: Notes
-  - key: projects             # No posts yet, so it shows 0 in the sidebar
-    name: Projects
 
 # Sidebar, selected filters and page numbers on /posts/. {name}, {count} and {page} are filled in
 list:
@@ -75,21 +40,3 @@ list:
   pageLabel: 'Page {page}'     # Each page number, read by screen readers
   prevLabel: ← Previous        # Link to the previous page
   nextLabel: Next →            # Link to the next page
-
-# Post page (/posts/<number>/)
-post:
-  updatedLabel: Updated        # "· Updated <date>" next to the post date
-  tocTitle: Contents           # Table of contents heading (pinned on the right on wide screens)
-  tocMin: 2                    # Show a table of contents only with at least this many headings (##, ###). 0 = never
-  prevLabel: ← Previous        # Link below the post: the post written before this one
-  nextLabel: Next →            # Link below the post: the post written after this one
-  showDescription: all         # Description under the post title: all (every post), protected (protected posts only), none
-
-# Protected posts (visibility: protected). Title, date, tags, description and cover stay public; only the body is locked
-protected:
-  mark: 🔒                     # Shown before a protected post's title (lists, tags, post page, previous/next links)
-  message: This post is protected. Open it with the link or key you were given.  # Shown where the body would be
-  placeholder: Key             # Placeholder of the key field (also read by screen readers)
-  button: Open                 # Button after typing the key
-  working: Opening…            # Button text while the key is checked (takes about a second)
-  error: That key does not open this post.  # Shown when the key is wrong

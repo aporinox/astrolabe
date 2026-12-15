@@ -1,7 +1,8 @@
 // Reads and validates the settings files. Every value is changed in the content folder (src/content-dir.mjs).
 //   common/site.yml                shared by every page (basics, header, footer)
 //   common/settings/<feature>.yml  RSS, robots, comments, analytics, velog, search engine verification
-//   (page settings are pages/<folder>/page.yml → src/page-config.ts)
+//   (the post page and what every post shares: pages/posts/post.yml → src/post-settings.ts;
+//   page settings: pages/<folder>/page.yml → src/page-config.ts)
 // No default text lives here. A missing field fails the build with the file and the field name.
 // Override fields in settings files (url, title, ...) use the common/site.yml value when ''.
 import { parse } from 'yaml';

@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { getPosts, langOf, coverOf } from '../../utils';
-import { getPage } from '../../page-config';
+import { postSettings } from '../../post-settings';
 
 export async function getStaticPaths() {
   const posts = await getPosts(); // newest first
@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
-const { langTags } = (await getPage('posts')).data;
+const { langTags } = postSettings;
 const link = (p: typeof post) => ({ id: p.id, title: p.data.title, lang: langOf(langTags, p.data.tags), protected: p.data.visibility === 'protected' });
 ---
 

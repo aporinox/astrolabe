@@ -69,6 +69,7 @@ content folder, deleted afterwards on the site and on velog.
 ```
 src/content-dir.mjs       where the content folder is (ASTROLABE_CONTENT, the @content alias)
 src/site.ts               loads and validates common/site.yml and common/settings/*.yml
+src/post-settings.ts      loads and validates pages/posts/post.yml (shared by every post), category paths
 src/page-config.ts        loads and validates pages (page.yml and the bodies next to it)
 src/content.config.ts     content collections (posts, page bodies)
 src/post-files.mjs        post folder naming rules, shared by the site and the scripts

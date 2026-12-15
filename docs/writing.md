@@ -23,8 +23,8 @@ title: 'Building this site'
 description: 'One line shown under the title, in the post list, search results and link previews'
 pubDate: 2026-12-05
 updatedDate: 2026-12-06   # When you changed it (optional)
-category: dev/astro       # Required: a last-level path in categories of pages/posts/page.yml (see Categories and tags)
-tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in pages/posts/page.yml), in any position
+category: dev/astro       # Required: a last-level path in categories of pages/posts/post.yml (see Categories and tags)
+tags: ['lang-english', 'blog'] # Exactly one language tag (a key of langTags in pages/posts/post.yml), in any position
 draft: true               # true: not on the deployed site (visible only in npm run dev)
 rss: true                 # false: left out of the RSS feed
 velog: true               # false: not synced to velog; private: synced as a private velog post
@@ -59,7 +59,7 @@ button on the right of the Categories title). A link to a category or tag that n
 The build warns about tags that differ only in case, spaces, `-` or `_`
 (`ctf` / `CTF`): they are two tags on the site but one on velog, so pick one spelling.
 
-- **Category**: where the post lives. The categories are a tree you set in `categories` of `pages/posts/page.yml`, in
+- **Category**: where the post lives. The categories are a tree you set in `categories` of `pages/posts/post.yml`, in
   the order they are shown. A post writes the path of keys from the top, `category: security/ctf`. Posts go only in
   the last level, a category with no subcategories, like a Naver blog: if Security has subcategories,
   `category: security` fails the build (a top category with none, such as `category: notes`, is fine). A missing
@@ -156,7 +156,7 @@ Good to know:
 - [ ] **draft**: `draft: true` until it is finished. Drafts committed to the private content repository never reach
       the site.
 - [ ] **pubDate**: the publishing date. It orders the post list and the previous/next links.
-- [ ] **description**: shown as is under the post title (see `post.showDescription`), in the post list, search
+- [ ] **description**: shown as is under the post title (see `page.showDescription`), in the post list, search
   results and link previews.
 - [ ] **Language tag**: exactly one (none or two fails the build). `npm run new` adds the first one in `langTags`.
 - [ ] **Category**: `npm run new` puts in the first category; change it to the post's own.

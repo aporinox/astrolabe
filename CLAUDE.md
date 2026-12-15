@@ -42,14 +42,17 @@ The site must be editable without touching code.
 - Any text a visitor can see or hear (labels, headings, button text, aria-labels, empty-state messages, placeholders,
   separators that are really words) goes in the content folder, never hardcoded in `src/` or `scripts/`.
   - Shared across pages → `common/site.yml`
+  - The post page (`/posts/<n>/`) and what every post shares → `pages/posts/post.yml`, next to the list page's
+    `page.yml` (categories, language tags, protected posts, how a post looks in every list). Settings are found by the
+    address where they show: someone who saw it on `/posts/` or `/posts/3/` opens `pages/posts/`
   - One page only (built-in or not) → `pages/<folder>/page.yml`, labels and buttons included; the body text in
     `pages/<folder>/index.md`, other language versions `pages/<folder>/<lang>.md`
   - Features that show little or nothing on the screen (RSS, robots, comments, analytics, velog, search engines) →
     `common/settings/<feature>.yml`. Text visitors read does not go there
   - The top of the content folder holds only folders: `common/` (not tied to one page or post), `pages/` (one page each),
     `posts/` (only posts), `images/`, `static/`
-- Code keeps no default text. Add the field to the Zod schema (`src/site.ts` or `src/page-config.ts`) so a missing
-  value fails the build with the file and field name.
+- Code keeps no default text. Add the field to the Zod schema (`src/site.ts`, `src/post-settings.ts` or
+  `src/page-config.ts`) so a missing value fails the build with the file and field name.
 - Every new field gets a short comment in the content file explaining where it shows up (in Korean in the private
   content folder, in English in `example/`), and the tables in `docs/settings.md` are updated.
 
@@ -120,7 +123,7 @@ script and workflow output, the README and the guides.
 - Categories and tags filter **one** post list, `/posts/`, in the browser (`?category=a/b`, `?tag=x&tag=y`,
   `?page=N`; the page holds every post). No page per category, tag or page number, so no reserved names and no URL
   encoding problems (`C#`). There is no `/tags/` screen. Every post has exactly one `category` (a path in
-  `categories` of `pages/posts/page.yml`; missing or unknown fails the build), and only in the last level, like Naver
+  `categories` of `pages/posts/post.yml`; missing or unknown fails the build), and only in the last level, like Naver
   blog: a category with subcategories holds no posts of its own and fails the build; a tag that repeats its category only
   warns. Category counts include subcategories; categories are a fixed map, so every one is shown, dimmed when it
   has no post (matching the picked tags), like Naver blog. Sidebar counts show `matching / all` while a filter changes
@@ -223,7 +226,7 @@ content, not with throwaway posts in the real content folder:
    needs): long description, no description, with and without `cover.png` (also cover + long description, cover + no
    description), an English post, unusual tags (e.g. `ctf`), a protected post when the change touches protected
    posts, and several categories (with a subcategory) when it touches the post list.
-   Each needs exactly one language tag, a key of `langTags` in `pages/posts/page.yml` (`lang-korean` / `lang-english`),
+   Each needs exactly one language tag, a key of `langTags` in `pages/posts/post.yml` (`lang-korean` / `lang-english`),
    and a last-level `category` from `categories` there.
    Titles and descriptions do not end in a period (periods inside are fine): Pagefind adds periods of its own in
    search excerpts, and a closing period is hard to tell apart from those.

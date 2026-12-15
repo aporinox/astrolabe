@@ -26,7 +26,7 @@ const posts = defineCollection({
     description: z.string().default(''),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
-    // The post's category: a path of keys in categories of pages/posts/page.yml, e.g. security/ctf (required; a path
+    // The post's category: a path of keys in categories of pages/posts/post.yml, e.g. security/ctf (required; a path
     // that is not in the tree fails the build, checked in getPosts in src/utils.ts)
     category: z.string().min(1),
     tags: z.array(z.string()).default([]),

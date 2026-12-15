@@ -1,10 +1,10 @@
 ---
 // Lock screen of a protected post. Only in the deployed build (npm run dev shows the body); text from protected in
-// pages/posts/page.yml. After the build, scripts/protect.mjs encrypts the body and puts it right before this screen as
+// pages/posts/post.yml. After the build, scripts/protect.mjs encrypts the body and puts it right before this screen as
 // <script id="protected-data">.
 // Opening order: #k=<key> in the address → the key remembered in this tab → the input box
-import { getPage } from '../page-config';
-const p = (await getPage('posts')).data.protected;
+import { postSettings } from '../post-settings';
+const p = postSettings.protected;
 ---
 
 <div class="lock" data-protected-lock data-pagefind-ignore>

@@ -4,9 +4,9 @@
 // marks the section being read. Left out of the search index (data-pagefind-ignore): it only repeats the headings
 // and would fill the search excerpts.
 import type { MarkdownHeading } from 'astro';
-import { getPage } from '../page-config';
+import { postSettings } from '../post-settings';
 interface Props { headings: MarkdownHeading[] }
-const { tocTitle, tocMin } = (await getPage('posts')).data.post; // pages/posts/page.yml
+const { tocTitle, tocMin } = postSettings.page; // pages/posts/post.yml
 const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
 const show = tocMin > 0 && items.length >= tocMin;
 ---

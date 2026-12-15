@@ -1,0 +1,59 @@
+# Post page (/posts/<number>/), and what every post shares wherever it shows (home, /posts/, search).
+# The settings of one post (title, dates, tags, ...) are at the top of its posts/<number>-<memo>/index.md.
+# The post list page (/posts/: title, sidebar text, page numbers) is set in page.yml next to this file.
+
+# Language tags: every post must have exactly one of these in its tags (none or two fails the build).
+# The tag sets the post's language (lang) for search engines and screen readers.
+# Left = tag name, right = language code. They are uploaded to velog like any other tag.
+# npm run new puts the first one into a new post.
+langTags:
+  lang-korean: ko-KR
+  lang-english: en-US
+
+tagPrefix: '#'                 # Symbol before every tag name (post list, post page, tag filter)
+
+# Categories, in the order shown in the sidebar of /posts/. Every post needs one: category: guides/writing in its front matter
+# (a path of keys from the top). Posts go only in the last level, a category with no subcategories (notes, guides/writing),
+# like a Naver blog. A missing or unknown category, or one with subcategories, fails the build.
+#   key       part of the path (lowercase letters, digits, -). Changing it changes the path in every post
+#   name      shown to visitors
+#   children  subcategories (optional). A category with subcategories shows all their posts
+# Categories with no posts are shown too, dimmed. With tags picked, counts read "matching / all". npm run new puts the first last-level one into a new post (guides/writing).
+# Any depth works; this example goes three levels deep (Guides > Features > Privacy).
+categories:
+  - key: guides
+    name: Guides
+    children:
+      - key: writing
+        name: Writing
+      - key: features
+        name: Features
+        children:
+          - key: privacy
+            name: Privacy
+          - key: search
+            name: Search
+  - key: notes
+    name: Notes
+  - key: projects             # No posts yet, so it shows 0 in the sidebar
+    name: Projects
+
+# Dates of a post (post page and lists)
+updatedLabel: Updated          # "· Updated <date>" next to the post date
+
+# Post page (/posts/<number>/)
+page:
+  tocTitle: Contents           # Table of contents heading (pinned on the right on wide screens)
+  tocMin: 2                    # Show a table of contents only with at least this many headings (##, ###). 0 = never
+  prevLabel: ← Previous        # Link below the post: the post written before this one
+  nextLabel: Next →            # Link below the post: the post written after this one
+  showDescription: all         # Description under the post title: all (every post), protected (protected posts only), none
+
+# Protected posts (visibility: protected). Title, date, tags, description and cover stay public; only the body is locked
+protected:
+  mark: 🔒                     # Shown before a protected post's title (lists, tags, post page, previous/next links)
+  message: This post is protected. Open it with the link or key you were given.  # Shown where the body would be
+  placeholder: Key             # Placeholder of the key field (also read by screen readers)
+  button: Open                 # Button after typing the key
+  working: Opening…            # Button text while the key is checked (takes about a second)
+  error: That key does not open this post.  # Shown when the key is wrong

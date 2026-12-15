@@ -9,20 +9,20 @@ import ProtectedLock from '../components/ProtectedLock.astro';
 import LockMark from '../components/LockMark.astro';
 import { formatDate, postUrl, tagUrl, categoryUrl, langOf, getCategories } from '../utils';
 import { getPage, headProps } from '../page-config';
+import { postSettings } from '../post-settings';
 
 type Link = { id: string; title: string; lang: string; protected: boolean };
 // cover: this post's thumbnail (ogImage or the cover image in its folder, coverOf in src/utils.ts)
 type Props = CollectionEntry<'posts'>['data'] & { id: string; cover?: ImageMetadata | string; headings: MarkdownHeading[]; prev?: Link; next?: Link };
 const { title, description, pubDate, updatedDate, category, tags, comments, cover, showCover, headings, prev, next, visibility } = Astro.props;
-const postsPage = (await getPage('posts')).data; // pages/posts/page.yml
-const { post: labels, langTags, tagPrefix: prefix, protected: protectedText } = postsPage;
-const postsTitle = headProps(postsPage).title; // the heading of /posts/, as shown there
+const { page: labels, updatedLabel, langTags, tagPrefix: prefix, protected: protectedText } = postSettings; // pages/posts/post.yml
+const postsTitle = headProps((await getPage('posts')).data).title; // the heading of /posts/, as shown there
 // Protected posts: only the TOC and body are locked, and only in the deployed build (scripts/protect.mjs encrypts
 // what is between the two markers); npm run dev shows them as is
 const isProtected = visibility === 'protected';
 const locked = isProtected && import.meta.env.PROD;
 const { mark } = protectedText; // mark before a protected post's title
-// Description under the title (post.showDescription in pages/posts/page.yml). Search always finds it: when it is not shown,
+// Description under the title (page.showDescription in pages/posts/post.yml). Search always finds it: when it is not shown,
 // Pagefind indexes it from an attribute of a hidden element instead (data-pagefind-index-attrs)
 const showDescription = !!description && (labels.showDescription === 'all' || (labels.showDescription === 'protected' && isProtected));
 const indexDescription = !!description && !showDescription;
@@ -64,7 +64,7 @@ const og =
       {/* Under the title and description: the dates, then the tags (as on velog) */}
       <div class="meta post-dates">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
-        {updatedDate && <span> · {labels.updatedLabel} {formatDate(updatedDate)}</span>}
+        {updatedDate && <span> · {updatedLabel} {formatDate(updatedDate)}</span>}
       </div>
       <div class="meta post-tags">
         {tags.map((t) => <Fragment>{' '}<a class="tag" href={tagUrl(t)}>{prefix}{t}</a></Fragment>)}

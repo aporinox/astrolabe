@@ -1,21 +1,21 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { site } from './site';
 import { listPostFiles } from './post-files.mjs';
-import { getPage, categoryPaths } from './page-config';
+import { categoryPaths, postSettings } from './post-settings';
 
 // Newest first (on the same date, the higher number first)
 export async function getPosts() {
   listPostFiles(); // checks the naming rules and duplicate numbers (throws here)
   const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
-  // Language tag check: every post has exactly one of the langTags in pages/posts/page.yml
-  const { langTags } = (await getPage('posts')).data;
+  // Language tag check: every post has exactly one of the langTags in pages/posts/post.yml
+  const { langTags } = postSettings;
   const names = Object.keys(langTags);
   const bad = posts.filter((p) => p.data.tags.filter((t) => names.includes(t)).length !== 1);
   if (bad.length) {
     const list = bad.map((p) => `  - /posts/${p.id}/ (${p.data.title}) tags: [${p.data.tags.join(', ')}]`).join('\n');
     throw new Error(`These posts have no language tag (${names.join(' / ')}) or more than one. Put exactly one in tags:\n${list}`);
   }
-  // Category check: every post's category is a path in categories of pages/posts/page.yml with no subcategories
+  // Category check: every post's category is a path in categories of pages/posts/post.yml with no subcategories
   // (posts go only in the last level; a category with subcategories shows their posts)
   const known = await getCategories();
   const leaves = await getLeafCategories();
@@ -24,7 +24,7 @@ export async function getPosts() {
     const list = lost
       .map((p) => `  - /posts/${p.id}/ (${p.data.title}) category: ${p.data.category}${known.has(p.data.category) ? ' (has subcategories)' : ''}`)
       .join('\n');
-    throw new Error(`These posts need a category from categories of pages/posts/page.yml that has no subcategories:\n${list}\nCategories posts can use: ${[...leaves].join(', ')}`);
+    throw new Error(`These posts need a category from categories of pages/posts/post.yml that has no subcategories:\n${list}\nCategories posts can use: ${[...leaves].join(', ')}`);
   }
   warnTagsRepeatingCategory(posts, known);
   warnSimilarTags(posts);
@@ -33,13 +33,13 @@ export async function getPosts() {
 
 // Category path → the names along it (security/ctf → ['Security', 'CTF']), in tree order
 export async function getCategories() {
-  const { categories } = (await getPage('posts')).data;
+  const { categories } = postSettings;
   return new Map(categoryPaths(categories).map((c) => [c.path, c.names]));
 }
 
 // Category paths a post can use: the ones with no subcategories, in tree order
 export async function getLeafCategories() {
-  const { categories } = (await getPage('posts')).data;
+  const { categories } = postSettings;
   return new Set(categoryPaths(categories).filter((c) => c.leaf).map((c) => c.path));
 }
 
@@ -98,7 +98,7 @@ export function coverOf(post: CollectionEntry<'posts'>): ImageMetadata | string 
   return Object.entries(covers).find(([path]) => path.includes(`/posts/${folder}/cover.`))?.[1].default;
 }
 
-// A post's language code, from its tag that is in langTags of pages/posts/page.yml (lang-korean → ko-KR)
+// A post's language code, from its tag that is in langTags of pages/posts/post.yml (lang-korean → ko-KR)
 export const langOf = (langTags: Record<string, string>, tags: string[]) =>
   langTags[tags.find((t) => t in langTags) ?? ''] ?? '';
 
