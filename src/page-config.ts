@@ -40,6 +40,8 @@ const pageNumbers = {
   pageLabel: text, // {page} is filled in
   prevLabel: text.min(1),
   nextLabel: text.min(1),
+  prevLabelNarrow: text.min(1), // on phones, where the whole row has to fit on one line
+  nextLabelNarrow: text.min(1),
 };
 
 // Extra fields per built-in page

@@ -148,7 +148,8 @@ script and workflow output, the README and the guides.
   - Folding boxes share this look (the owner's choice): a small uppercase title and a small square ▴/▾ at the right
     end of the title row; a tap anywhere on the top of the box (the title row and the padding around it) folds it,
     for phones. The post table of contents (narrow screens) uses it too; new folding boxes should as well. On wide
-    screens the sidebar and table of contents titles sit level with each other, just below the page title.
+    screens the sidebar and table of contents titles sit level with each other, just below the page title. The table of
+    contents also grows with its margin (up to 360px), so long headings break less often.
   - A category or tag in the address that does not exist (an old link after a rename) is dropped with a notice
     above the list (`unknownCategory`, `unknownTag`), and the address is rewritten to what is shown (also an
     out-of-range page number), keeping other parameters. The owner chose a notice over an empty list.
@@ -219,6 +220,8 @@ script and workflow output, the README and the guides.
     replaces the history entry: adding one per search would fill the back button with half-typed words.
   - Results have the page numbers of `/posts/` (`src/page-numbers.ts`; `&page=N`, with its own `list` settings), not a
     "show more" button: the owner wanted the number of pages in view. Another page is a step for the back button.
+  - On phones the page numbers of both lists always stay on one line (the owner's wish): arrows alone and only the first,
+    current and last page, the buttons getting narrower on the smallest screens.
 - The index holds post pages only (`scripts/search-index.mjs`, not the `pagefind` CLI): with no posts, Pagefind would
   index every page (CV, About). The script indexes a changed copy of each page (separators after headings, cells and
   list items, where Pagefind would add periods); the site's HTML stays as it is.

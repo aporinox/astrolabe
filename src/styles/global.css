@@ -220,11 +220,19 @@ h1, h2, h3 { line-height: 1.35; }
   .sidebar-body:not(.open) #categories-title { display: none; }
   .sidebar-body:not(.open) .folded-title { display: inline; font-weight: 700; } /* as bold as the heading it replaces */
 }
-.pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 28px 0 0; }
+.pagination { margin: 28px 0 0; }
+.pagination > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pagination > .pages-narrow { display: none; }
 .pagination a, .pagination .gap { min-width: 36px; padding: 4px 10px; text-align: center; border-radius: var(--radius); color: var(--muted); }
 .pagination a { border: 1px solid var(--border); }
 .pagination a:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
 .pagination a[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+/* On phones a shorter row (src/page-numbers.ts), always on one line: on the smallest the buttons get narrower instead */
+@media (max-width: 560px) {
+  .pagination > .pages-wide { display: none; }
+  .pagination > .pages-narrow { display: flex; flex-wrap: nowrap; }
+  .pagination .pages-narrow > * { flex: 0 1 36px; min-width: min-content; padding: 4px 0; }
+}
 
 .post-category { margin: 0; font-size: 0.88rem; line-height: 1.2; } /* above the title, as large as the dates */
 /* The category line and the gap under it take the space a page title has above it (0.67em), so a post title
@@ -297,9 +305,11 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .toc a:hover, .toc a.active { color: var(--accent); text-decoration: none; }
 @media (min-width: 1280px) {
   .toc {
-    position: fixed; top: 158px; left: calc(50% + var(--maxw) / 2 + 16px); width: 240px; /* as low as the sidebar */
-    max-height: calc(100vh - 202px); overflow-y: auto; margin: 0; background: none; border: none; border-left: 1px solid var(--border); border-radius: 0;
+    /* As low as the sidebar, and as wide as the right margin allows, so long headings break less often */
+    position: fixed; top: 158px; left: calc(50% + var(--maxw) / 2 + 16px); width: clamp(220px, calc((100vw - var(--maxw)) / 2 - 28px), 360px);
+    max-height: calc(100vh - 202px); overflow-y: auto; scrollbar-width: thin; margin: 0; background: none; border: none; border-left: 1px solid var(--border); border-radius: 0;
   }
+  .toc ol { padding-right: 4px; }
   .toc summary { pointer-events: none; }
   .toc summary::after { display: none; }
   .toc a.active { font-weight: 600; }
@@ -350,7 +360,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 /* Like the category line above a post title: the links and the gap under them take the space a page title has
    above it, so About or CV with language links starts its title where every other screen does */
 .lang-switch + .prose > h1:first-child { margin-top: calc(0.67em - 0.88rem * 1.2); }
-.lang-switch > * + *::before { content: '·'; display: inline-block; margin-right: 6px; color: var(--muted); } /* inline-block: the link's underline skips it */
+.lang-switch .dot { user-select: none; } /* an element of its own: outside the links, and not bold with the current language */
 .lang-switch a { color: var(--muted); }
 .lang-switch [aria-current] { color: var(--text); font-weight: 600; }
 

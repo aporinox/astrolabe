@@ -62,7 +62,7 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
   import { fitTagRows, markTags } from '../../tag-rows';
 
   type Category = { key: string; name: string; children?: Category[] };
-  type Text = Record<'allLabel' | 'expandLabel' | 'unknownCategory' | 'unknownTag' | 'moreTags' | 'lessTags' | 'removeLabel' | 'clearLabel' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel', string>;
+  type Text = Record<'allLabel' | 'expandLabel' | 'unknownCategory' | 'unknownTag' | 'moreTags' | 'lessTags' | 'removeLabel' | 'clearLabel' | 'countOne' | 'countMany' | 'pageLabel' | 'prevLabel' | 'nextLabel' | 'prevLabelNarrow' | 'nextLabelNarrow', string>;
   type Config = { categories: Category[]; tagPrefix: string; siteTitle: string; list: Text & { perPage: number; tagLinesNarrow: number; tagLinesWide: number } };
   type State = { category: string; tags: string[]; page: number };
 

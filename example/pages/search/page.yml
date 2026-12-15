@@ -34,3 +34,5 @@ list:
   pageLabel: 'Page {page}'     # Each page number, read by screen readers
   prevLabel: ← Previous        # Link to the previous page
   nextLabel: Next →            # Link to the next page
+  prevLabelNarrow: ←           # Link to the previous page on phones (short, so the row fits on one line)
+  nextLabelNarrow: →           # Link to the next page on phones

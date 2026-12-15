@@ -16,7 +16,12 @@ const here = (href: string) => href.replace(/\/?$/, '/') === Astro.url.pathname.
   {
     languages.length > 0 && (
       <nav class="lang-switch" aria-label={site.languageSwitch.label}>
-        {languages.map((l) => (here(l.href) ? <span aria-current="page">{l.label}</span> : <a href={l.href}>{l.label}</a>))}
+        {languages.map((l, i) => (
+          <>
+            {i > 0 && <span class="dot" aria-hidden="true">·</span>}
+            {here(l.href) ? <span aria-current="page">{l.label}</span> : <a href={l.href}>{l.label}</a>}
+          </>
+        ))}
       </nav>
     )
   }
