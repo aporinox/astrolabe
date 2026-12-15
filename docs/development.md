@@ -104,4 +104,5 @@ field name.
 3. `scripts/protect.mjs`: encrypts the bodies of protected posts, moves their images, and fails the build if any body
    text or original image is left in the output (leak check)
 4. `scripts/search-index.mjs`: builds the Pagefind index from post pages only, from a copy of each page with
-   separators after headings, table cells and list items and with image alt text indexed
+   separators after headings, table cells and list items, with image alt text indexed and the headings as metadata
+   (for the order of results)

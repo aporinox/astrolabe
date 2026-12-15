@@ -1,4 +1,4 @@
-# Search (/search/), a built-in page. Searches the title, tags, description and body of posts (protected posts: all but the body). The category and date show in the results but are not searched. Pages such as About are not searched.
+# Search (/search/), a built-in page. Searches the title, headings, text (description and body) and tags of posts, and lists the results in that order (protected posts: all but the headings and body). The category and date show in the results but are not searched. Pages such as About are not searched.
 # The search index is made by the build (npm run build). It does not work in npm run dev.
 # Text in index.md next to this file is shown under the title. (No file = nothing)
 # ── Shared by every page (empty = default) ──

@@ -12,6 +12,8 @@
 //   so "webp" would find every post with one
 // - end holds a word nobody types, because Pagefind silently drops a page with no words to index, and a locked post
 //   without a description has none (its title and tags are metadata)
+// - headings are also put together as metadata, so the search screen can count a word in a heading above one in the
+//   text (src/pages/search.astro); by Pagefind's own heading weight a long post falls below a short one without it
 //
 // With no posts: Pagefind cannot build an empty index (the command fails, a record with no words is dropped), and the
 // search screen stops with an error when there is no index. So one placeholder record is added in the search
@@ -72,12 +74,18 @@ const indexAlt = (html) =>
     return `<img data-search-alt="${text}" data-pagefind-index-attrs="data-search-alt">`;
   });
 
+// The headings of a body as hidden metadata
+function headingsMeta(html) {
+  const headings = [...html.matchAll(/<h([1-6])\b[^>]*>(.*?)<\/h\1>/gs)].map((m) => m[2].replace(TAG, '').trim()).filter(Boolean);
+  return headings.length ? `<span hidden data-pagefind-meta="headings" data-pagefind-ignore="index">${headings.join(' ')}</span>` : '';
+}
+
 // The copy of a post page for Pagefind. A locked post has no body (.prose) left to change
 function searchCopy(html) {
   const end = html.lastIndexOf('</article>');
   const start = html.indexOf('<div class="prose"');
   const body = start < 0 ? end : start;
-  return `${indexAlt(html.slice(0, body))}${separateBlocks(indexAlt(html.slice(body, end)))}<p>${PLACEHOLDER_WORD}</p>${html.slice(end)}`;
+  return `${indexAlt(html.slice(0, body))}${separateBlocks(indexAlt(html.slice(body, end)))}${headingsMeta(html.slice(body, end))}<p>${PLACEHOLDER_WORD}</p>${html.slice(end)}`;
 }
 
 const { index, errors } = await pagefind.createIndex({});

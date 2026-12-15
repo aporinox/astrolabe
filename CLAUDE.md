@@ -206,7 +206,8 @@ script and workflow output, the README and the guides.
     to a private window.
 - Search (`/search/`, `src/pages/search.astro`) draws its own results from Pagefind's API, so they look like every
   other list of posts.
-  - Searched, in order of weight: title, tags, headings and description, body (with the alt text of its images). Shown
+  - Searched, in the order results come (the owner's choice): title, headings, text (the description, then the body with
+    the alt text of its images), tags. Headings are indexed a second time as metadata to keep that order. Shown
     but not searched: the category (an "AI" category would bury the posts that mention AI) and dates. Image addresses
     stay out of the index (`webp` would find every post with an image).
   - Under a result come up to three headings whose own text matches (most of the typed words, then most matches), in

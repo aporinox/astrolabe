@@ -78,9 +78,10 @@ const posts = await getPosts();
     const load = () =>
       (loading ??= (async () => {
         const pagefind: Pagefind = await import(/* @vite-ignore */ path);
-        // What counts most in the order of results: title, then tags; the description and headings are
-        // weighted in the page (PostLayout.astro) and by Pagefind, above the rest of the body
-        await pagefind.options({ excerptLength: EXCERPT_WORDS, ranking: { metaWeights: { title: 10, tags: 5 } } });
+        // The order of results by where a word is: title, headings, text, tags. For one word the text of a post scores at
+        // most about 4.5 however often it comes up (the description counts more there, PostLayout.astro), so the
+        // headings add more than that, the title more than both, and the tags next to nothing
+        await pagefind.options({ excerptLength: EXCERPT_WORDS, ranking: { metaWeights: { title: 20, headings: 6, tags: 0.01 } } });
         await pagefind.init();
         return pagefind;
       })());
