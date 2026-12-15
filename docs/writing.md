@@ -55,7 +55,7 @@ dropped.
 
 Every post sits in **one category** and can have any number of **tags**. Both filter the post list on `/posts/`
 from a sidebar: left of the list on screens 1280px and wider, above it on narrower ones (open at first, folded by a small
-button on the right of the Categories title). A link to a category or tag that no longer exists shows the other posts with a notice. Each post shows its category above its title, after the post list's title (`Posts › Study`; each level is a link).
+button on the right of the Categories title). A link to a category or tag that no longer exists shows the other posts with a notice. Each post shows its category above its title, after the post list's title (`Posts › Study`; each level is a link); lists of posts show it above the title too.
 The build warns about tags that differ only in case, spaces, `-` or `_`
 (`ctf` / `CTF`): they are two tags on the site but one on velog, so pick one spelling.
 

@@ -74,7 +74,9 @@ src/page-config.ts        loads and validates pages (page.yml and the bodies nex
 src/content.config.ts     content collections (posts, page bodies)
 src/post-files.mjs        post folder naming rules, shared by the site and the scripts
 src/utils.ts              post list, post addresses, covers, language tags, categories, dates
+src/page-numbers.ts       page numbers under the post list and the search results
 src/tag-rows.ts           folds long tag rows in post lists, keeping the picked or found tags visible
+src/search-placeholder.mjs  the word that keeps posts without text in the search index
 src/protected-crypto.mjs  protected posts: key derivation and encryption (the same code runs in the browser)
 src/protected-node.mjs    protected posts: Node helpers for the build, share and velog scripts
 src/layouts/              base, page and post layouts
@@ -101,4 +103,5 @@ field name.
 2. `scripts/strip-comments.mjs`: removes HTML comments (post memos) from the output
 3. `scripts/protect.mjs`: encrypts the bodies of protected posts, moves their images, and fails the build if any body
    text or original image is left in the output (leak check)
-4. `scripts/search-index.mjs`: builds the Pagefind index from post pages only
+4. `scripts/search-index.mjs`: builds the Pagefind index from post pages only, from a copy of each page with
+   separators after headings, table cells and list items and with image alt text indexed

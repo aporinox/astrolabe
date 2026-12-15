@@ -7,6 +7,7 @@
   --muted: #8b97a6;
   --accent: #8ab4ff;
   --accent-2: #c3a6ff;
+  --mark: #4f400d; /* behind words found by the search */
   --border: #252c36;
   --radius: 10px;
   --maxw: 760px;
@@ -22,6 +23,7 @@
   --muted: #5f6b7a;
   --accent: #2f5fd0;
   --accent-2: #6b46c1;
+  --mark: #ffec8f;
   --border: #e1e5ec;
 }
 * { box-sizing: border-box; }
@@ -318,21 +320,26 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 /* Comments */
 .comments { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
 
-/* Search (/search/): Pagefind colors matched to the site theme */
-.search-page {
-  --pagefind-ui-scale: 0.9;
-  --pagefind-ui-primary: var(--accent);
-  --pagefind-ui-text: var(--text);
-  --pagefind-ui-background: var(--bg);
-  --pagefind-ui-border: var(--border);
-  --pagefind-ui-tag: var(--bg-soft);
-  --pagefind-ui-border-width: 1px;
-  --pagefind-ui-border-radius: var(--radius);
-  --pagefind-ui-font: var(--font);
-}
-.search-page .pagefind-ui__result-link { color: var(--text); }
-.search-page .pagefind-ui__search-clear { display: none; } /* no clear button: the words are deleted with the keyboard */
-.search-page mark { background: color-mix(in srgb, var(--accent) 30%, transparent); color: inherit; }
+/* Search (/search/): the box, and results in the look of the post list */
+.search-box { position: relative; }
+.search-box svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.search-box input { width: 100%; box-sizing: border-box; padding: 11px 14px 11px 42px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
+.search-box input::placeholder { color: var(--muted); opacity: 1; }
+.search-box input:focus { outline: none; border-color: var(--accent); }
+.search-message { min-height: 1.7em; margin: 16px 0 0; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+.search-results .excerpt { overflow-wrap: anywhere; }
+.search-results .search-headings a:hover { text-decoration: underline; }
+/* What the search found: words, and tags. Yellow, not the accent color, which on this site means a link or something
+   picked; so a marked word in a link keeps the link's colors, also under the cursor. In the muted texts and tags it
+   takes the text color, as muted is hard to read on yellow. A tag is marked behind its text only, like the words */
+.search-results mark { background: var(--mark); color: inherit; border-radius: 3px; }
+.search-results p mark, .search-results .tag:not(:hover) mark { color: var(--text); }
+.search-results .tag.hit { border-color: var(--border); }
+.search-results .search-headings { list-style: none; margin: 4px 0 0; padding: 0; font-size: 0.94rem; }
+.search-results .search-headings li { padding: 2px 0 2px 20px; position: relative; }
+.search-results .search-headings p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.94em; }
+.search-results .search-headings li::before { content: '↳' / ''; position: absolute; left: 2px; color: var(--muted); }
+.headings-more { margin: 2px 0 2px 20px; font-family: inherit; line-height: inherit; cursor: pointer; }
 .back-link { margin: 0 0 -12px; font-size: 0.92rem; }
 .back-link a { color: var(--muted); }
 .back-link a:hover { color: var(--accent); }

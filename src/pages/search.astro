@@ -1,50 +1,357 @@
 ---
-// Site search (Pagefind). npm run build creates the index in dist/pagefind/.
-// Only posts are searched (the article with data-pagefind-body: title, description, tags, body); protected bodies are
-// encrypted and left out. No filter panel (posts set no data-pagefind-filter) and no clear button (hidden in
-// global.css). Title and description are in pages/search/page.yml, the notice in index.md
+// Site search (Pagefind). npm run build creates the index in dist/pagefind/ (scripts/search-index.mjs).
+// Only posts are searched: title, tags, description and body (protected bodies are encrypted and left out).
+// Categories and dates are shown but not searched: a category name (AI) would bring every post in it above the posts
+// that write about it, and a year every post of that year. /posts/ lists a category.
+// Pagefind only finds the posts; the results are drawn here, because its own search box can show extra details only
+// as "name: value". Text is in pages/search/page.yml, the notice under the title in index.md
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PostItem from '../components/PostItem.astro';
 import { getPage, headProps } from '../page-config';
+import { getPosts, postUrl } from '../utils';
 const dev = import.meta.env.DEV;
 const { data, Body } = await getPage('search');
 const head = headProps(data);
-// Search box text (ui in pages/search/page.yml). Empty entries are left out, so Pagefind's defaults show
-const u = data.ui;
-const translations = Object.fromEntries(
-  [
-    ['placeholder', u.placeholder],
-    ['search_label', u.searchLabel],
-    ['searching', u.searching],
-    ['zero_results', u.zeroResults],
-    ['one_result', u.oneResult],
-    ['many_results', u.manyResults],
-    ['load_more', u.loadMore],
-  ].filter(([, v]) => v),
-);
+const { list } = data;
+const posts = await getPosts();
 ---
 
 <BaseLayout {...head}>
   <h1>{head.title}</h1>
   {Body && <div class="page-intro"><Body /></div>}
-  <div class="search-page">
-    {dev && <p class="empty">{data.devNotice}</p>}
-    <div id="search"></div>
-  </div>
-  {
-    !dev && (
-      <Fragment>
-        <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-        <script is:inline src="/pagefind/pagefind-ui.js" />
-        <script is:inline define:vars={{ translations }}>
-          window.addEventListener('DOMContentLoaded', () => {
-            const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false, translations });
-            // Search right away when the address has ?q=<query>
-            const q = new URLSearchParams(location.search).get('q');
-            if (q) ui.triggerSearch(q);
-            document.querySelector('#search input')?.focus();
-          });
-        </script>
-      </Fragment>
-    )
-  }
+  {dev ? <p class="empty">{data.devNotice}</p> : (
+    <div id="search" data-text={JSON.stringify({ ...data.ui, sep: data.excerptSeparator, pageLabel: list.pageLabel, prevLabel: list.prevLabel, nextLabel: list.nextLabel })} data-per-page={list.perPage}>
+      <form class="search-box" role="search" aria-label={data.ui.searchLabel}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="text" enterkeyhint="search" autocomplete="off" autocapitalize="none" placeholder={data.ui.placeholder} aria-label={data.ui.searchLabel} />
+      </form>
+      <p class="search-message" role="status"></p>
+      <ul class="post-list search-results"></ul>
+      <nav class="pagination" aria-label={list.pagesLabel || undefined} hidden></nav>
+      {/* One result per post, as it is shown; the excerpt and the links to headings are filled in by the script */}
+      {posts.map((post) => (
+        <template data-url={postUrl(post.id)} data-description={post.data.description}>
+          <PostItem post={post} search />
+        </template>
+      ))}
+    </div>
+  )}
 </BaseLayout>
+
+<script>
+  import { drawPageNumbers, isPlainClick, pageIn, type PageText } from '../page-numbers';
+  import { PLACEHOLDER_WORD } from '../search-placeholder.mjs';
+  import { fitTagRows, markTags } from '../tag-rows';
+
+  // A part of a post: what follows one heading up to the next, or (no # in url) what comes before the first heading.
+  // locations: the matches, as places in the list of words of the post's content
+  type Section = { title: string; url: string; excerpt: string; locations: number[] };
+  type Found = {
+    url: string;
+    excerpt: string; // HTML: the text is escaped, the matches are in <mark>
+    content: string;
+    sub_results: Section[]; // the parts of the post with a match, in its order
+  };
+  type Result = { data(): Promise<Found>; matchedMetaFields?: string[] };
+  type Pagefind = {
+    options(o: object): Promise<void>;
+    init(): Promise<void>;
+    search(q: string): Promise<{ results: Result[] }>;
+  };
+
+  const MAX_HEADINGS = 3; // headings under one result before the rest fold behind a "+N" button
+  const EXCERPT_WORDS = 30;
+
+  const root = document.querySelector<HTMLElement>('#search');
+  if (root) {
+    const text = JSON.parse(root.dataset.text!) as Record<'searching' | 'zeroResults' | 'oneResult' | 'manyResults' | 'moreHeadings' | 'sep', string> & PageText;
+    const perPage = Number(root.dataset.perPage);
+    const input = root.querySelector('input')!;
+    const message = root.querySelector<HTMLElement>('.search-message')!;
+    const list = root.querySelector<HTMLElement>('.search-results')!;
+    const pager = root.querySelector<HTMLElement>('.pagination')!;
+    const templates = new Map([...root.querySelectorAll('template')].map((t) => [t.dataset.url!, t]));
+
+    // Made by the build, so it is not bundled
+    const path = '/pagefind/pagefind.js';
+    let loading: Promise<Pagefind> | undefined;
+    const load = () =>
+      (loading ??= (async () => {
+        const pagefind: Pagefind = await import(/* @vite-ignore */ path);
+        // What counts most in the order of results: title, then tags; the description and headings are
+        // weighted in the page (PostLayout.astro) and by Pagefind, above the rest of the body
+        await pagefind.options({ excerptLength: EXCERPT_WORDS, ranking: { metaWeights: { title: 10, tags: 5 } } });
+        await pagefind.init();
+        return pagefind;
+      })());
+
+    // The index has excerptSeparator after blocks and a placeholder word at the end (scripts/search-index.mjs); the
+    // word is taken out (with the period Pagefind may add to it), and a separator is not wanted at either end of a text
+    const trim = (s: string) => {
+      let out = s.replace(`${PLACEHOLDER_WORD}.`, '').replace(PLACEHOLDER_WORD, '').trim();
+      if (text.sep) {
+        while (out.startsWith(text.sep)) out = out.slice(text.sep.length).trim();
+        while (out.endsWith(text.sep)) out = out.slice(0, -text.sep.length).trim();
+      }
+      return out;
+    };
+
+    // Whether a tag is one the words found: Pagefind says only that some tag matched, so the words are compared with the
+    // start of each part of the tag, as Pagefind does, also without a plural s
+    const parts = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const hits = (word: string, inText: string[]) => inText.some((p) => p.startsWith(word) || p === word.replace(/s$/, ''));
+    const isHit = (tag: string, term: string) => parts(term).some((word) => hits(word, [...parts(tag), parts(tag).join('')]));
+
+    // Marks the words of an element's text that pass, whole with their punctuation, as Pagefind does in excerpts (for
+    // the title and headings, which Pagefind returns without marks). The lock mark of a protected post is left alone
+    const markWords = (el: Element, isMatch: (word: string) => boolean) => {
+      for (const node of [...el.childNodes]) {
+        if (!(node instanceof Text)) continue;
+        const pieces = node.data.split(/(\s+)/).map((piece) => {
+          if (!piece.trim() || !isMatch(piece)) return piece;
+          const mark = document.createElement('mark');
+          mark.textContent = piece;
+          return mark;
+        });
+        node.replaceWith(...pieces);
+      }
+    };
+
+    // Removes the first characters of an element's text, keeping the <mark>s in the rest
+    const cutStart = (el: HTMLElement, length: number) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes: Text[] = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+      for (const node of nodes) {
+        const n = Math.min(length, node.data.length);
+        node.data = node.data.slice(n);
+        length -= n;
+        if (!length) break;
+      }
+      for (const mark of el.querySelectorAll('mark')) if (!mark.textContent) mark.remove();
+    };
+
+    // One line of a section's text for under its heading, without the heading itself, which the index has in front.
+    // The line is cut off at the end by global.css, so a match far into it is brought near the start
+    const snippet = (section: Section) => {
+      const p = document.createElement('p');
+      p.innerHTML = trim(section.excerpt);
+      // The excerpt may start in the middle of the heading, so every ending of the heading is tried, longest first
+      const title = trim(section.title);
+      const heading = `${title}${text.sep ? ` ${text.sep}` : '.'}`;
+      const starts = [0, ...[...heading.matchAll(/\s+/g)].map((m) => m.index + m[0].length)];
+      const before = p.textContent!;
+      if (before === title || title.endsWith(` ${before}`)) return undefined; // nothing but the heading
+      const ending = [...starts.map((i) => heading.slice(i)), ...(/[.,:;!?…。！？]$/.test(title) ? [title] : [])].find((e) => before.startsWith(e));
+      if (ending) cutStart(p, ending.length + (before.slice(ending.length).match(/^\s*/)?.[0].length ?? 0));
+      let cut = !ending;
+      const first = p.querySelector('mark');
+      if (first) {
+        const range = document.createRange();
+        range.setStart(p, 0);
+        range.setEndBefore(first);
+        const lead = range.toString();
+        // About what fits on a phone's line; Korean, Chinese and Japanese letters are twice as wide
+        const line = /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(p.textContent!) ? 20 : 40;
+        if (lead.length > line * 0.6) {
+          // A few words stay before the match, more when little follows it, so the line is not left nearly empty
+          const space = lead.indexOf(' ', Math.max(0, Math.min(lead.length - line * 0.35, p.textContent!.length - line)));
+          cutStart(p, space < 0 ? lead.length : space + 1);
+          cut = true;
+        }
+      }
+      if (!p.textContent!.trim()) return undefined;
+      if (cut) p.prepend('…');
+      return p;
+    };
+
+    // The sections to show at first: those with the most of the words typed, then with the most matches, then with a
+    // line of text to show
+    const pick = (sections: Section[], lines: Map<Section, HTMLElement>, found: Found, term: string) => {
+      const words = found.content.split(/\s+/);
+      const typed = [...new Set(parts(term))];
+      const score = new Map(
+        sections.map((s) => {
+          const matched = s.locations.flatMap((i) => parts(words[i] ?? ''));
+          return [s, typed.filter((word) => hits(word, matched)).length] as const;
+        }),
+      );
+      const best = [...sections].sort((a, b) => score.get(b)! - score.get(a)! || b.locations.length - a.locations.length || Number(lines.has(b)) - Number(lines.has(a)));
+      return new Set(best.slice(0, MAX_HEADINGS));
+    };
+
+    const draw = (found: Found, term: string, fields: string[]) => {
+      const template = templates.get(found.url);
+      if (!template) return;
+      const item = template.content.cloneNode(true) as DocumentFragment;
+
+      const matched = found.excerpt.includes('<mark>');
+      const sections = matched ? found.sub_results.filter((s) => s.url.includes('#')) : [];
+      const top = matched ? found.sub_results.find((s) => !s.url.includes('#')) : undefined;
+
+      // The text around the match: from the part before the first heading when it has one (the sections below show
+      // their own), else the description (also when the words are only in the title or tags), or without one
+      // whatever Pagefind found
+      const excerpt = item.querySelector<HTMLElement>('.excerpt')!;
+      if (!top && template.dataset.description && (!matched || sections.length)) {
+        excerpt.textContent = template.dataset.description;
+      } else {
+        excerpt.innerHTML = trim(top?.excerpt ?? found.excerpt);
+        const shown = excerpt.textContent!;
+        const content = trim(found.content);
+        if (shown && !content.startsWith(shown)) excerpt.prepend('…');
+        if (shown && !content.endsWith(shown)) excerpt.append('…');
+      }
+      if (!excerpt.textContent) excerpt.remove();
+
+      // The words Pagefind matched in the body, as written there. Also used for the title, so a word found in another
+      // form (images for image) is marked there too
+      const words = found.content.split(/\s+/);
+      const matchedWords = (list: Section[]) => new Set(list.flatMap((s) => s.locations).map((i) => parts(words[i] ?? '').join(' ')).filter(Boolean));
+      if (fields.includes('title')) {
+        const inBody = matchedWords(found.sub_results);
+        markWords(item.querySelector('h3')!, (word) => isHit(word, term) || inBody.has(parts(word).join(' ')));
+      }
+
+      // The headings whose own text has the words, each with a line of it; only the best few until "+N" is pressed
+      const headings = item.querySelector('.search-headings')!;
+      const lines = new Map<Section, HTMLElement>();
+      for (const section of sections) {
+        const line = snippet(section);
+        if (line) lines.set(section, line);
+      }
+      const picked = pick(sections, lines, found, term);
+      for (const section of sections) {
+        const li = document.createElement('li');
+        li.hidden = !picked.has(section);
+        const a = document.createElement('a');
+        a.href = section.url;
+        a.textContent = trim(section.title);
+        const inSection = matchedWords([section]);
+        markWords(a, (word) => inSection.has(parts(word).join(' ')));
+        li.append(a);
+        const line = lines.get(section);
+        if (line) li.append(line);
+        headings.append(li);
+      }
+      const folded = sections.length - picked.size;
+      if (folded) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'tag headings-more';
+        button.textContent = `+${folded}`;
+        button.title = text.moreHeadings.replace('{count}', String(folded));
+        button.setAttribute('aria-label', button.title);
+        button.addEventListener('click', () => {
+          const first = headings.querySelector<HTMLElement>('li[hidden] a');
+          for (const li of headings.children) (li as HTMLElement).hidden = false;
+          button.remove();
+          first?.focus({ preventScroll: true });
+        });
+        headings.after(button);
+      }
+      if (!sections.length) headings.remove();
+      if (fields.includes('tags')) {
+        markTags(item, (tag) => isHit(tag, term));
+        for (const tag of item.querySelectorAll('.tag.hit')) {
+          const mark = document.createElement('mark');
+          mark.append(...tag.childNodes);
+          tag.append(mark);
+        }
+      }
+      list.append(item);
+    };
+
+    // The address follows the words and the page, so it can be copied, reloaded and come back to
+    const address = (term: string, page: number) => {
+      const url = new URL(location.href);
+      if (term) url.searchParams.set('q', term);
+      else url.searchParams.delete('q');
+      if (page > 1) url.searchParams.set('page', String(page));
+      else url.searchParams.delete('page');
+      return url.href;
+    };
+    const wordsIn = (params: URLSearchParams) => (params.get('q') ?? '').trim();
+    // Replaces the history entry: a new one per search would fill the back button with half-typed words. An address
+    // that already says the same in another spelling (%20 for +) is left alone
+    const tidyAddress = (term: string, page: number) => {
+      const params = new URLSearchParams(location.search);
+      if (wordsIn(params) !== term || params.get('page') !== (page > 1 ? String(page) : null)) history.replaceState(history.state, '', address(term, page));
+    };
+
+    let run = 0; // the latest search; an older one that finishes later is dropped
+    let last: { term: string; results: Result[] } | undefined; // kept, so another page needs no new search
+    // Shows the results for the words in the box: the page in the address when that is for the same words, else the first
+    const search = async () => {
+      const id = ++run;
+      const term = input.value.trim();
+      const say = (s: string, count = 0) => {
+        // Functions, so a $ in the words is not read as a pattern
+        message.textContent = s.replace('{count}', () => String(count)).replace('{term}', () => term);
+      };
+      const params = new URLSearchParams(location.search);
+      const asked = term && wordsIn(params) === term ? pageIn(params) : 1;
+      tidyAddress(term, asked);
+      if (!term) {
+        list.replaceChildren();
+        pager.hidden = true;
+        message.textContent = '';
+        return;
+      }
+      if (last?.term !== term) {
+        say(text.searching);
+        const { results } = await (await load()).search(term);
+        if (id !== run) return;
+        last = { term, results };
+      }
+      const { results } = last!;
+      const pages = Math.max(1, Math.ceil(results.length / perPage));
+      const page = Math.min(asked, pages);
+      const shown = results.slice((page - 1) * perPage, page * perPage);
+      const found = await Promise.all(shown.map((r) => r.data()));
+      if (id !== run) return;
+      tidyAddress(term, page);
+      list.replaceChildren();
+      found.forEach((f, i) => draw(f, term, shown[i].matchedMetaFields ?? []));
+      fitTagRows();
+      say(results.length === 0 ? text.zeroResults : results.length === 1 ? text.oneResult : text.manyResults, results.length);
+      drawPageNumbers(pager, page, pages, (p) => address(term, p), text);
+    };
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(search, 200);
+    });
+    root.querySelector('form')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearTimeout(timer);
+      search();
+    });
+    // Page numbers change the results without a reload, each a step for the back button, as on /posts/
+    pager.addEventListener('click', async (e) => {
+      const a = (e.target as Element).closest('a');
+      if (!a || !isPlainClick(e)) return;
+      e.preventDefault();
+      clearTimeout(timer);
+      const url = new URL(a.href);
+      input.value = wordsIn(url.searchParams); // words typed a moment ago and not searched yet are dropped
+      history.pushState(null, '', url);
+      await search();
+      window.scrollTo({ top: 0 });
+      // The link pressed is gone; keep the keyboard at the first result
+      list.querySelector('a')?.focus({ preventScroll: true });
+    });
+    window.addEventListener('popstate', () => {
+      clearTimeout(timer);
+      input.value = wordsIn(new URLSearchParams(location.search));
+      search();
+    });
+
+    // Search right away when the address has ?q=<query> (or the browser put back the words typed before)
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) input.value = q;
+    search(); // without words it only clears a page number left in the address
+    input.focus();
+  }
+</script>

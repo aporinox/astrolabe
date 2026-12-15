@@ -15,6 +15,8 @@ showCover: false
 
 `cover.png`가 있지만 `showCover: false`라서 글 맨 위에는 썸네일이 안 보여요. 글 목록과 링크 미리보기에는 그대로 나와요.
 
+## 여러 글에서 쓰는 이미지
+
 공용 이미지는 다른 글에서도 쓸 수 있어요:
 
 ![공용 이미지 폴더의 배너](../../images/shared-banner.png)

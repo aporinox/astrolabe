@@ -33,6 +33,15 @@ export const pageBase = z
   })
   .strict();
 
+// Page numbers under a list (src/page-numbers.ts). Each page with a list sets its own
+const pageNumbers = {
+  perPage: z.number().int().min(1),
+  pagesLabel: text,
+  pageLabel: text, // {page} is filled in
+  prevLabel: text.min(1),
+  nextLabel: text.min(1),
+};
+
 // Extra fields per built-in page
 export const pageSchemas = {
   home: screenBase.extend({
@@ -42,7 +51,7 @@ export const pageSchemas = {
     empty: text,
     // The sidebar, selected filters, result count and page numbers on /posts/ ({name}, {count}, {page} are filled in)
     list: z.object({
-      perPage: z.number().int().min(1),
+      ...pageNumbers,
       filtersLabel: text.min(1),
       categoriesTitle: text.min(1),
       allLabel: text.min(1),
@@ -66,26 +75,25 @@ export const pageSchemas = {
       // it is dropped and the rest is shown ({name} = what was asked for)
       unknownCategory: text.min(1),
       unknownTag: text.min(1),
-      pagesLabel: text,
-      pageLabel: text,
-      prevLabel: text.min(1),
-      nextLabel: text.min(1),
     }),
   }),
   search: screenBase.extend({
     devNotice: text,
-    // Mark between the description, the date and tags, and the body in search excerpts. '' = Pagefind's period
+    // Mark in search excerpts between the description and the body, and after the headings, table
+    // cells, list items and image alt text of the body. '' = Pagefind's period
     excerptSeparator: text,
-    // Search box text. '' uses Pagefind's default
+    // Search box and result text ({term} = the search words, {count} = the number of results)
     ui: z.object({
       placeholder: text,
-      searchLabel: text,
+      searchLabel: text.min(1),
       searching: text,
-      zeroResults: text,
-      oneResult: text,
-      manyResults: text,
-      loadMore: text,
+      zeroResults: text.min(1),
+      oneResult: text.min(1),
+      manyResults: text.min(1),
+      // The "+N" button for the other headings with a match under a result: its name for screen readers and on hover
+      moreHeadings: text.min(1),
     }),
+    list: z.object(pageNumbers),
   }),
 } as const;
 

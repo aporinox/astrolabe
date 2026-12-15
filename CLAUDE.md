@@ -47,6 +47,10 @@ The site must be editable without touching code.
     address where they show: someone who saw it on `/posts/` or `/posts/3/` opens `pages/posts/`
   - One page only (built-in or not) → `pages/<folder>/page.yml`, labels and buttons included; the body text in
     `pages/<folder>/index.md`, other language versions `pages/<folder>/<lang>.md`
+  - Each page keeps its own settings in its own `page.yml`, even when another page has the same setting with the same
+    value (`list.perPage` of `/posts/` and of the search), and a page never reads another page's settings for itself.
+    Someone who does not know the code must find everything about a page in its folder, and changing one page must not
+    change another. Share the code, not the setting. `pages/posts/page.yml` is the post list page only
   - Features that show little or nothing on the screen (RSS, robots, comments, analytics, velog, search engines) →
     `common/settings/<feature>.yml`. Text visitors read does not go there
   - The top of the content folder holds only folders: `common/` (not tied to one page or post), `pages/` (one page each),
@@ -200,10 +204,28 @@ script and workflow output, the README and the guides.
     the key would sit on disk after the browser is closed. Accepted: reopening a closed tab (Ctrl+Shift+T) restores
     its sessionStorage and so the open post; code cannot tell a close from a reload. The guide points shared devices
     to a private window.
-- Search indexes post pages only (`scripts/search-index.mjs`, not the `pagefind` CLI): with no posts, Pagefind would
-  index every page (CV, About). It also cannot build an empty index, and the search screen stops with an error
-  without one. So with no posts the index holds one placeholder record whose only word is in Gothic script: the
-  search screen looks as usual and every search finds nothing.
+- Search (`/search/`, `src/pages/search.astro`) draws its own results from Pagefind's API, so they look like every
+  other list of posts.
+  - Searched, in order of weight: title, tags, headings and description, body (with the alt text of its images). Shown
+    but not searched: the category (an "AI" category would bury the posts that mention AI) and dates. Image addresses
+    stay out of the index (`webp` would find every post with an image).
+  - Under a result come up to three headings whose own text matches (most of the typed words, then most matches), in
+    post order, each with one line of that text; the rest fold behind `+N`. Headings without a match are not shown.
+  - What was found (words in the title, headings and text, and tags) is marked in yellow (`--mark`). Blue on this site
+    means a link, the cursor or something picked, so marked links need no hover colors of their own. A tag is marked
+    behind its text only (the owner found a whole yellow tag too much).
+  - The address follows the words (`?q=`, the usual name), so a search can be shared, reloaded and come back to. It
+    replaces the history entry: adding one per search would fill the back button with half-typed words.
+  - Results have the page numbers of `/posts/` (`src/page-numbers.ts`; `&page=N`, with its own `list` settings), not a
+    "show more" button: the owner wanted the number of pages in view. Another page is a step for the back button.
+- The index holds post pages only (`scripts/search-index.mjs`, not the `pagefind` CLI): with no posts, Pagefind would
+  index every page (CV, About). The script indexes a changed copy of each page (separators after headings, cells and
+  list items, where Pagefind would add periods); the site's HTML stays as it is.
+  - Pagefind silently drops a page without indexed words (a locked post without a description), so every post's copy
+    ends with a placeholder word in Gothic script (`src/search-placeholder.mjs`), taken out of the results, and the
+    build fails if the index does not hold every post.
+  - It also cannot build an empty index, and the search screen stops with an error without one. So with no posts the
+    index holds one record with only that word: the search screen looks as usual and every search finds nothing.
 - `astro.config.mjs` writes the resolved content path back to `ASTROLABE_CONTENT`, because the prerendered code runs
   from `dist/` and would otherwise resolve the default path from the wrong place.
 

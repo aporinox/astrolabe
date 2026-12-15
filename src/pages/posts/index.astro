@@ -58,6 +58,7 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
 </BaseLayout>
 
 <script>
+  import { drawPageNumbers, isPlainClick, pageIn } from '../../page-numbers';
   import { fitTagRows, markTags } from '../../tag-rows';
 
   type Category = { key: string; name: string; children?: Category[] };
@@ -113,7 +114,7 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
       return {
         category: q.get('category') ?? '',
         tags: [...new Set(q.getAll('tag').filter(Boolean))],
-        page: Math.max(1, Number.parseInt(q.get('page') ?? '1', 10) || 1),
+        page: pageIn(q),
       };
     };
     // The address for a state; page 1 and empty filters are left out
@@ -350,29 +351,7 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
       fitTagRows();
       noMatch.hidden = shown.length > 0;
 
-      // Page numbers: first, last and the two around the current one; … for the gaps
-      pager.replaceChildren();
-      pager.hidden = pages < 2;
-      if (pages > 1) {
-        const to = (p: number) => href({ ...s, page: p });
-        if (page > 1) pager.append(link(text.prevLabel, to(page - 1)));
-        let last = 0;
-        for (let p = 1; p <= pages; p++) {
-          if (p !== 1 && p !== pages && Math.abs(p - page) > 1) continue;
-          if (p - last > 1) {
-            const gap = document.createElement('span');
-            gap.className = 'gap';
-            gap.textContent = '…';
-            pager.append(gap);
-          }
-          const a = link(String(p), to(p));
-          if (text.pageLabel) a.setAttribute('aria-label', fill(text.pageLabel, { page: p }));
-          if (p === page) a.setAttribute('aria-current', 'page');
-          pager.append(a);
-          last = p;
-        }
-        if (page < pages) pager.append(link(text.nextLabel, to(page + 1)));
-      }
+      drawPageNumbers(pager, page, pages, (p) => href({ ...s, page: p }), text);
     };
 
     // Narrow screens: the button folds the sidebar open and closed (wide screens always show it, see global.css)
@@ -392,7 +371,7 @@ const config = JSON.stringify({ categories: postSettings.categories, list, tagPr
 
     // Links to this page (categories, tags, page numbers, tag links in the list) change the list without a reload
     document.addEventListener('click', (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!isPlainClick(e)) return;
       const a = (e.target as Element).closest?.('a');
       if (!a || a.target || a.hasAttribute('download')) return;
       const url = new URL(a.href, location.href);

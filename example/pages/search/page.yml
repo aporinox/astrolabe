@@ -1,4 +1,4 @@
-# Search (/search/), a built-in page. Searches the title, description, tags and body of posts (protected posts: all but the body). Pages such as About are not searched.
+# Search (/search/), a built-in page. Searches the title, tags, description and body of posts (protected posts: all but the body). The category and date show in the results but are not searched. Pages such as About are not searched.
 # The search index is made by the build (npm run build). It does not work in npm run dev.
 # Text in index.md next to this file is shown under the title. (No file = nothing)
 # ── Shared by every page (empty = default) ──
@@ -13,15 +13,24 @@ tabTitle: ''
 ogImage: ''
 
 devNotice: Search works after a build, in npm run preview:example.  # Shown only in npm run dev
-excerptSeparator: '|'          # In the text under each result: between the description, date and tags, and body ('' = a period)
+excerptSeparator: '|'          # In the text under each result: between the description and the body, and after headings,
+                               # table cells, list items and image alt text ('' = a period)
 
-# Search box text. '' uses the default text of the search tool (Pagefind), in the site language.
-# [SEARCH_TERM] becomes the search words, [COUNT] the number of results.
+# Search box and result text. {term} becomes the search words, {count} the number of results.
 ui:
-  placeholder: Search posts    # Faint text inside the box (default: Search)
-  searchLabel: Search posts    # Name of the search box, read by screen readers (default: Search this site)
-  searching: ''                # While searching (default: Searching for [SEARCH_TERM]...)
-  zeroResults: ''              # No results (default: No results for [SEARCH_TERM])
-  oneResult: ''                # One result (default: [COUNT] result for [SEARCH_TERM])
-  manyResults: ''              # Several results (default: [COUNT] results for [SEARCH_TERM])
-  loadMore: ''                 # Load more button (default: Load more results)
+  placeholder: Search posts    # Faint text inside the box
+  searchLabel: Search posts    # Name of the search box, read by screen readers
+  searching: 'Searching for {term}...'            # While searching
+  zeroResults: 'No posts found for {term}'        # No results
+  oneResult: '{count} post found for {term}'      # One result
+  manyResults: '{count} posts found for {term}'   # Several results
+  moreHeadings: 'More matching headings ({count})'  # Name of the +N button under a result with more than three
+                               # headings that match (read by screen readers, shown on hover)
+
+# Page numbers under the results (/search/?q=astro&page=2). Only for the search; the post list has its own in pages/posts/page.yml
+list:
+  perPage: 5                   # Results per page (small here so the example shows page numbers)
+  pagesLabel: Pages            # Name of the page numbers, read by screen readers
+  pageLabel: 'Page {page}'     # Each page number, read by screen readers
+  prevLabel: ← Previous        # Link to the previous page
+  nextLabel: Next →            # Link to the next page
