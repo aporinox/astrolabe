@@ -20,7 +20,7 @@ the text is in English. The other tags are free.
 
 ## Where things come from
 
-The site name, menu, footer and every label come from `site.yml` and the `page.yml` files in `pages/`. Nothing you read on
+The site name, menu, footer and every label come from `common/site.yml` and the `page.yml` files in `pages/`. Nothing you read on
 this site is written in the code.
 
 ## Next

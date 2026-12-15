@@ -204,7 +204,7 @@ The display `name` can change freely.
 - Put the date in `updatedDate`; it is shown above the post.
 - The site always shows the latest version. The edit history in the private content repository is never published.
 - Older versions can remain where the post already spread:
-  - **RSS readers** keep the title and description (and the body if `fullContent` is on in `settings/rss.yml`)
+  - **RSS readers** keep the title and description (and the body if `fullContent` is on in `common/settings/rss.yml`)
   - **Search engines** may show the old description until they visit again
   - **velog** is overwritten at the next sync
   - **Publish deletes the run records** automatically, so nothing stays there
@@ -238,13 +238,13 @@ post list, search, the RSS feed or velog, have no category or tags, and have no 
 ```yaml
 # pages/now/page.yml
 title: Now                 # heading at the top, and the tab title ("title | site name")
-description: ''            # search results and link previews ('' = description in site.yml)
+description: ''            # search results and link previews ('' = description in common/site.yml)
 tabTitle: ''               # the whole tab title ('' = "title | site name")
-ogImage: ''                # link preview image, a path in static/ ('' = ogImage in site.yml)
+ogImage: ''                # link preview image, a path in static/ ('' = ogImage in common/site.yml)
 layout: default            # default, or cv (see below)
 ```
 
-3. A page is not in the menu by itself. Add it to `header.menu` in `site.yml`, or link to it from another page.
+3. A page is not in the menu by itself. Add it to `header.menu` in `common/site.yml`, or link to it from another page.
 
 **Other languages**: put each version in the same folder (`index.md` and `ko.md`) and list them in `languages` in
 `page.yml`, each with the language of its body. The list is shown as links above the title, and search engines are
@@ -273,7 +273,7 @@ row hidden. `*Text in asterisks*` is dimmed instead of italic, for roles and pla
 - **Do not comment on a local preview (`npm run dev`).** It still creates a discussion in the real comments
   repository, attached to the real post with the same address (`/posts/1/`). Delete it in Discussions if it happens.
 - Comments are stored **publicly** in the Discussions of the comments repository (`repo` in
-  `settings/comments.yml`; see [publishing.md](publishing.md#comments-giscus-one-time-setup)). Making that
+  `common/settings/comments.yml`; see [publishing.md](publishing.md#comments-giscus-one-time-setup)). Making that
   repository private hides all comments.
 - Hide or delete other people's comments in Discussions (the `⋯` menu on the comment).
 - Changing a discussion's **title** (`posts/1/`) or **category** unlinks it from the post.
@@ -289,5 +289,5 @@ row hidden. `*Text in asterisks*` is dimmed instead of italic, for roles and pla
 - The sync goes one way, content folder → velog. Edits on velog are overwritten, and velog comments do not come back
   to the site.
 - `.mdx` posts are skipped, since they can break on velog.
-- The velog ID and the line added at the end of each post are set in `settings/velog.yml`.
+- The velog ID and the line added at the end of each post are set in `common/settings/velog.yml`.
 - If the sync fails with a login error, renew the token (see [publishing.md](publishing.md#velog-token)).

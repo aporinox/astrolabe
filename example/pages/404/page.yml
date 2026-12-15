@@ -1,8 +1,8 @@
 # Page for addresses that do not exist (built-in page). The text shown is in index.md.
 # title       Heading at the top, and tab title ("title | site name")
-# description Search results and link previews. '' uses description in site.yml
+# description Search results and link previews. '' uses description in common/site.yml
 # tabTitle    Sets the whole tab title. '' follows the rule above
-# ogImage     Link preview image (a path in static/). '' uses ogImage in site.yml
+# ogImage     Link preview image (a path in static/). '' uses ogImage in common/site.yml
 
 title: '404'
 description: Page not found

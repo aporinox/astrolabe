@@ -2,9 +2,9 @@
 # A folder in pages/ is a page: index.md is /<folder>/, any other .md file is /<folder>/<file>/.
 # The .md files hold only the body (no front matter); everything else goes here.
 title: About         # Heading at the top, and tab title ("title | site name")
-description: ''      # Search results and link previews. '' uses description in site.yml
+description: ''      # Search results and link previews. '' uses description in common/site.yml
 tabTitle: ''         # Sets the whole tab title. '' uses "title | site name"
-ogImage: ''          # Link preview image (a path in static/). '' uses ogImage in site.yml
+ogImage: ''          # Link preview image (a path in static/). '' uses ogImage in common/site.yml
 layout: default      # default = normal text, cv = résumé layout (see pages/cv/page.yml)
 
 # Language versions: links above the title, in this order. Remove this list for a page in one language.

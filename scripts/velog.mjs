@@ -15,7 +15,7 @@
 //
 // velog has no official writing API, so this calls the GraphQL its web editor uses (unofficial).
 //
-// The velog ID, the closing line and the site address come from settings/velog.yml ('' address = url in site.yml).
+// The velog ID, the closing line and the site address come from common/settings/velog.yml ('' address = url in common/site.yml).
 //
 // Environment variables
 //   VELOG_ACCESS_TOKEN   velog.io cookie access_token  (optional)
@@ -34,13 +34,13 @@ import { content } from '../src/content-dir.mjs';
 import { deriveKeys, imageName } from '../src/protected-crypto.mjs';
 import { bodyImages, imageExt, isProtected, siteUrl } from '../src/protected-node.mjs';
 
-const site = parse(readFileSync(content('site.yml'), 'utf8')) ?? {};
-const velog = parse(readFileSync(content('settings/velog.yml'), 'utf8')) ?? {};
+const site = parse(readFileSync(content('common/site.yml'), 'utf8')) ?? {};
+const velog = parse(readFileSync(content('common/settings/velog.yml'), 'utf8')) ?? {};
 const SITE = (process.env.ASTROLABE_SITE || velog.url || site.url).replace(/\/$/, '');
 const USERNAME = velog.username;
 const FOOTER = velog.footer ?? '';
 if (!USERNAME) {
-  console.error('settings/velog.yml in the content folder has no username.');
+  console.error('common/settings/velog.yml in the content folder has no username.');
   process.exit(1);
 }
 const ENDPOINTS = process.env.VELOG_GRAPHQL
@@ -151,7 +151,7 @@ async function thumbnailOf(number, slug, data, hasCover) {
 const isRelative = (p) => !/^([a-z]+:|\/|#)/i.test(p);
 
 // Body images of protected posts: names made from the key and the source bytes (same rule as the site build).
-// The salt for the key comes from the address in site.yml
+// The salt for the key comes from the address in common/site.yml
 async function protectedImages(number, file, content, key) {
   const keys = await deriveKeys(String(key), siteUrl(), number);
   const map = new Map();

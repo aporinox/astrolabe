@@ -3,9 +3,9 @@
 # Text in index.md next to this file is shown under the title. (No file = nothing)
 # ── Shared by every page (empty = default) ──
 # title       Heading at the top, and tab title ("title | site name")
-# description Search results and link previews. '' uses description in site.yml
+# description Search results and link previews. '' uses description in common/site.yml
 # tabTitle    Sets the whole tab title. '' follows the rule above
-# ogImage     Link preview image (a path in static/). '' uses ogImage in site.yml
+# ogImage     Link preview image (a path in static/). '' uses ogImage in common/site.yml
 
 title: Search
 description: ''

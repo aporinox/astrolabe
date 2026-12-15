@@ -1,17 +1,17 @@
 // Reads and validates the settings files. Every value is changed in the content folder (src/content-dir.mjs).
-//   site.yml               shared by every page (basics, header, footer)
-//   settings/<feature>.yml RSS, robots, comments, analytics, velog, search engine verification
+//   common/site.yml                shared by every page (basics, header, footer)
+//   common/settings/<feature>.yml  RSS, robots, comments, analytics, velog, search engine verification
 //   (page settings are pages/<folder>/page.yml → src/page-config.ts)
 // No default text lives here. A missing field fails the build with the file and the field name.
-// Override fields in settings files (url, title, ...) use the site.yml value when ''.
+// Override fields in settings files (url, title, ...) use the common/site.yml value when ''.
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
-import siteRaw from '@content/site.yml?raw';
-import rssRaw from '@content/settings/rss.yml?raw';
-import robotsRaw from '@content/settings/robots.yml?raw';
-import commentsRaw from '@content/settings/comments.yml?raw';
-import analyticsRaw from '@content/settings/analytics.yml?raw';
-import searchEnginesRaw from '@content/settings/search-engines.yml?raw';
+import siteRaw from '@content/common/site.yml?raw';
+import rssRaw from '@content/common/settings/rss.yml?raw';
+import robotsRaw from '@content/common/settings/robots.yml?raw';
+import commentsRaw from '@content/common/settings/comments.yml?raw';
+import analyticsRaw from '@content/common/settings/analytics.yml?raw';
+import searchEnginesRaw from '@content/common/settings/search-engines.yml?raw';
 
 const text = z.string();
 const link = z.object({ label: text, href: text });
@@ -27,7 +27,7 @@ export function load<T extends z.ZodType>(file: string, raw: string, schema: T):
 
 // ── Shared by every page ──
 export const site = load(
-  'site.yml',
+  'common/site.yml',
   siteRaw,
   z.object({
     url: z.string().url(),
@@ -54,12 +54,12 @@ export const site = load(
   }),
 );
 
-// '' → the site.yml value
+// '' → the common/site.yml value
 const or = (value: string, fallback: string) => value || fallback;
 
 // ── RSS (/rss.xml) ──
 const rssFile = load(
-  'settings/rss.yml',
+  'common/settings/rss.yml',
   rssRaw,
   z.object({
     url: text,
@@ -80,7 +80,7 @@ export const rss = {
 
 // ── robots.txt ──
 const robotsFile = load(
-  'settings/robots.yml',
+  'common/settings/robots.yml',
   robotsRaw,
   z.object({
     url: text,
@@ -98,7 +98,7 @@ export const robots = { ...robotsFile, url: or(robotsFile.url, site.url) };
 
 // ── Comments (giscus) ──
 const commentsFile = load(
-  'settings/comments.yml',
+  'common/settings/comments.yml',
   commentsRaw,
   z.object({
     repo: text,
@@ -116,10 +116,10 @@ export const comments = {
 };
 
 // ── Analytics ──
-export const analytics = load('settings/analytics.yml', analyticsRaw, z.object({ goatcounter: text, google: text }));
+export const analytics = load('common/settings/analytics.yml', analyticsRaw, z.object({ goatcounter: text, google: text }));
 
 // ── Search engine verification ──
-export const searchEngines = load('settings/search-engines.yml', searchEnginesRaw, z.object({ google: text, naver: text }));
+export const searchEngines = load('common/settings/search-engines.yml', searchEnginesRaw, z.object({ google: text, naver: text }));
 
 // Fills placeholders such as "{tag}"
 export const fill = (template: string, values: Record<string, string | number>) =>

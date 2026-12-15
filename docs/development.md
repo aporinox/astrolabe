@@ -30,7 +30,7 @@ npm run preview                  # serve the build (search works here)
 npm run check                    # type-check the code (the build does not check types)
 npm run new -- "Post title"      # create the next numbered post folder as a draft, with the first language tag and last-level category
 npm run share -- 7               # create a key for protected post 7 and print its share link (--key, --new, --list)
-npm run og                       # regenerate the default og image from site.yml
+npm run og                       # regenerate the default og image from common/site.yml
 npm run velog -- --dry-run       # show what the velog sync would change
 ```
 
@@ -45,7 +45,7 @@ content schema (`src/content.config.ts`), restart `npm run dev`; it keeps stale 
 npm run dev:example              # http://localhost:4321
 npm run build:example            # build with the example content
 npm run preview:example          # serve that build
-npm run og:example               # og image from the example site.yml
+npm run og:example               # og image from the example common/site.yml
 ```
 
 These scripts set `ASTROLABE_CONTENT=example`. The plain `npm run dev` and `npm run build` never fall back to the
@@ -68,7 +68,7 @@ content folder, deleted afterwards on the site and on velog.
 
 ```
 src/content-dir.mjs       where the content folder is (ASTROLABE_CONTENT, the @content alias)
-src/site.ts               loads and validates site.yml and settings/*.yml
+src/site.ts               loads and validates common/site.yml and common/settings/*.yml
 src/page-config.ts        loads and validates pages (page.yml and the bodies next to it)
 src/content.config.ts     content collections (posts, page bodies)
 src/post-files.mjs        post folder naming rules, shared by the site and the scripts

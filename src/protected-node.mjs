@@ -14,8 +14,8 @@ import { normalizeSite } from './protected-crypto.mjs';
 
 export const isProtected = (data) => data.visibility === 'protected';
 
-// The site address from site.yml (no trailing /). Keys and image addresses depend on it.
-export const siteUrl = () => normalizeSite(parse(readFileSync(content('site.yml'), 'utf8')).url);
+// The site address from common/site.yml (no trailing /). Keys and image addresses depend on it.
+export const siteUrl = () => normalizeSite(parse(readFileSync(content('common/site.yml'), 'utf8')).url);
 
 // Share link: the part after # is never sent to the server
 export const shareLink = (site, number, key) => `${normalizeSite(site)}/posts/${number}/#k=${encodeURIComponent(key)}`;

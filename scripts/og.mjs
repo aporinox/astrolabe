@@ -1,12 +1,12 @@
 // Regenerates the default link preview image (static/og.png).
-// Change its text under og in site.yml, then run this script.
+// Change its text under og in common/site.yml, then run this script.
 // Usage: npm run og
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import sharp from 'sharp';
 import { content, shown } from '../src/content-dir.mjs';
 
-const config = parse(readFileSync(content('site.yml'), 'utf8'));
+const config = parse(readFileSync(content('common/site.yml'), 'utf8'));
 const og = config.og ?? {};
 const title = og.title ?? config.title ?? '';
 const subtitle = og.subtitle ?? '';

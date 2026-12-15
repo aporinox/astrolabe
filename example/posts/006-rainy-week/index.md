@@ -1,6 +1,6 @@
 ---
 # A cover and no description: the list shows the thumbnail with no description line,
-# and link previews use the cover with description in site.yml.
+# and link previews use the cover with description in common/site.yml.
 title: Notes from a rainy week
 pubDate: 2026-04-08
 category: notes

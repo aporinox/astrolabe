@@ -9,8 +9,8 @@ import { CONTENT_DIR, content } from './src/content-dir.mjs';
 // The built code runs from another folder (dist/), so pass the absolute path found here on through the environment
 process.env.ASTROLABE_CONTENT = CONTENT_DIR;
 
-// The site address is set in the content folder's site.yml (url).
-const { url } = parse(readFileSync(content('site.yml'), 'utf8'));
+// The site address is set in the content folder's common/site.yml (url).
+const { url } = parse(readFileSync(content('common/site.yml'), 'utf8'));
 
 export default defineConfig({
   site: url,

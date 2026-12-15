@@ -1,4 +1,4 @@
-// /robots.txt. The rules are set in settings/robots.yml.
+// /robots.txt. The rules are set in common/settings/robots.yml.
 import { robots } from '../site';
 
 export function GET() {

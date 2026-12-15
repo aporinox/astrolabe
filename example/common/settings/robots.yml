@@ -1,7 +1,7 @@
 # robots.txt (/robots.txt): tells search engine crawlers which addresses they may fetch.
 # (Crawlers follow it voluntarily, so it does not protect anything. Do not deploy what must stay private.)
 
-url: ''                        # Site address for the sitemap line. '' uses url in site.yml
+url: ''                        # Site address for the sitemap line. '' uses url in common/site.yml
 sitemap: true                  # true adds "Sitemap: <url>/sitemap-index.xml" at the end
 
 # Rules. userAgent is the crawler name ('*' = all crawlers); list blocked addresses under disallow.

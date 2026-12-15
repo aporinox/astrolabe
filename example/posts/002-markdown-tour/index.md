@@ -32,9 +32,9 @@ Inline code looks like `npm run build`.
 
 | Feature | Where it is set |
 |---|---|
-| Site name | `site.yml` |
+| Site name | `common/site.yml` |
 | Post list text | `pages/posts/page.yml` |
-| Comments | `settings/comments.yml` |
+| Comments | `common/settings/comments.yml` |
 
 ## Images
 

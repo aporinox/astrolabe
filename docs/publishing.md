@@ -78,7 +78,7 @@ repository is public, so its commit messages must never mention posts or persona
 ## Comments (giscus, one-time setup)
 
 Comments are stored in the Discussions of a **public** repository you choose, called the **comments repository**
-here (`repo` in `settings/comments.yml`). It can be the github.io repository or one made only for comments; the
+here (`repo` in `common/settings/comments.yml`). It can be the github.io repository or one made only for comments; the
 comments live and die with it. Visitors comment with their GitHub account. Each post gets one discussion, titled
 after its address (`posts/1/` for `/posts/1/`), created on the first comment.
 
@@ -88,15 +88,15 @@ after its address (`posts/1/` for `/posts/1/`), created on the first comment.
    - Repository: enter the comments repository (it must pass the check).
    - Discussion category: **Announcements** is recommended (only the owner and giscus can start discussions there).
 4. Copy `data-repo`, `data-repo-id`, `data-category` and `data-category-id` from the generated snippet into
-   `settings/comments.yml`.
+   `common/settings/comments.yml`.
 
 The mapping (by path, strict title matching), reactions, lazy loading and theme following are fixed in
 [`src/components/Comments.astro`](../src/components/Comments.astro). The language (`locale`) and the comment box
-position (`inputPosition`: `top`/`bottom`) are set in `settings/comments.yml`.
+position (`inputPosition`: `top`/`bottom`) are set in `common/settings/comments.yml`.
 
 ## Analytics
 
-Fill in only one service in `settings/analytics.yml`. Tracking runs only on the deployed site, never in
+Fill in only one service in `common/settings/analytics.yml`. Tracking runs only on the deployed site, never in
 `npm run dev`.
 
 - **GoatCounter** (free, no cookies, simple): sign up at https://www.goatcounter.com, put your code in `goatcounter`;

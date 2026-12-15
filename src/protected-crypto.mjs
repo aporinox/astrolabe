@@ -25,7 +25,7 @@ export function fromBase64Url(text) {
 
 const toHex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-// The site address without a trailing / (the same value whether site.yml has one or not)
+// The site address without a trailing / (the same value whether common/site.yml has one or not)
 export const normalizeSite = (site) => site.replace(/\/+$/, '');
 
 // Derives both keys from the post key (or a self-chosen password). Takes about 0.3 s (slow on purpose)

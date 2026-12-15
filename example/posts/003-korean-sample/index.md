@@ -1,6 +1,6 @@
 ---
 # The lang-korean language tag makes this post's language ko-KR.
-# Without a description, search results and link previews use description in site.yml (the post list shows none).
+# Without a description, search results and link previews use description in common/site.yml (the post list shows none).
 # showCover: false hides cover.png only at the top of the post (the list and link previews still use it).
 title: 한국어 예시 글
 pubDate: 2026-03-02

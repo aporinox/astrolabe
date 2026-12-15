@@ -1,11 +1,11 @@
 # Home (/), a built-in page. Applies to this page only.
-# The intro under the big title is the description ('' uses description in site.yml).
+# The intro under the big title is the description ('' uses description in common/site.yml).
 # To write a Markdown intro instead (bold, links), put it in index.md next to this file (then that text is the intro).
 
-title: ''                      # Big title at the top. '' uses title in site.yml
-description: ''                # Search results and link previews. '' uses description in site.yml
-tabTitle: ''                   # Browser tab title. '' uses title in site.yml
-ogImage: ''                    # Link preview image. '' uses ogImage in site.yml
+title: ''                      # Big title at the top. '' uses title in common/site.yml
+description: ''                # Search results and link previews. '' uses description in common/site.yml
+tabTitle: ''                   # Browser tab title. '' uses title in common/site.yml
+ogImage: ''                    # Link preview image. '' uses ogImage in common/site.yml
 
 # Recent posts list
 recent:

@@ -2,7 +2,7 @@ import rssFeed from '@astrojs/rss';
 import { rss } from '../site';
 import { getPosts, postUrl, getCategories } from '../utils';
 
-// Feed settings are in settings/rss.yml (empty address, name, description or language → the site.yml value).
+// Feed settings are in common/settings/rss.yml (empty address, name, description or language → the common/site.yml value).
 // To leave a post out of the feed, add rss: false to its front matter.
 // Protected posts get only title, description, tags and link; never the body, whatever fullContent says.
 export async function GET() {

@@ -14,7 +14,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 export const CONTENT_DIR = resolve(ROOT, process.env.ASTROLABE_CONTENT || '../astrolabe-content');
 
-if (!existsSync(join(CONTENT_DIR, 'site.yml'))) {
+if (!existsSync(join(CONTENT_DIR, 'common/site.yml'))) {
   throw new Error(
     `Content folder not found: ${CONTENT_DIR}\n` +
       '  Put an astrolabe-content folder next to this repository, or set ASTROLABE_CONTENT to the content folder.\n' +

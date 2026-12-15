@@ -41,10 +41,13 @@ The site must be editable without touching code.
 
 - Any text a visitor can see or hear (labels, headings, button text, aria-labels, empty-state messages, placeholders,
   separators that are really words) goes in the content folder, never hardcoded in `src/` or `scripts/`.
-  - Shared across pages → `site.yml`
+  - Shared across pages → `common/site.yml`
   - One page only (built-in or not) → `pages/<folder>/page.yml`, labels and buttons included; the body text in
     `pages/<folder>/index.md`, other language versions `pages/<folder>/<lang>.md`
-  - Non-page features (RSS, robots, comments, analytics, velog, search engines) → `settings/<feature>.yml`
+  - Features that show little or nothing on the screen (RSS, robots, comments, analytics, velog, search engines) →
+    `common/settings/<feature>.yml`. Text visitors read does not go there
+  - The top of the content folder holds only folders: `common/` (not tied to one page or post), `pages/` (one page each),
+    `posts/` (only posts), `images/`, `static/`
 - Code keeps no default text. Add the field to the Zod schema (`src/site.ts` or `src/page-config.ts`) so a missing
   value fails the build with the file and field name.
 - Every new field gets a short comment in the content file explaining where it shows up (in Korean in the private
@@ -73,7 +76,7 @@ script and workflow output, the README and the guides.
 ## Naming
 
 - The project is **Astrolabe**. Write `Astrolabe` in prose and lowercase `astrolabe` for the repository, folder and
-  package name. The site title comes from the content (`site.yml`), not from the project name.
+  package name. The site title comes from the content (`common/site.yml`), not from the project name.
 - Call the product a "site" or "personal website"; the posts are one part of it.
 - The three repositories are the **code repository** (`astrolabe`), the **content repository** (`astrolabe-content`)
   and the **github.io repository** (`aporinox.github.io`), as defined in `docs/publishing.md`. In narrow tables:
@@ -111,7 +114,7 @@ script and workflow output, the README and the guides.
 - Link titles are `<title> | <site name>`. A filtered `/posts/` tab is `Posts › <category> · #tag | <site name>`, so a
   category named like a page (About) is not mistaken for it. The home page title is the site name alone. Long titles may be cut off in
   previews; that is accepted.
-- A post or page without `description` uses `site.yml` `description` (search results, link previews). The 404
+- A post or page without `description` uses `common/site.yml` `description` (search results, link previews). The 404
   screen keeps its own text. The home intro is also the site description unless `pages/home/index.md` has body text.
 - RSS title is the site name alone.
 - Categories and tags filter **one** post list, `/posts/`, in the browser (`?category=a/b`, `?tag=x&tag=y`,
@@ -154,7 +157,7 @@ script and workflow output, the README and the guides.
     post there is only the table of contents (the owner tried both and dropped the tree).
 - Without a description, a post's description stays empty on the site and on velog too (see velog notes below).
 - giscus comments live in the Discussions of the **comments repository**, the public repository set in
-  `settings/comments.yml`. Which repository that is, is the site owner's choice and is recorded in the private content
+  `common/settings/comments.yml`. Which repository that is, is the site owner's choice and is recorded in the private content
   repository, not here. Code and guides call it "the comments repository", never by a repository name.
 - The github.io repository holds only the Build and deploy workflow (source:
   `workflows/aporinox.github.io/build-deploy.yml`) and its own README, which is kept only in that repository.

@@ -33,7 +33,7 @@ const catLinks = [
   { name: postsTitle, href: '/posts/' },
   ...catNames.map((name, i) => ({ name, href: categoryUrl(category.split('/').slice(0, i + 1).join('/')) })),
 ];
-const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in site.yml)
+const lang = langOf(langTags, tags); // the post's language, from its language tag (UI text follows locale in common/site.yml)
 // Search excerpts: Pagefind joins blocks with a period unless a block already ends in punctuation, so the description
 // and the date and tags line end in the separator from pages/search/page.yml, hidden on the page and from screen readers
 const { excerptSeparator: sep } = (await getPage('search')).data;

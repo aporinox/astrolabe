@@ -1,7 +1,7 @@
 # RSS feed (/rss.xml): the list of new posts that feed readers (Feedly and others) fetch.
 # To leave a post out of the feed, add rss: false to its front matter.
 #
-# The four values below use the same field in site.yml when '' (empty). Fill them only to make the feed differ.
+# The four values below use the same field in common/site.yml when '' (empty). Fill them only to make the feed differ.
 url: ''                        # Site address for links inside the feed
 title: ''                      # Feed name
 description: ''                # Feed description

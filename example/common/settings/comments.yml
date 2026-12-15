@@ -7,5 +7,5 @@ repoId: ''                     # data-repo-id
 category: ''                   # data-category
 categoryId: ''                 # data-category-id
 
-locale: ''                     # Comment box language (e.g. en, ko). '' uses the first part of locale in site.yml (en-US → en)
+locale: ''                     # Comment box language (e.g. en, ko). '' uses the first part of locale in common/site.yml (en-US → en)
 inputPosition: top             # Where the comment box goes: top (above the comments) or bottom

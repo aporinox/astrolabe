@@ -10,10 +10,10 @@ const author = site.authorUrl ? { '@type': 'Person', name: site.author, url: sit
 
 interface Props {
   title: string;
-  description: string; // empty → description in site.yml
+  description: string; // empty → description in common/site.yml
   tabTitle?: string; // sets the whole tab title (default "title | site name")
-  ogImage?: string; // link preview image (default: ogImage in site.yml)
-  lang?: string; // language of this screen's content (for search engines and previews; default: locale in site.yml)
+  ogImage?: string; // link preview image (default: ogImage in common/site.yml)
+  lang?: string; // language of this screen's content (for search engines and previews; default: locale in common/site.yml)
   alternates?: { lang: string; href: string }[]; // other language versions of the same content (hreflang); the first is the default
   type?: 'website' | 'article';
   pubDate?: Date;
@@ -24,7 +24,7 @@ interface Props {
 
 const { title, description: ownDescription, tabTitle, ogImage: ogImagePath, type = 'website', pubDate, updatedDate, tags = [], lang, alternates = [], noindex = false } = Astro.props;
 const locale = lang || site.locale;
-// Posts and pages without a description use description in site.yml
+// Posts and pages without a description use description in common/site.yml
 const description = ownDescription || site.description;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = tabTitle || (title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`);
@@ -107,13 +107,13 @@ const jsonLd =
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 
-{/* Search engine verification values go in settings/search-engines.yml */}
+{/* Search engine verification values go in common/settings/search-engines.yml */}
 {searchEngines.google && <meta name="google-site-verification" content={searchEngines.google} />}
 {searchEngines.naver && <meta name="naver-site-verification" content={searchEngines.naver} />}
 
 <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-{/* Analytics: settings/analytics.yml. Only on the deployed site */}
+{/* Analytics: common/settings/analytics.yml. Only on the deployed site */}
 {
   import.meta.env.PROD && analytics.goatcounter && (
     <script is:inline async data-goatcounter={`https://${analytics.goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />

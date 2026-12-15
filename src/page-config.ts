@@ -1,6 +1,6 @@
 // Reads and validates the page settings: pages/<folder>/page.yml holds a page's settings and short text (labels,
 // buttons, messages); the .md files next to it hold only the body (no front matter).
-// The fields shared by every page (title, description, tabTitle, ogImage) use the site.yml value when ''.
+// The fields shared by every page (title, description, tabTitle, ogImage) use the common/site.yml value when ''.
 import { getCollection, render } from 'astro:content';
 import { z } from 'astro/zod';
 import { load, site } from './site';
@@ -228,7 +228,7 @@ export async function getPage<N extends Name | (string & {})>(name: N) {
   return { entry, data, Body };
 }
 
-// Values for BaseLayout (BaseHead): screen title, description, tab title, preview image (empty → site.yml)
+// Values for BaseLayout (BaseHead): screen title, description, tab title, preview image (empty → common/site.yml)
 export const headProps = (d: z.infer<typeof screenBase> & { lang: string }, fallbackTitle = site.title) => ({
   title: d.title || fallbackTitle,
   description: d.description || site.description,

@@ -102,7 +102,7 @@ export function coverOf(post: CollectionEntry<'posts'>): ImageMetadata | string 
 export const langOf = (langTags: Record<string, string>, tags: string[]) =>
   langTags[tags.find((t) => t in langTags) ?? ''] ?? '';
 
-// Dates follow locale in site.yml (en-US → December 5, 2026, ko-KR → 2026년 12월 5일)
+// Dates follow locale in common/site.yml (en-US → December 5, 2026, ko-KR → 2026년 12월 5일)
 export function formatDate(date: Date) {
   return date.toLocaleDateString(site.locale, { year: 'numeric', month: 'long', day: 'numeric' });
 }

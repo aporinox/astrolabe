@@ -4,7 +4,7 @@
 #   - Settings and text for one page  → pages/<folder>/page.yml, its body in pages/<folder>/index.md
 #                                       (built-in pages: home, posts, search, 404; others such as About or CV
 #                                       become /<folder>/, other languages pages/<folder>/<lang>.md)
-#   - Features that are not a page    → settings/<feature>.yml (RSS, robots, comments, analytics, velog, search engines)
+#   - Features that are not a page    → common/settings/<feature>.yml (RSS, robots, comments, analytics, velog, search engines)
 # The "Basics" below can be overridden by a field of the same name in a page or settings file.
 # Where that field is '' (empty), the value here is used.
 #
