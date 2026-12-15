@@ -336,7 +336,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 /* Like the category line above a post title: the links and the gap under them take the space a page title has
    above it, so About or CV with language links starts its title where every other screen does */
 .lang-switch + .prose > h1:first-child { margin-top: calc(0.67em - 0.88rem * 1.2); }
-.lang-switch > * + *::before { content: '·'; margin-right: 6px; color: var(--muted); }
+.lang-switch > * + *::before { content: '·'; display: inline-block; margin-right: 6px; color: var(--muted); } /* inline-block: the link's underline skips it */
 .lang-switch a { color: var(--muted); }
 .lang-switch [aria-current] { color: var(--text); font-weight: 600; }
 

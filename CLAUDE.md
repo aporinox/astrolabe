@@ -106,7 +106,8 @@ script and workflow output, the README and the guides.
   `posts/`, so every page lives in one place and `posts/` holds only posts (the owner compared both).
   For other pages `index.md` is the folder's URL and any other file is `/<folder>/<file>/`; built-in pages have only
   an optional `index.md`. Language versions are linked only through `languages` in `page.yml` (each with its file
-  and `lang`); values that differ for one file go in `files`.
+  and `lang`); values that differ for one file go in `files`. Each version keeps its own address (`/about/ko/`), not
+  one address that switches in the browser: search engines list each language, and each has its own link preview.
 - Link titles are `<title> | <site name>`. A filtered `/posts/` tab is `Posts › <category> · #tag | <site name>`, so a
   category named like a page (About) is not mistaken for it. The home page title is the site name alone. Long titles may be cut off in
   previews; that is accepted.
