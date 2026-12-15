@@ -4,28 +4,25 @@
 // Put images in the same folder and write ![alt](./photo.png).
 // The tags start with the first language tag in langTags of pages/posts/post.yml; change it for another language.
 // The category starts as the first one in categories of pages/posts/post.yml that has no subcategories (posts go only in
-// the last level); change it to the post's category.
+// the last level); change it to the post's category. The ones to pick from are written above both as YAML comments, so
+// writing a post needs no look into the settings; comments never reach the site or velog.
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { POSTS_DIR, listPostFiles, toUrlSlug } from '../src/post-files.mjs';
 import { content, shown } from '../src/content-dir.mjs';
 
-// Default language tag and category: the first entry of langTags, and the first category in pages/posts/post.yml
-// followed down its first subcategories to the last level (tree → tree/example1)
+// The language tags, and the categories a post can use: the last level of every branch, in order. The first of each is
+// the default
 const settings = parse(readFileSync(content('pages/posts/post.yml'), 'utf8')) ?? {};
-const langTag = Object.keys(settings.langTags ?? {})[0];
-if (!langTag) {
+const langTags = Object.keys(settings.langTags ?? {});
+if (!langTags.length) {
   console.error('pages/posts/post.yml has no langTags. Add at least one post language tag.');
   process.exit(1);
 }
-const firstLeaf = (list, parent = '') => {
-  const c = list?.[0];
-  if (!c?.key) return '';
-  const path = parent ? `${parent}/${c.key}` : c.key;
-  return c.children?.length ? firstLeaf(c.children, path) : path;
-};
-const category = firstLeaf(settings.categories);
-if (!category) {
+const leaves = (list, parent = '') =>
+  (list ?? []).flatMap((c) => (c.children?.length ? leaves(c.children, `${parent}${c.key}/`) : [`${parent}${c.key}`]));
+const categories = leaves(settings.categories);
+if (!categories.length) {
   console.error('pages/posts/post.yml has no categories. Add at least one category.');
   process.exit(1);
 }
@@ -45,7 +42,18 @@ mkdirSync(`${POSTS_DIR}/${name}`);
 const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
 writeFileSync(
   file,
-  `---\ntitle: '${title.replace(/'/g, "''")}'\ndescription: ''\npubDate: ${today}\ncategory: ${category}\ntags: ['${langTag}']\ndraft: true\n---\n\n`,
+  `---
+title: '${title.replace(/'/g, "''")}'
+description: ''
+pubDate: ${today}
+# Categories (pick one): ${categories.join(', ')}
+category: ${categories[0]}
+# Language tags (exactly one): ${langTags.join(', ')}
+tags: ['${langTags[0]}']
+draft: true
+---
+
+`,
 );
 console.log(`Created: ${shown(file)}`);
 console.log(`  Site address: /posts/${number}/   velog address: /@<id>/${memo || number}`);

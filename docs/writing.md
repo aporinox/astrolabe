@@ -10,7 +10,8 @@ Run every command from the code folder (`astrolabe`). The content folder is the 
 ## Writing a post
 
 1. Run `npm run new -- "Post title"`. It creates the next numbered folder, e.g. `posts/003-post-title/index.md`, as a
-   draft with the first language tag and the first last-level category.
+   draft with the first language tag and the first last-level category. The categories and language tags you can pick
+   from are listed above them in `#` lines (notes in the file only; delete them if you like).
    - You can also make the folder by hand. The folder name is `<number>-<memo>` and the post is the `index.md` inside.
      Duplicate numbers fail the build.
    - A post is always a folder, even without images. A bare `posts/003-memo.md` fails the build.
